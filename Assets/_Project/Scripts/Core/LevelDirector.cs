@@ -1,0 +1,238 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace LastOrder
+{
+    /// <summary>
+    /// «Режиссёр» игровой сцены: ставит игрока на точку появления, включает нужный
+    /// этап (пролог/акт/финал), выдаёт текст задания, обрабатывает победу и поражение.
+    /// В каждой игровой сцене ровно один такой объект.
+    /// </summary>
+    public class LevelDirector : MonoBehaviour
+    {
+        public static LevelDirector Instance { get; private set; }
+
+        [SerializeField] bool isBasement;
+        [SerializeField] PlayerController player;
+        [SerializeField] MonsterAI monster;
+
+        [Header("Точки появления игрока (имя объекта = id точки)")]
+        [SerializeField] Transform[] spawnPoints;
+
+        [Header("Только для зала")]
+        [SerializeField] GameObject regularGuest;      // Завсегдатай до превращения
+        [SerializeField] Transform monsterStartAct1;
+        [SerializeField] Transform monsterStartFinale;
+        [SerializeField] Light[] mainLights;           // тёплый свет, гаснет в прологе
+        [SerializeField] Light[] emergencyLights;      // холодный дежурный свет
+
+        [Header("Окружение (ambient)")]
+        [SerializeField] Color ambientLit = new Color(0.2f, 0.18f, 0.17f);
+        [SerializeField] Color ambientDark = new Color(0.05f, 0.06f, 0.08f);
+        [SerializeField] Color ambientBasement = new Color(0.02f, 0.02f, 0.028f);
+
+        [Header("Финал")]
+        [SerializeField] string promoCode = "LASTORDER-2026";
+
+        public PlayerController Player => player;
+        public MonsterAI Monster => monster;
+        public bool IsBasement => isBasement;
+        public Color BaseAmbient { get; private set; }
+        public bool GameOver { get; private set; }
+
+        void Awake()
+        {
+            Instance = this;
+            if (!GameSession.IsStarted) GameSession.NewGame(); // запуск сцены напрямую из редактора
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
+        }
+
+        void Start()
+        {
+            PlacePlayerAtSpawn();
+            ApplyStage();
+            GameSession.SaveCheckpoint();
+            ShowIntroHint();
+        }
+
+        void ShowIntroHint()
+        {
+            var hud = Hud.Instance;
+            if (hud == null) return;
+            if (isBasement)
+                hud.ShowMessage("Подвал. Без кофеина почти ничего не видно.\nQ — съесть зёрна: зрение острее, но сердце громче.", 6f);
+            else if (GameSession.Stage == GameStage.Prologue)
+                hud.ShowMessage("Смена закончилась. Пора закрываться.\nWASD — ходить · Shift — бег · C — присесть · E — действие", 7f);
+            else if (GameSession.Stage == GameStage.Finale)
+                hud.ShowMessage("Рецепт собран. Кофемашина — на баре. Варка громкая.\nКофемолка (E) уведёт его в сторону.", 6f);
+        }
+
+        void Update()
+        {
+            if (!GameOver) GameSession.ClockSeconds += Time.deltaTime;
+
+            bool needCursor = PauseMenu.IsPaused || SecurityTablet.IsOpen || EndScreen.IsShown;
+            Cursor.lockState = needCursor ? CursorLockMode.None : CursorLockMode.Locked;
+            Cursor.visible = needCursor;
+        }
+
+        void PlacePlayerAtSpawn()
+        {
+            if (player == null || spawnPoints == null || spawnPoints.Length == 0) return;
+            Transform spawn = spawnPoints[0];
+            foreach (var s in spawnPoints)
+                if (s != null && s.name == GameSession.SpawnPoint) spawn = s;
+            player.Teleport(spawn.position, spawn.rotation);
+        }
+
+        /// <summary>Включает свет/гостя/монстра в зависимости от этапа.</summary>
+        void ApplyStage()
+        {
+            if (isBasement)
+            {
+                BaseAmbient = ambientBasement;
+            }
+            else
+            {
+                SetLights(!GameSession.LightsOff);
+                BaseAmbient = GameSession.LightsOff ? ambientDark : ambientLit;
+                if (regularGuest != null) regularGuest.SetActive(GameSession.Stage == GameStage.Prologue);
+            }
+
+            if (monster != null)
+            {
+                bool active = GameSession.Stage != GameStage.Prologue;
+                monster.gameObject.SetActive(active);
+                // В зале монстр стартует в разных местах для акта 1 и финала, в подвале — там, где стоит в сцене.
+                Transform start = isBasement ? null : GameSession.Stage == GameStage.Finale ? monsterStartFinale : monsterStartAct1;
+                if (active) monster.WarpTo(start != null ? start.position : monster.transform.position);
+            }
+            Ambient.Apply(BaseAmbient);
+        }
+
+        void SetLights(bool mainOn)
+        {
+            foreach (var l in mainLights) if (l != null) l.enabled = mainOn;
+            foreach (var l in emergencyLights) if (l != null) l.enabled = !mainOn;
+        }
+
+        // ---------------- Пролог ----------------
+
+        /// <summary>Вызывают касса и выключатель. Когда оба шага сделаны — превращение.</summary>
+        public void OnPrologueStep()
+        {
+            if (GameSession.Stage != GameStage.Prologue) return;
+            if (GameSession.RegisterClosed && GameSession.LightsOff)
+                StartCoroutine(TransformationSequence());
+        }
+
+        IEnumerator TransformationSequence()
+        {
+            // Свет мигает и гаснет, гость превращается в Завсегдатая.
+            for (int i = 0; i < 6; i++)
+            {
+                SetLights(i % 2 == 1);
+                yield return new WaitForSeconds(Random.Range(0.05f, 0.2f));
+            }
+            SetLights(false);
+            BaseAmbient = ambientDark;
+            Ambient.Apply(BaseAmbient);
+
+            yield return new WaitForSeconds(0.6f);
+            Vector3 guestPos = regularGuest != null ? regularGuest.transform.position : transform.position;
+            Sfx.PlayAt(AudioLibrary.MonsterScream, guestPos, 1f);
+            if (regularGuest != null) regularGuest.SetActive(false);
+
+            GameSession.Stage = GameStage.Act1;
+            if (monster != null)
+            {
+                monster.gameObject.SetActive(true);
+                monster.WarpTo(monsterStartAct1 != null ? monsterStartAct1.position : guestPos);
+            }
+            Hud.Instance?.ShowMessage("Двери заперлись. Завсегдатай больше не человек.\nОн слепой и идёт на звук. Видно его только на камерах (Tab).\nЗёрна (Q) подсвечивают спрятанное — но сердце стучит громче.", 8f);
+            GameSession.SaveCheckpoint();
+        }
+
+        // ---------------- Предметы и переходы ----------------
+
+        public void OnItemCollected(PickupKind kind)
+        {
+            if (kind == PickupKind.RecipePage && GameSession.Pages >= GameSession.TotalPages)
+                Hud.Instance?.ShowMessage("Рецепт собран! Возвращайся к кофемашине.", 4f);
+        }
+
+        public void GoToScene(string sceneName, string spawnPoint, GameStage newStage)
+        {
+            GameSession.Stage = newStage;
+            GameSession.SpawnPoint = spawnPoint;
+            SceneManager.LoadScene(sceneName);
+        }
+
+        public string CurrentObjective()
+        {
+            int p = GameSession.Pages;
+            switch (GameSession.Stage)
+            {
+                case GameStage.Prologue:
+                    if (!GameSession.RegisterClosed) return "Закрой кассу на барной стойке";
+                    return "Выключи свет — щиток у входа";
+                case GameStage.Act1:
+                    if (p >= GameSession.CafePages && GameSession.HasBasementKey)
+                        return "Открой дверь в подвал (подсобка)";
+                    return $"Найди страницы рецепта: {Mathf.Min(p, GameSession.CafePages)}/{GameSession.CafePages}\n" +
+                           (GameSession.HasBasementKey ? "Ключ от подвала: есть" : "Найди ключ от подвала");
+                case GameStage.Act2:
+                    if (p >= GameSession.TotalPages) return "Поднимись по лестнице в зал";
+                    return $"Найди страницы в подвале: {p}/{GameSession.TotalPages}\nБез кофеина почти ничего не видно (Q)";
+                case GameStage.Finale:
+                    if (!GameSession.HasDrink) return "Свари «Последний заказ» на кофемашине (бар)";
+                    return "Подай напиток Завсегдатаю.\nНайди его по камерам и подойди тихо";
+            }
+            return "";
+        }
+
+        // ---------------- Конец игры ----------------
+
+        public void PlayerDied()
+        {
+            if (GameOver) return;
+            GameOver = true;
+            StartCoroutine(ShowLoseLater());
+        }
+
+        IEnumerator ShowLoseLater()
+        {
+            yield return new WaitForSeconds(1.5f);
+            EndScreen.Instance?.ShowLose("Завсегдатай нашёл тебя по звуку.");
+        }
+
+        public void Win()
+        {
+            if (GameOver) return;
+            GameOver = true;
+            if (player != null) player.AddLock(this);
+            StartCoroutine(WinSequence());
+        }
+
+        IEnumerator WinSequence()
+        {
+            if (monster != null) monster.Serve();
+            Hud.Instance?.ShowMessage("Завсегдатай делает глоток...", 3f);
+            yield return new WaitForSeconds(3f);
+            EndScreen.Instance?.ShowWin(promoCode);
+        }
+
+        public void Retry()
+        {
+            GameSession.LoadCheckpoint();
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
+
+        public void ToMainMenu()
+        {
+            SceneManager.LoadScene(Scenes.MainMenu);
+        }
+    }
+}
