@@ -1,8 +1,10 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 
 namespace LastOrder
@@ -96,8 +98,44 @@ namespace LastOrder
             Report("win");
             yield return Shot("11_win");
 
+            yield return DeathToMenu();
+
             Debug.Log($"SMOKETEST RESULT: errors={errors}");
             Application.Quit(errors == 0 ? 0 : 1);
+        }
+
+        /// <summary>Смерть → экран поражения → кнопка «Главное меню» должна открыть меню.</summary>
+        IEnumerator DeathToMenu()
+        {
+            GameSession.NewGame();
+            GameSession.Stage = GameStage.Act1;
+            GameSession.RegisterClosed = GameSession.LightsOff = true;
+            yield return Load(Scenes.Cafe);
+            LevelDirector.Instance.Player.Health.Damage(1000f);
+            yield return new WaitForSeconds(2.5f);
+            yield return Shot("12_lose");
+
+            var button = GameObject.Find("EndScreen/MainMenu");
+            if (button == null) { Debug.LogError("SMOKETEST: на экране поражения нет кнопки «Главное меню»"); yield break; }
+
+            // Что лежит под кнопкой: если сверху что-то другое, клик мышью до неё не дойдёт.
+            var pointer = new PointerEventData(EventSystem.current)
+            {
+                position = RectTransformUtility.WorldToScreenPoint(null, button.transform.position)
+            };
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(pointer, hits);
+            string top = hits.Count > 0 ? hits[0].gameObject.name : "ничего";
+            Debug.Log($"SMOKETEST [lose] под курсором на кнопке: {top}");
+            if (hits.Count == 0 || !hits[0].gameObject.transform.IsChildOf(button.transform))
+                Debug.LogError($"SMOKETEST: кнопку «Главное меню» перекрывает {top}");
+
+            ExecuteEvents.Execute(button, pointer, ExecuteEvents.pointerClickHandler);
+            yield return new WaitForSeconds(2f);
+            if (SceneManager.GetActiveScene().name != Scenes.MainMenu)
+                Debug.LogError("SMOKETEST: после смерти кнопка не открыла главное меню");
+            Report("lose -> main menu");
+            yield return Shot("13_menu_after_death");
         }
 
         IEnumerator Load(string scene)
