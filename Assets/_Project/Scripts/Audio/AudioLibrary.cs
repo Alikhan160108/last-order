@@ -4,8 +4,7 @@ namespace LastOrder
 {
     /// <summary>
     /// Все звуки игры в одном ассете: Assets/_Project/Resources/AudioLibrary.asset.
-    /// Перетащи свои записи в поля этого ассета. Пустое поле = временная синтезированная
-    /// заглушка из PlaceholderAudio (её нужно заменить до сдачи — см. README).
+    /// Перетащи свои записи в поля этого ассета. Пустое поле = в этом месте игра молчит.
     /// </summary>
     [CreateAssetMenu(menuName = "Last Order/Audio Library", fileName = "AudioLibrary")]
     public class AudioLibrary : ScriptableObject
@@ -57,31 +56,29 @@ namespace LastOrder
         static AudioClip Pick(AudioClip[] clips) =>
             clips != null && clips.Length > 0 ? clips[Random.Range(0, clips.Length)] : null;
 
-        static AudioClip Or(AudioClip clip, System.Func<AudioClip> placeholder) => clip != null ? clip : placeholder();
-
-        public static AudioClip Footstep => Or(Pick(I.footsteps), PlaceholderAudio.Footstep);
-        public static AudioClip Heartbeat => Or(I.heartbeat, PlaceholderAudio.Heartbeat);
-        public static AudioClip EatBeans => Or(I.eatBeans, PlaceholderAudio.Crunch);
-        public static AudioClip PlayerHurt => Or(I.playerHurt, PlaceholderAudio.Hit);
-        public static AudioClip Pickup => Or(I.pickup, PlaceholderAudio.Blip);
-        public static AudioClip Page => Or(I.page, PlaceholderAudio.Paper);
-        public static AudioClip Water => Or(I.water, PlaceholderAudio.Blip);
-        public static AudioClip Key => Or(I.key, PlaceholderAudio.Jingle);
-        public static AudioClip Register => Or(I.register, PlaceholderAudio.Jingle);
-        public static AudioClip LightSwitch => Or(I.lightSwitch, PlaceholderAudio.Click);
-        public static AudioClip DoorLocked => Or(I.doorLocked, PlaceholderAudio.Rattle);
-        public static AudioClip DoorOpen => Or(I.doorOpen, PlaceholderAudio.Creak);
-        public static AudioClip ClosetDoor => Or(I.closetDoor, PlaceholderAudio.Creak);
-        public static AudioClip Grinder => Or(I.grinder, PlaceholderAudio.Grinder);
-        public static AudioClip CoffeeMachine => Or(I.coffeeMachine, PlaceholderAudio.Hiss);
-        public static AudioClip MonsterStep => Or(Pick(I.monsterSteps), PlaceholderAudio.HeavyStep);
-        public static AudioClip MonsterBreath => Or(I.monsterBreath, PlaceholderAudio.Breath);
-        public static AudioClip MonsterGrowl => Or(I.monsterGrowl, PlaceholderAudio.Growl);
-        public static AudioClip MonsterAttack => Or(I.monsterAttack, PlaceholderAudio.Hit);
-        public static AudioClip MonsterScream => Or(I.monsterScream, PlaceholderAudio.Scream);
-        public static AudioClip UiClick => Or(I.uiClick, PlaceholderAudio.Click);
-        public static AudioClip TabletOpen => Or(I.tabletOpen, PlaceholderAudio.Static);
-        public static AudioClip TabletSwitch => Or(I.tabletSwitch, PlaceholderAudio.Static);
-        public static AudioClip JazzMusic => Or(I.jazzMusic, PlaceholderAudio.JazzLoop);
+        public static AudioClip Footstep => Pick(I.footsteps);
+        public static AudioClip Heartbeat => I.heartbeat;
+        public static AudioClip EatBeans => I.eatBeans;
+        public static AudioClip PlayerHurt => I.playerHurt;
+        public static AudioClip Pickup => I.pickup;
+        public static AudioClip Page => I.page;
+        public static AudioClip Water => I.water;
+        public static AudioClip Key => I.key;
+        public static AudioClip Register => I.register;
+        public static AudioClip LightSwitch => I.lightSwitch;
+        public static AudioClip DoorLocked => I.doorLocked;
+        public static AudioClip DoorOpen => I.doorOpen;
+        public static AudioClip ClosetDoor => I.closetDoor;
+        public static AudioClip Grinder => I.grinder;
+        public static AudioClip CoffeeMachine => I.coffeeMachine;
+        public static AudioClip MonsterStep => Pick(I.monsterSteps);
+        public static AudioClip MonsterBreath => I.monsterBreath;
+        public static AudioClip MonsterGrowl => I.monsterGrowl;
+        public static AudioClip MonsterAttack => I.monsterAttack;
+        public static AudioClip MonsterScream => I.monsterScream;
+        public static AudioClip UiClick => I.uiClick;
+        public static AudioClip TabletOpen => I.tabletOpen;
+        public static AudioClip TabletSwitch => I.tabletSwitch;
+        public static AudioClip JazzMusic => I.jazzMusic;
     }
 }

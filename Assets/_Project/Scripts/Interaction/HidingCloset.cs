@@ -52,7 +52,7 @@ namespace LastOrder
 
         void PlayDoor()
         {
-            if (doorSource != null) doorSource.PlayOneShot(AudioLibrary.ClosetDoor);
+            if (doorSource != null) doorSource.PlayClip(AudioLibrary.ClosetDoor);
             NoiseSystem.Emit(transform.position, doorNoiseRadius, true, NoiseKind.Object);
         }
     }

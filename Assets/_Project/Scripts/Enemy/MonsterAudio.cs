@@ -20,12 +20,7 @@ namespace LastOrder
 
         void Start()
         {
-            if (breathSource != null)
-            {
-                breathSource.clip = AudioLibrary.MonsterBreath;
-                breathSource.loop = true;
-                breathSource.Play();
-            }
+            breathSource.PlayLoop(AudioLibrary.MonsterBreath);
         }
 
         void Update()
@@ -36,7 +31,7 @@ namespace LastOrder
             {
                 distance = 0f;
                 stepSource.pitch = Random.Range(0.8f, 0.95f);
-                stepSource.PlayOneShot(AudioLibrary.MonsterStep);
+                stepSource.PlayClip(AudioLibrary.MonsterStep);
             }
         }
 
@@ -44,12 +39,12 @@ namespace LastOrder
         {
             if (Time.time - lastGrowl < 4f || voiceSource == null) return;
             lastGrowl = Time.time;
-            voiceSource.PlayOneShot(AudioLibrary.MonsterGrowl);
+            voiceSource.PlayClip(AudioLibrary.MonsterGrowl);
         }
 
         public void Attack()
         {
-            if (voiceSource != null) voiceSource.PlayOneShot(AudioLibrary.MonsterAttack);
+            if (voiceSource != null) voiceSource.PlayClip(AudioLibrary.MonsterAttack);
         }
 
         public void Calm()

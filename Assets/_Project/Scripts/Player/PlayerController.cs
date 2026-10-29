@@ -153,7 +153,7 @@ namespace LastOrder
             {
                 footstepSource.pitch = Random.Range(0.9f, 1.1f);
                 float volume = IsCrouching ? 0.15f : IsRunning ? 0.9f : 0.45f;
-                footstepSource.PlayOneShot(AudioLibrary.Footstep, volume);
+                footstepSource.PlayClip(AudioLibrary.Footstep, volume);
             }
         }
 

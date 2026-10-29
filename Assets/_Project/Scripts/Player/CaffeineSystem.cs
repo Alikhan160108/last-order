@@ -64,7 +64,7 @@ namespace LastOrder
             }
             GameSession.Beans--;
             GameSession.Caffeine = Mathf.Min(OverdoseLevel, GameSession.Caffeine + perHandful);
-            if (mouthSource != null) mouthSource.PlayOneShot(AudioLibrary.EatBeans);
+            if (mouthSource != null) mouthSource.PlayClip(AudioLibrary.EatBeans);
             NoiseSystem.Emit(transform.position, eatNoiseRadius, true, NoiseKind.Object);
 
             if (GameSession.Caffeine >= OverdoseLevel - 0.01f)

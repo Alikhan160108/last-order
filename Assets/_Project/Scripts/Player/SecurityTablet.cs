@@ -77,7 +77,7 @@ namespace LastOrder
             IsOpen = true;
             tabletRoot.SetActive(true);
             LevelDirector.Instance.Player.AddLock(this);
-            if (uiSource != null) uiSource.PlayOneShot(AudioLibrary.TabletOpen);
+            if (uiSource != null) uiSource.PlayClip(AudioLibrary.TabletOpen);
             SelectCamera(FindCamera(lastSelected) != null ? lastSelected : FirstCameraInScene());
         }
 
@@ -106,7 +106,7 @@ namespace LastOrder
             noSignal.SetActive(liveCamera == null);
             feed.enabled = liveCamera != null;
             cameraLabel.text = $"CAM {number:00} · {SecurityCamera.RoomName(number)}";
-            if (uiSource != null) uiSource.PlayOneShot(AudioLibrary.TabletSwitch, 0.6f);
+            if (uiSource != null) uiSource.PlayClip(AudioLibrary.TabletSwitch, 0.6f);
 
             for (int i = 0; i < cameraButtons.Length; i++)
             {

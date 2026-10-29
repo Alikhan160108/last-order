@@ -22,12 +22,9 @@ namespace LastOrder
         {
             source = GetComponent<AudioSource>();
             lowPass = GetComponent<AudioLowPassFilter>();
-            source.playOnAwake = false;
-            source.clip = AudioLibrary.JazzMusic;
-            source.loop = true;
             source.spatialBlend = 0f;
             source.volume = baseVolume;
-            source.Play();
+            source.PlayLoop(AudioLibrary.JazzMusic); // пока трек не добавлен — тишина
         }
 
         void Update()

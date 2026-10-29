@@ -51,12 +51,7 @@ namespace LastOrder
         IEnumerator Brew()
         {
             state = State.Brewing;
-            if (machineSource != null)
-            {
-                machineSource.clip = AudioLibrary.CoffeeMachine;
-                machineSource.loop = true;
-                machineSource.Play();
-            }
+            machineSource.PlayLoop(AudioLibrary.CoffeeMachine);
 
             progress = 0f;
             float nextNoise = 0f;

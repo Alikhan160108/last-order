@@ -28,7 +28,7 @@ namespace LastOrder
         IEnumerator Grind()
         {
             running = true;
-            if (grinderSource != null) grinderSource.PlayOneShot(AudioLibrary.Grinder);
+            if (grinderSource != null) grinderSource.PlayClip(AudioLibrary.Grinder);
             for (float t = 0f; t < grindSeconds; t += 0.5f)
             {
                 NoiseSystem.Emit(transform.position, noiseRadius, false, NoiseKind.Object);

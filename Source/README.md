@@ -11,8 +11,9 @@ Source/
   Reference/   фото настоящей кофейни, по которым строилась планировка
 ```
 
-Сейчас в игре только временные заглушки, их «исходники» — это код:
+Временные заглушки моделей и уровней генерирует код:
 
 - модели и анимации персонажей — `Assets/_Project/Scripts/Editor/LastOrderBuilder.Characters.cs`;
-- уровни — `Assets/_Project/Scripts/Editor/LastOrderBuilder.Levels.cs`;
-- звуки и музыка — `Assets/_Project/Scripts/Audio/PlaceholderAudio.cs`.
+- уровни — `Assets/_Project/Scripts/Editor/LastOrderBuilder.Levels.cs`.
+
+Звуков в проекте пока нет: свои записи клади в `Source/Audio`, экспорт — в `Assets/_Project/Audio`.

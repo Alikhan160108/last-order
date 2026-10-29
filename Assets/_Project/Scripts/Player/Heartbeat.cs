@@ -53,7 +53,7 @@ namespace LastOrder
             if (source != null)
             {
                 source.volume = Mathf.Clamp01(0.12f + caffeine01 * 0.7f + fear * 0.4f);
-                source.PlayOneShot(AudioLibrary.Heartbeat);
+                source.PlayClip(AudioLibrary.Heartbeat);
             }
 
             if (AudibleToMonster)

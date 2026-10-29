@@ -53,7 +53,7 @@ namespace LastOrder
 
         void Click()
         {
-            if (uiSource != null) uiSource.PlayOneShot(AudioLibrary.UiClick);
+            if (uiSource != null) uiSource.PlayClip(AudioLibrary.UiClick);
         }
     }
 }

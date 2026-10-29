@@ -21,7 +21,7 @@ namespace LastOrder
             if (IsDead || amount <= 0f) return;
             GameSession.Health = Mathf.Max(0f, GameSession.Health - amount);
             LastDamageTime = Time.time;
-            if (playSound && voiceSource != null) voiceSource.PlayOneShot(AudioLibrary.PlayerHurt);
+            if (playSound && voiceSource != null) voiceSource.PlayClip(AudioLibrary.PlayerHurt);
 
             if (GameSession.Health <= 0f) Die();
         }
