@@ -3,10 +3,6 @@ using UnityEngine.AI;
 
 namespace LastOrder
 {
-    /// <summary>
-    /// Скрипт 3D-анимаций Завсегдатая: ходьба (blend по скорости агента) и атака (триггер).
-    /// Параметры Animator Controller: Speed (float, м/с), Attack (trigger).
-    /// </summary>
     public class MonsterAnimator : MonoBehaviour
     {
         static readonly int SpeedId = Animator.StringToHash("Speed");

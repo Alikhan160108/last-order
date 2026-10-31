@@ -1,16 +1,17 @@
 ПОСЛЕДНИЙ ЗАКАЗ
 
-Автор, геймдизайн, программирование, 3D, звук — Маулет Алихан
+Автор, геймдизайн — Маулет Алихан
+Программирование, сюжет и тексты — Маулет Алихан, с помощью ИИ-ассистента Claude
+
+Модели и анимации персонажей — Quaternius, Ultimate Animated Character Pack (CC0)
+Звуки — rubberduck, qubodup, cough-e, haeldb, Kenney, cyberdyne (CC0, OpenGameArt)
+
+Музыка — «Bossa Antigua» Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
 
 Движок — Unity 6 (Universal Render Pipeline)
 Пакеты Unity — Input System, AI Navigation, uGUI
 Шрифт интерфейса — встроенный шрифт Unity (LegacyRuntime)
-
-Модели, анимации, текстуры и звуки — созданы автором
-(до замены: временные модели из примитивов Unity — см. README)
-
-Сторонние ассеты: [впиши сюда название · автор · лицензия · ссылка]
-
-Кофейня-прототип локации: [название настоящей кофейни]
 
 Спасибо за игру. Покажи промокод бариста!

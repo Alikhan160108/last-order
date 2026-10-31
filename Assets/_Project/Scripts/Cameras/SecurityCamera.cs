@@ -3,14 +3,8 @@ using UnityEngine;
 
 namespace LastOrder
 {
-    /// <summary>
-    /// Камера наблюдения в комнате. Рендерит картинку только когда выбрана на планшете —
-    /// так одновременно работает не больше одной дополнительной камеры.
-    /// Видит всё, включая монстра (слой CCTVOnly) и тело Саши (слой PlayerBody).
-    /// </summary>
     public class SecurityCamera : MonoBehaviour
     {
-        /// <summary>Комнаты по номерам камер (условная карта: 1–6 зал, 7–9 подвал).</summary>
         static readonly string[] RoomNames =
         {
             "ВХОД", "ЗАЛ", "БАР", "КУХНЯ", "КОРИДОР", "ПОДСОБКА",
@@ -21,7 +15,7 @@ namespace LastOrder
 
         [SerializeField, Range(1, 9)] int number = 1;
         [SerializeField] Camera cctvCamera;
-        [SerializeField] float sweepAngle = 15f;  // камера медленно поворачивается туда-обратно
+        [SerializeField] float sweepAngle = 15f;
         [SerializeField] float sweepSpeed = 0.25f;
 
         float baseYaw;

@@ -2,18 +2,15 @@ using UnityEngine;
 
 namespace LastOrder
 {
-    /// <summary>
-    /// Переход между сценами: дверь в подвал (нужен ключ и 2 страницы) и лестница наверх (нужны все 5 страниц).
-    /// </summary>
     public class SceneExit : Interactable
     {
         [SerializeField] string targetScene = Scenes.Basement;
         [SerializeField] string targetSpawn = "Spawn_Stairs";
-        [SerializeField] GameStage activeStage = GameStage.Act1;   // на каком этапе выход работает
+        [SerializeField] GameStage activeStage = GameStage.Act1;
         [SerializeField] GameStage stageAfterExit = GameStage.Act2;
         [SerializeField] bool requiresKey = true;
         [SerializeField] int requiredPages = GameSession.CafePages;
-        [SerializeField] string prompt = "E — спуститься в подвал";
+        [SerializeField] string prompt = "Спуститься в подвал";
         [SerializeField] float noiseRadius = 8f;
 
         public override bool CanInteract(PlayerInteractor player) => GameSession.Stage == activeStage;

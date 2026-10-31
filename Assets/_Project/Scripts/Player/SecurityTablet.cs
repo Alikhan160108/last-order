@@ -4,11 +4,6 @@ using UnityEngine.UI;
 
 namespace LastOrder
 {
-    /// <summary>
-    /// Планшет с камерами наблюдения (Tab). Только на нём виден монстр.
-    /// Пока планшет открыт, Саша не может двигаться — он беззащитен.
-    /// Камеры 1–6 висят в зале, 7–9 в подвале; камеры другой сцены показывают «НЕТ СИГНАЛА».
-    /// </summary>
     public class SecurityTablet : MonoBehaviour
     {
         public static bool IsOpen { get; private set; }
@@ -33,7 +28,6 @@ namespace LastOrder
             Instance = this;
             IsOpen = false;
             tabletRoot.SetActive(false);
-            // Размер под высоту экрана: Render Scale (эффект PS1) уменьшит его сам, а пиксели 320×240 рисует шейдер.
             int height = Mathf.Max(480, Screen.height);
             feedTexture = new RenderTexture(height * 4 / 3, height, 16) { filterMode = FilterMode.Point, name = "CCTV Feed" };
             feed.texture = feedTexture;
@@ -53,7 +47,6 @@ namespace LastOrder
             if (kb.tabKey.wasPressedThisFrame) Toggle();
             if (!IsOpen) return;
 
-            // Esc обрабатывает PauseMenu: сначала закрывает планшет, потом ставит паузу.
             for (int i = 0; i < 9; i++)
                 if (kb[Key.Digit1 + i].wasPressedThisFrame || kb[Key.Numpad1 + i].wasPressedThisFrame)
                     SelectCamera(i + 1);
@@ -68,7 +61,7 @@ namespace LastOrder
         {
             if (IsOpen) { Close(); return; }
             var director = LevelDirector.Instance;
-            if (PauseMenu.IsPaused || director == null || director.GameOver) return;
+            if (PauseMenu.IsPaused || DialogueBox.IsOpen || director == null || director.GameOver) return;
             Open();
         }
 
@@ -92,7 +85,6 @@ namespace LastOrder
             if (director != null) director.Player.RemoveLock(this);
         }
 
-        /// <summary>Вызывается клавишами 1–9 и кнопками на планшете.</summary>
         public void SelectCamera(int number)
         {
             if (!IsOpen) return;

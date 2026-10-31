@@ -4,17 +4,13 @@ using UnityEngine.InputSystem;
 
 namespace LastOrder
 {
-    /// <summary>
-    /// Бариста Саша: ходьба (WASD), бег (Shift, громко), присед (C, тихо), обзор мышью.
-    /// Каждый шаг отправляет шум в NoiseSystem — так монстр узнаёт, где игрок.
-    /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class PlayerController : MonoBehaviour
     {
         [Header("Скорость, м/с")]
         [SerializeField] float walkSpeed = 2.6f;
         [SerializeField] float runSpeed = 4.6f;
-        [SerializeField] float caffeineRunSpeed = 6.2f; // бег под кофеином (от 30)
+        [SerializeField] float caffeineRunSpeed = 6.2f;
         [SerializeField] float crouchSpeed = 1.3f;
         [SerializeField] float gravity = -20f;
 
@@ -42,9 +38,8 @@ namespace LastOrder
 
         public bool IsCrouching { get; private set; }
         public bool IsRunning { get; private set; }
-        public bool IsHidden { get; set; }          // выставляет шкаф-укрытие
+        public bool IsHidden { get; set; }
         public float PlanarSpeed { get; private set; }
-        /// <summary>Текущая громкость игрока 0..1 — для индикатора шума в HUD.</summary>
         public float NoiseLevel01 => Mathf.Clamp01(noiseLevel / runNoise);
         public bool IsLocked => locks.Count > 0 || PauseMenu.IsPaused;
         public Transform CameraPivot => cameraPivot;
@@ -58,20 +53,20 @@ namespace LastOrder
             Health = GetComponent<PlayerHealth>();
         }
 
-        /// <summary>Любая система (планшет, шкаф, смерть) может «заблокировать» управление.</summary>
+        public void ReportNoise(float radius) => noiseLevel = Mathf.Max(noiseLevel, radius);
+
         public void AddLock(object owner) => locks.Add(owner);
         public void RemoveLock(object owner) => locks.Remove(owner);
 
         public void Teleport(Vector3 position, Quaternion rotation)
         {
-            controller.enabled = false; // CharacterController нельзя двигать через transform, пока он включён
+            controller.enabled = false;
             transform.SetPositionAndRotation(position, Quaternion.Euler(0f, rotation.eulerAngles.y, 0f));
             controller.enabled = true;
             pitch = 0f;
             if (cameraPivot != null) cameraPivot.localRotation = Quaternion.identity;
         }
 
-        /// <summary>Повернуть взгляд (нужно шкафу, чтобы смотреть наружу).</summary>
         public void SetLook(float yaw, float newPitch)
         {
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
@@ -116,7 +111,7 @@ namespace LastOrder
             if (kb.cKey.wasPressedThisFrame) IsCrouching = !IsCrouching;
 
             IsRunning = kb.leftShiftKey.isPressed && input.y > 0.1f;
-            if (IsRunning) IsCrouching = false; // бег поднимает из приседа
+            if (IsRunning) IsCrouching = false;
 
             float speed = walkSpeed;
             if (IsCrouching) speed = crouchSpeed;
@@ -146,7 +141,7 @@ namespace LastOrder
         void Footstep()
         {
             float radius = IsCrouching ? crouchNoise : IsRunning ? runNoise : walkNoise;
-            noiseLevel = Mathf.Max(noiseLevel, radius);
+            ReportNoise(radius);
             NoiseSystem.Emit(transform.position, radius, true, NoiseKind.Footsteps);
 
             if (footstepSource != null)

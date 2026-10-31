@@ -1,36 +1,57 @@
 # Ассеты, лицензии и авторство
 
-По ТЗ: все использованные ассеты — со ссылками и подходящей лицензией; ИИ-визуал и ИИ-аудио запрещены; исходники созданных ассетов лежат в [Source/](Source/README.md).
-
 ## Движок и пакеты Unity
 
 | Ассет | Автор | Лицензия | Ссылка | Где используется |
 |---|---|---|---|---|
 | Unity 6 (6000.6.0f1) | Unity Technologies | Unity Terms of Service | https://unity.com/releases/editor/archive | движок |
-| Universal Render Pipeline 17 | Unity Technologies | Unity Companion License | https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@17.0/manual/index.html | рендер, пост-эффекты |
+| Universal Render Pipeline | Unity Technologies | Unity Companion License | https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@17.0/manual/index.html | рендер, пост-эффекты |
 | Input System | Unity Technologies | Unity Companion License | https://docs.unity3d.com/Packages/com.unity.inputsystem@1.11/manual/index.html | управление |
-| AI Navigation (NavMesh) | Unity Technologies | Unity Companion License | https://docs.unity3d.com/Packages/com.unity.ai.navigation@2.0/manual/index.html | перемещение монстра |
+| AI Navigation | Unity Technologies | Unity Companion License | https://docs.unity3d.com/Packages/com.unity.ai.navigation@2.0/manual/index.html | перемещение монстра |
 | uGUI | Unity Technologies | Unity Companion License | https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/index.html | интерфейс |
-| Шрифт LegacyRuntime | Unity Technologies (встроенный) | входит в Unity | — | весь интерфейс |
+| Шрифт LegacyRuntime | Unity Technologies | входит в Unity | — | весь интерфейс |
 
-## Созданное в проекте
+## Модели и анимации персонажей
 
-| Ассет | Автор | Исходник | Статус |
-|---|---|---|---|
-| Скрипты игры | Маулет Алихан | `Assets/_Project/Scripts` | — |
-| Шейдер камер наблюдения | Маулет Алихан | `Assets/_Project/Shaders/CCTV.shader` | — |
-| Уровни (зал, подвал), меню | Маулет Алихан | генератор `Scripts/Editor/LastOrderBuilder.Levels.cs` | прототип из примитивов Unity, подогнать под реальную кофейню |
-| Модели Саши и Завсегдатая | — | генератор `Scripts/Editor/LastOrderBuilder.Characters.cs` | ⚠️ ЗАГЛУШКА — заменить своими моделями |
-| Анимации (idle, ходьба, бег, присед, атака) | — | генератор `Scripts/Editor/LastOrderBuilder.Characters.cs` | ⚠️ ЗАГЛУШКА — заменить своими анимациями |
-| Все звуки и музыка | — | `Scripts/Audio/PlaceholderAudio.cs` | ⚠️ ЗАГЛУШКА — заменить своими записями / лицензионными |
-| Материалы (однотонные цвета) | Маулет Алихан | генератор `Scripts/Editor/LastOrderBuilder.cs` | — |
+| Ассет | Автор | Лицензия | Ссылка | Файлы | Где используется |
+|---|---|---|---|---|---|
+| Ultimate Animated Character Pack | Quaternius | CC0 | https://opengameart.org/content/animated-characters-pack | Casual_Male.fbx | Саша |
+| Ultimate Animated Character Pack | Quaternius | CC0 | https://opengameart.org/content/animated-characters-pack | OldClassy_Male.fbx | гость в прологе |
+| Ultimate Animated Character Pack | Quaternius | CC0 | https://opengameart.org/content/animated-characters-pack | Zombie_Male.fbx | Завсегдатай |
 
-## Сторонние ассеты
+Анимации (покой, ходьба, удар, посадка на стул) входят в те же FBX-файлы.
 
-Заполни, если используешь что-то стороннее. Подходят только ассеты с лицензией, разрешающей использование в игре (CC0, CC-BY с указанием автора, бесплатные лицензии Mixamo/Kenney и т.п.).
+## Звуки
 
-| Ассет | Автор | Лицензия | Ссылка | Где используется |
+| Пак | Автор | Лицензия | Ссылка | Файлы | Где используется |
+|---|---|---|---|---|---|
+| Footsteps Leather, Cloth, Armor | haeldb | CC0 | https://opengameart.org/content/footsteps-leather-cloth-armor | step_lth1.ogg, step_lth2.ogg, step_lth33.ogg, step_lth4.ogg, step_metal.ogg, step_metal_2.ogg | шаги Завсегдатая и звон чашки, шаги Саши |
+| Heartbeat (single sound) | qubodup | CC0 | https://opengameart.org/content/heartbeat-single-sound | heartbeat_single.mp3 | сердцебиение |
+| 80 CC0 creature SFX | rubberduck | CC0 | https://opengameart.org/content/80-cc0-creature-sfx | breath.ogg, eat_01.ogg, hurt_03.ogg, monster_04.ogg, roar_02.ogg, scream_01.ogg | атака, дыхание Завсегдатая, крик при превращении, рычание, съесть зёрна, урон |
+| 80 CC0 RPG SFX | rubberduck | CC0 | https://opengameart.org/content/80-cc0-rpg-sfx | item_coins_02.ogg, item_misc_01.ogg, spell_fire_03.ogg | касса, котёл, подбор предметов |
+| 100 CC0 SFX | rubberduck | CC0 | https://opengameart.org/content/100-cc0-sfx | dishes_02.ogg, machine_01.ogg, paper_01.ogg, switch_01.ogg, switch_02.ogg | кофемолка, открытие планшета, страницы и этикетки, шаги Завсегдатая и звон чашки, щиток |
+| 40 CC0 water / splash / slime SFX | rubberduck | CC0 | https://opengameart.org/content/40-cc0-water-splash-slime-sfx | bubble_01.ogg, loop_bubbles_02.ogg | вода, кофемашина |
+| 100 CC0 metal and wood SFX | rubberduck | CC0 | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | keys_01.ogg, wood_close_01.ogg | ключ, шкаф |
+| Door Lock Sounds | cough-e | CC0 | https://opengameart.org/content/door-lock-sounds | DoorOpen.ogg, LockedDoorHandleJiggle.ogg | дверь в подвал, запертая дверь |
+| Crank movie telephone ringtone | cyberdyne | CC0 | https://opengameart.org/content/crank-movie-telephone-ringtone | crank_ringtone.mp3 | звонок телефона |
+| 51 UI sound effects | Kenney | CC0 | https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks | click1.wav, mouseclick1.wav | клик в меню, переключение камер |
+
+## Музыка
+
+| Трек | Автор | Лицензия | Ссылка | Где используется |
 |---|---|---|---|---|
-| _пример: Heartbeat.wav_ | _автор на freesound.org_ | _CC0_ | _ссылка_ | _сердцебиение_ |
+| Bossa Antigua | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Bossa%20Antigua.mp3 | главное меню и игра |
 
-Где искать с понятной лицензией: Mixamo (анимации, https://www.mixamo.com), Kenney (CC0, https://kenney.nl/assets), freesound.org (смотри лицензию каждого звука), Kevin MacLeod / incompetech (музыка, CC-BY 4.0, https://incompetech.com), Google Fonts (шрифты, OFL, https://fonts.google.com).
+«Bossa Antigua» Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+
+## Сделано в проекте
+
+| Что | Автор | Где лежит |
+|---|---|---|
+| Скрипты игры | Маулет Алихан, с помощью ИИ-ассистента Claude | `Assets/_Project/Scripts` |
+| Шейдер камер наблюдения | Маулет Алихан, с помощью ИИ-ассистента Claude | `Assets/_Project/Shaders/CCTV.shader` |
+| Уровни из примитивов Unity и материалы-цвета | генератор сцен в `Assets/_Project/Scripts/Editor` | `Assets/_Project/Scenes`, `Assets/_Project/Generated` |
+| Сюжет и тексты | Маулет Алихан, с помощью ИИ-ассистента Claude | `Assets/_Project/Scripts/Core/Story.cs` |
+| Концепт-документ | Маулет Алихан | `docs/` |
+
+Исходники созданных файлов описаны в [Source/README.md](Source/README.md).

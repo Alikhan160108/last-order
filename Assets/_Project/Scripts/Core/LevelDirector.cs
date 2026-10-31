@@ -4,11 +4,6 @@ using UnityEngine.SceneManagement;
 
 namespace LastOrder
 {
-    /// <summary>
-    /// «Режиссёр» игровой сцены: ставит игрока на точку появления, включает нужный
-    /// этап (пролог/акт/финал), выдаёт текст задания, обрабатывает победу и поражение.
-    /// В каждой игровой сцене ровно один такой объект.
-    /// </summary>
     public class LevelDirector : MonoBehaviour
     {
         public static LevelDirector Instance { get; private set; }
@@ -21,11 +16,11 @@ namespace LastOrder
         [SerializeField] Transform[] spawnPoints;
 
         [Header("Только для зала")]
-        [SerializeField] GameObject regularGuest;      // Завсегдатай до превращения
+        [SerializeField] GameObject regularGuest;
         [SerializeField] Transform monsterStartAct1;
         [SerializeField] Transform monsterStartFinale;
-        [SerializeField] Light[] mainLights;           // тёплый свет, гаснет в прологе
-        [SerializeField] Light[] emergencyLights;      // холодный дежурный свет
+        [SerializeField] Light[] mainLights;
+        [SerializeField] Light[] emergencyLights;
 
         [Header("Окружение (ambient)")]
         [SerializeField] Color ambientLit = new Color(0.2f, 0.18f, 0.17f);
@@ -44,7 +39,7 @@ namespace LastOrder
         void Awake()
         {
             Instance = this;
-            if (!GameSession.IsStarted) GameSession.NewGame(); // запуск сцены напрямую из редактора
+            if (!GameSession.IsStarted) GameSession.NewGame();
             Time.timeScale = 1f;
             AudioListener.pause = false;
         }
@@ -53,8 +48,18 @@ namespace LastOrder
         {
             PlacePlayerAtSpawn();
             ApplyStage();
+            ShowChapter();
             GameSession.SaveCheckpoint();
             ShowIntroHint();
+        }
+
+        void ShowChapter()
+        {
+            string flag = "chapter_" + GameSession.Stage;
+            if (GameSession.Has(flag)) return;
+            GameSession.Collected.Add(flag);
+            var title = Story.ChapterTitle(GameSession.Stage);
+            ChapterCard.Instance?.Show(title[0], title[1]);
         }
 
         void ShowIntroHint()
@@ -62,11 +67,11 @@ namespace LastOrder
             var hud = Hud.Instance;
             if (hud == null) return;
             if (isBasement)
-                hud.ShowMessage("Подвал. Без кофеина почти ничего не видно.\nQ — съесть зёрна: зрение острее, но сердце громче.", 6f);
+                hud.ShowMessage("Подвал. Без кофеина почти ничего не видно.\nЗёрна обостряют зрение, но сердце стучит громче.", 6f);
             else if (GameSession.Stage == GameStage.Prologue)
-                hud.ShowMessage("Смена закончилась. Пора закрываться.\nWASD — ходить · Shift — бег · C — присесть · E — действие", 7f);
+                hud.ShowMessage("Смена закончилась. Пора закрываться.\nWASD — ходить · Shift — бег · C — присесть · E — действие\nQ — съесть зёрна · Tab — камеры (1–9, A / D) · Esc — пауза", 12f);
             else if (GameSession.Stage == GameStage.Finale)
-                hud.ShowMessage("Рецепт собран. Кофемашина — на баре. Варка громкая.\nКофемолка (E) уведёт его в сторону.", 6f);
+                hud.ShowMessage("Рецепт собран. Кофемашина — на баре. Варка громкая.\nКофемолка уведёт его в сторону.", 6f);
         }
 
         void Update()
@@ -87,7 +92,6 @@ namespace LastOrder
             player.Teleport(spawn.position, spawn.rotation);
         }
 
-        /// <summary>Включает свет/гостя/монстра в зависимости от этапа.</summary>
         void ApplyStage()
         {
             if (isBasement)
@@ -105,7 +109,6 @@ namespace LastOrder
             {
                 bool active = GameSession.Stage != GameStage.Prologue;
                 monster.gameObject.SetActive(active);
-                // В зале монстр стартует в разных местах для акта 1 и финала, в подвале — там, где стоит в сцене.
                 Transform start = isBasement ? null : GameSession.Stage == GameStage.Finale ? monsterStartFinale : monsterStartAct1;
                 if (active) monster.WarpTo(start != null ? start.position : monster.transform.position);
             }
@@ -118,19 +121,20 @@ namespace LastOrder
             foreach (var l in emergencyLights) if (l != null) l.enabled = !mainOn;
         }
 
-        // ---------------- Пролог ----------------
-
-        /// <summary>Вызывают касса и выключатель. Когда оба шага сделаны — превращение.</summary>
         public void OnPrologueStep()
         {
             if (GameSession.Stage != GameStage.Prologue) return;
-            if (GameSession.RegisterClosed && GameSession.LightsOff)
+            if (GameSession.RegisterClosed && GameSession.LightsOff && GameSession.Has(Story.TalkFlag))
                 StartCoroutine(TransformationSequence());
+        }
+
+        public void OnStoryFlag(string flag)
+        {
+            if (flag == Story.TalkFlag) OnPrologueStep();
         }
 
         IEnumerator TransformationSequence()
         {
-            // Свет мигает и гаснет, гость превращается в Завсегдатая.
             for (int i = 0; i < 6; i++)
             {
                 SetLights(i % 2 == 1);
@@ -151,11 +155,10 @@ namespace LastOrder
                 monster.gameObject.SetActive(true);
                 monster.WarpTo(monsterStartAct1 != null ? monsterStartAct1.position : guestPos);
             }
-            Hud.Instance?.ShowMessage("Двери заперлись. Завсегдатай больше не человек.\nОн слепой и идёт на звук. Видно его только на камерах (Tab).\nЗёрна (Q) подсвечивают спрятанное — но сердце стучит громче.", 8f);
+            ShowChapter();
+            Hud.Instance?.ShowMessage("Двери заперлись. Завсегдатай больше не человек.\nОн слепой и идёт на звук. Видно его только на камерах.\nЗёрна подсвечивают спрятанное — но сердце стучит громче.", 8f);
             GameSession.SaveCheckpoint();
         }
-
-        // ---------------- Предметы и переходы ----------------
 
         public void OnItemCollected(PickupKind kind)
         {
@@ -176,8 +179,10 @@ namespace LastOrder
             switch (GameSession.Stage)
             {
                 case GameStage.Prologue:
+                    if (!GameSession.Has(Story.TalkFlag)) return "Поговори с последним гостем (четвёртый столик)";
                     if (!GameSession.RegisterClosed) return "Закрой кассу на барной стойке";
-                    return "Выключи свет — щиток у входа";
+                    if (!GameSession.LightsOff) return "Выключи свет — щиток у входа";
+                    return "Гость всё ещё здесь...";
                 case GameStage.Act1:
                     if (p >= GameSession.CafePages && GameSession.HasBasementKey)
                         return "Открой дверь в подвал (подсобка)";
@@ -185,15 +190,13 @@ namespace LastOrder
                            (GameSession.HasBasementKey ? "Ключ от подвала: есть" : "Найди ключ от подвала");
                 case GameStage.Act2:
                     if (p >= GameSession.TotalPages) return "Поднимись по лестнице в зал";
-                    return $"Найди страницы в подвале: {p}/{GameSession.TotalPages}\nБез кофеина почти ничего не видно (Q)";
+                    return $"Найди страницы в подвале: {p}/{GameSession.TotalPages}\nБез кофеина почти ничего не видно";
                 case GameStage.Finale:
                     if (!GameSession.HasDrink) return "Свари «Последний заказ» на кофемашине (бар)";
                     return "Подай напиток Завсегдатаю.\nНайди его по камерам и подойди тихо";
             }
             return "";
         }
-
-        // ---------------- Конец игры ----------------
 
         public void PlayerDied()
         {
@@ -205,7 +208,8 @@ namespace LastOrder
         IEnumerator ShowLoseLater()
         {
             yield return new WaitForSeconds(1.5f);
-            EndScreen.Instance?.ShowLose("Завсегдатай нашёл тебя по звуку.");
+            bool overdose = player != null && player.Caffeine.Overdosed;
+            EndScreen.Instance?.ShowLose(Story.LoseText(overdose));
         }
 
         public void Win()
@@ -221,7 +225,13 @@ namespace LastOrder
             if (monster != null) monster.Serve();
             Hud.Instance?.ShowMessage("Завсегдатай делает глоток...", 3f);
             yield return new WaitForSeconds(3f);
-            EndScreen.Instance?.ShowWin(promoCode);
+
+            var ending = Story.ChooseEnding();
+            if (DialogueBox.Instance != null)
+                yield return DialogueBox.Instance.PlayAndWait(Story.EndingDialogue(ending));
+            PlayerPrefs.SetInt("ending_" + (int)ending, 1);
+            PlayerPrefs.Save();
+            EndScreen.Instance?.ShowEnding(Story.EndingTitle(ending), Story.EndingText(ending), Story.EndingFooter(ending), promoCode);
         }
 
         public void Retry()

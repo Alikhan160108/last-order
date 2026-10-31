@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace LastOrder
 {
-    /// <summary>Пролог, шаг 2: выключить свет в зале (только после кассы).</summary>
     public class LightSwitch : Interactable
     {
         [SerializeField] Transform lever;
@@ -10,7 +9,7 @@ namespace LastOrder
         public override bool CanInteract(PlayerInteractor player) => !GameSession.LightsOff;
 
         public override string GetPrompt(PlayerInteractor player) =>
-            GameSession.RegisterClosed ? "E — выключить свет" : "Щиток. Сначала закрой кассу";
+            GameSession.RegisterClosed ? "Выключить свет" : "Щиток. Сначала закрой кассу";
 
         public override void Interact(PlayerInteractor player)
         {

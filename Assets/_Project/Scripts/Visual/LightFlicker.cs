@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace LastOrder
 {
-    /// <summary>Мигающая лампа (дежурный свет, подвал). Иногда гаснет на долю секунды.</summary>
     [RequireComponent(typeof(Light))]
     public class LightFlicker : MonoBehaviour
     {

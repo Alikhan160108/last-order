@@ -2,10 +2,6 @@ using UnityEngine;
 
 namespace LastOrder
 {
-    /// <summary>
-    /// Все звуки игры в одном ассете: Assets/_Project/Resources/AudioLibrary.asset.
-    /// Перетащи свои записи в поля этого ассета. Пустое поле = в этом месте игра молчит.
-    /// </summary>
     [CreateAssetMenu(menuName = "Last Order/Audio Library", fileName = "AudioLibrary")]
     public class AudioLibrary : ScriptableObject
     {
@@ -27,6 +23,8 @@ namespace LastOrder
         public AudioClip closetDoor;
         public AudioClip grinder;
         public AudioClip coffeeMachine;
+        public AudioClip phoneRing;
+        public AudioClip fireRoar;
 
         [Header("Монстр")]
         public AudioClip[] monsterSteps;
@@ -39,7 +37,7 @@ namespace LastOrder
         public AudioClip uiClick;
         public AudioClip tabletOpen;
         public AudioClip tabletSwitch;
-        public AudioClip jazzMusic; // уютный джаз: чистый в меню, искажённый в игре
+        public AudioClip jazzMusic;
 
         static AudioLibrary instance;
 
@@ -71,6 +69,8 @@ namespace LastOrder
         public static AudioClip ClosetDoor => I.closetDoor;
         public static AudioClip Grinder => I.grinder;
         public static AudioClip CoffeeMachine => I.coffeeMachine;
+        public static AudioClip PhoneRing => I.phoneRing;
+        public static AudioClip FireRoar => I.fireRoar;
         public static AudioClip MonsterStep => Pick(I.monsterSteps);
         public static AudioClip MonsterBreath => I.monsterBreath;
         public static AudioClip MonsterGrowl => I.monsterGrowl;

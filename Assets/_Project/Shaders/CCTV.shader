@@ -1,5 +1,3 @@
-// Картинка камер наблюдения на планшете: серо-зелёная, с зерном, строками развёртки,
-// дрожанием строк и бегущей полосой. Используется материалом на RawImage планшета.
 Shader "LastOrder/UI/CCTV"
 {
     Properties
@@ -86,26 +84,20 @@ Shader "LastOrder/UI/CCTV"
 
             fixed4 frag (v2f i) : SV_Target
             {
-                // Крупные пиксели 320×240 при любом размере экрана.
                 float2 uv = (floor(i.uv * _Resolution.xy) + 0.5) / _Resolution.xy;
 
-                // Дрожание отдельных строк, как у старой аналоговой камеры.
                 float jitter = (hash(float2(floor(uv.y * 60.0), floor(_Time.y * 12.0))) - 0.5) * 0.004;
                 fixed3 c = tex2D(_MainTex, uv + float2(jitter, 0)).rgb;
 
-                // Ч/б + «ночное видение»: гамма поднимает тёмные участки сильнее светлых.
                 float g = pow(saturate(dot(c, float3(0.299, 0.587, 0.114)) * _Brightness), _Gamma);
 
-                // Зерно.
                 float n = hash(floor(uv * _Resolution.xy) + frac(_Time.y) * float2(91.7, 13.3));
                 g = lerp(g, n, _Noise);
 
-                // Строки развёртки и виньетка.
-                g *= 1.0 - _Scanlines * (0.5 + 0.5 * sin(i.uv.y * _ScanlineCount * 3.14159)); // по исходным uv, иначе полосы пропадут
+                g *= 1.0 - _Scanlines * (0.5 + 0.5 * sin(i.uv.y * _ScanlineCount * 3.14159));
                 float2 d = uv - 0.5;
                 g *= saturate(1.0 - dot(d, d) * _Vignette * 2.0);
 
-                // Медленно бегущая светлая полоса.
                 float band = frac(uv.y - _Time.y * 0.15);
                 g += smoothstep(0.0, 0.02, band) * smoothstep(0.06, 0.02, band) * 0.08;
 

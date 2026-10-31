@@ -3,7 +3,6 @@ using UnityEngine.InputSystem;
 
 namespace LastOrder
 {
-    /// <summary>Меню паузы (Esc): Продолжить / Главное меню / Выход. Останавливает время и звук.</summary>
     public class PauseMenu : MonoBehaviour
     {
         public static bool IsPaused { get; private set; }
@@ -28,7 +27,7 @@ namespace LastOrder
             if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
             if (EndScreen.IsShown) return;
 
-            if (SecurityTablet.IsOpen) { SecurityTablet.Instance.Close(); return; } // Esc сначала закрывает планшет
+            if (SecurityTablet.IsOpen) { SecurityTablet.Instance.Close(); return; }
             if (IsPaused) Resume();
             else Pause();
         }
@@ -45,7 +44,7 @@ namespace LastOrder
         {
             IsPaused = false;
             pauseRoot.SetActive(false);
-            Time.timeScale = 1f;
+            Time.timeScale = DialogueBox.IsOpen ? 0f : 1f;
             AudioListener.pause = false;
         }
 

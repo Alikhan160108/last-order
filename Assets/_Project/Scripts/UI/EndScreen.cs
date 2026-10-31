@@ -3,7 +3,6 @@ using UnityEngine.UI;
 
 namespace LastOrder
 {
-    /// <summary>Экраны победы и поражения. При победе показывает промокод на настоящий напиток.</summary>
     public class EndScreen : MonoBehaviour
     {
         public static EndScreen Instance { get; private set; }
@@ -24,12 +23,11 @@ namespace LastOrder
 
         void OnDestroy() => IsShown = false;
 
-        public void ShowWin(string promoCode)
+        public void ShowEnding(string header, string story, string footer, string promoCode)
         {
-            Show(new Color(0.08f, 0.06f, 0.04f, 0.95f), "ПОСЛЕДНИЙ ЗАКАЗ ПОДАН",
-                "Завсегдатай допил свой напиток и уснул за любимым столиком.\n" +
-                "Двери кофейни открылись. Смена закончена.\n\n" +
-                $"Твой промокод на настоящий напиток:\n<b><size=56>{promoCode}</size></b>\n\nПокажи его бариста.",
+            Show(new Color(0.08f, 0.06f, 0.04f, 0.97f), header,
+                story + "\n\n<color=#8c948c><size=24>" + footer + "</size></color>\n\n" +
+                $"Промокод на настоящий напиток: <b><size=44>{promoCode}</size></b>",
                 false);
         }
 

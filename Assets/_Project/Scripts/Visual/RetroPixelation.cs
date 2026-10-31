@@ -4,11 +4,6 @@ using UnityEngine.Rendering.Universal;
 
 namespace LastOrder
 {
-    /// <summary>
-    /// Эффект PS1: картинка рендерится в низком разрешении (~240 строк) и растягивается
-    /// без сглаживания (Point). Интерфейс при этом остаётся чётким.
-    /// Меняет Render Scale в URP Asset и возвращает исходное значение при выходе.
-    /// </summary>
     public class RetroPixelation : MonoBehaviour
     {
         [SerializeField] int targetLines = 240;

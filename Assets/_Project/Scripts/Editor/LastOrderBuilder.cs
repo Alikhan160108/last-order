@@ -10,25 +10,16 @@ using Object = UnityEngine.Object;
 
 namespace LastOrder.EditorTools
 {
-    /// <summary>
-    /// Генератор проекта: меню «Last Order → Собрать сцены».
-    /// Создаёт материалы, временные модели персонажей с анимациями, интерфейс и все 3 сцены
-    /// (меню, зал, подвал) из примитивов Unity — это «серый» прототип уровня (graybox).
-    /// ВНИМАНИЕ: повторный запуск перезаписывает сцены и всё в Assets/_Project/Generated.
-    /// Свои модели, звуки и текстуры клади в другие папки (Models, Audio, Materials).
-    /// Разделён на несколько файлов: Characters, UI, Levels, Build.
-    /// </summary>
     public static partial class LastOrderBuilder
     {
         const string Root = "Assets/_Project";
         const string Gen = Root + "/Generated";
         const string ScenesDir = Root + "/Scenes";
 
-        // Слои (Project Settings → Tags and Layers)
-        public const int LayerPlayerBody = 6; // тело Саши: видно только на камерах
-        public const int LayerCCTVOnly = 7;   // монстр: видно только на камерах
-        public const int LayerPickup = 8;     // собираемые предметы
-        public const int LayerPlayer = 9;     // капсула игрока
+        public const int LayerPlayerBody = 6;
+        public const int LayerCCTVOnly = 7;
+        public const int LayerPickup = 8;
+        public const int LayerPlayer = 9;
 
         static readonly Dictionary<string, Material> materials = new Dictionary<string, Material>();
 
@@ -41,7 +32,6 @@ namespace LastOrder.EditorTools
             BuildAll();
         }
 
-        /// <summary>Точка входа и для меню, и для batchmode (-executeMethod LastOrder.EditorTools.LastOrderBuilder.BuildAll).</summary>
         public static void BuildAll()
         {
             EnsureFolders();
@@ -68,8 +58,6 @@ namespace LastOrder.EditorTools
             Debug.Log("LAST ORDER: сцены собраны.");
         }
 
-        // ------------------------------------------------------------------ настройки проекта
-
         static void EnsureFolders()
         {
             foreach (var dir in new[] { Gen, Gen + "/Materials", Gen + "/Animations", Gen + "/Prefabs", Gen + "/Settings", Gen + "/NavMesh", Root + "/Resources" })
@@ -79,7 +67,6 @@ namespace LastOrder.EditorTools
 
         static void SetupProjectSettings()
         {
-            // Слои
             var tagManager = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
             var layers = tagManager.FindProperty("layers");
             layers.GetArrayElementAtIndex(LayerPlayerBody).stringValue = "PlayerBody";
@@ -88,7 +75,6 @@ namespace LastOrder.EditorTools
             layers.GetArrayElementAtIndex(LayerPlayer).stringValue = "Player";
             tagManager.ApplyModifiedPropertiesWithoutUndo();
 
-            // Игрок
             PlayerSettings.productName = "Последний заказ";
             PlayerSettings.companyName = "Maulet Alikhan";
             PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
@@ -97,7 +83,6 @@ namespace LastOrder.EditorTools
             PlayerSettings.resizableWindow = true;
             PlayerSettings.runInBackground = false;
 
-            // URP: без MSAA — ступенчатые края как на PS1
             foreach (var asset in new[] { "Assets/Settings/PC_RPAsset.asset", "Assets/Settings/Mobile_RPAsset.asset" })
             {
                 var urp = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(asset);
@@ -107,12 +92,9 @@ namespace LastOrder.EditorTools
             }
         }
 
-        // ------------------------------------------------------------------ материалы
-
         static void CreateMaterials()
         {
             materials.Clear();
-            // Окружение
             Lit("FloorCafe", 0.20f, 0.18f, 0.17f);
             Lit("FloorTile", 0.30f, 0.30f, 0.31f);
             Lit("FloorBasement", 0.16f, 0.16f, 0.17f);
@@ -134,13 +116,11 @@ namespace LastOrder.EditorTools
             Lit("Poster", 0.45f, 0.12f, 0.08f);
             Lit("Plant", 0.10f, 0.22f, 0.10f);
             Lit("Ceramic", 0.88f, 0.87f, 0.84f);
-            // Предметы
             Lit("Paper", 0.85f, 0.81f, 0.68f);
             Lit("BeansBag", 0.12f, 0.07f, 0.04f);
             Lit("Label", 0.70f, 0.55f, 0.20f);
             Lit("Water", 0.35f, 0.55f, 0.75f);
             Lit("Brass", 0.78f, 0.62f, 0.28f);
-            // Персонажи
             Lit("Skin", 0.72f, 0.57f, 0.47f);
             Lit("Shirt", 0.82f, 0.82f, 0.78f);
             Lit("Apron", 0.10f, 0.20f, 0.17f);
@@ -149,7 +129,6 @@ namespace LastOrder.EditorTools
             Lit("GuestCoat", 0.32f, 0.27f, 0.22f);
             Lit("MonsterSkin", 0.36f, 0.34f, 0.31f);
             Lit("MonsterDark", 0.07f, 0.05f, 0.05f);
-            // Светящиеся (Unlit)
             Unlit("GlowAmber", 1.00f, 0.62f, 0.15f);
             Unlit("LedRed", 1.00f, 0.08f, 0.05f);
             Unlit("LedGreen", 0.20f, 1.00f, 0.35f);
@@ -157,14 +136,12 @@ namespace LastOrder.EditorTools
             Unlit("BulbCold", 0.55f, 0.70f, 1.00f);
             Unlit("BoilerFire", 1.00f, 0.35f, 0.10f);
 
-            // Материал картинки камер (кастомный UI-шейдер)
             var cctv = new Material(Shader.Find("LastOrder/UI/CCTV")) { name = "CCTV" };
             SaveMaterial(cctv, "CCTV");
         }
 
         static Material Lit(string name, float r, float g, float b)
         {
-            // Simple Lit (Ламберт) ближе к освещению старых консолей, чем PBR Lit.
             var m = new Material(Shader.Find("Universal Render Pipeline/Simple Lit")) { name = name };
             m.SetColor("_BaseColor", new Color(r, g, b));
             m.SetColor("_SpecColor", Color.black);
@@ -190,11 +167,8 @@ namespace LastOrder.EditorTools
 
         static Material M(string name) => materials.TryGetValue(name, out var m) ? m : throw new Exception("Нет материала " + name);
 
-        // ------------------------------------------------------------------ звук и пост-эффекты
-
         static void CreateAudioLibrary()
         {
-            // Не перезаписываем: в этом ассете хранятся звуки, которые назначил автор.
             const string path = Root + "/Resources/AudioLibrary.asset";
             if (AssetDatabase.LoadAssetAtPath<AudioLibrary>(path) != null) return;
             AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<AudioLibrary>(), path);
@@ -265,9 +239,6 @@ namespace LastOrder.EditorTools
             return volume;
         }
 
-        // ------------------------------------------------------------------ общие помощники
-
-        /// <summary>Записать значение в [SerializeField]-поле компонента по имени.</summary>
         static void Set(Object target, string field, object value)
         {
             var so = new SerializedObject(target);
@@ -294,6 +265,21 @@ namespace LastOrder.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        static void SetLines(Object target, string field, DialogueLine[] lines)
+        {
+            var so = new SerializedObject(target);
+            var p = so.FindProperty(field);
+            if (p == null) throw new Exception($"{target.GetType().Name}.{field} не найдено");
+            p.arraySize = lines.Length;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                var element = p.GetArrayElementAtIndex(i);
+                element.FindPropertyRelative("speaker").stringValue = lines[i].speaker;
+                element.FindPropertyRelative("text").stringValue = lines[i].text;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         static GameObject Group(Transform parent, string name, Vector3 position = default)
         {
             var go = new GameObject(name);
@@ -302,7 +288,6 @@ namespace LastOrder.EditorTools
             return go;
         }
 
-        /// <summary>Примитив Unity с материалом. collider=false — убрать коллайдер (декор, части тела).</summary>
         static GameObject Prim(PrimitiveType type, Transform parent, string name, Vector3 position, Vector3 scale,
             Material material, bool collider = true, Vector3 euler = default)
         {

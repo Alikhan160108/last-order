@@ -3,10 +3,6 @@ using UnityEngine;
 
 namespace LastOrder
 {
-    /// <summary>
-    /// Финал: сварить «Последний заказ». Варка громкая — монстр идёт на звук,
-    /// поэтому лучше сначала увести его кофемолкой или проверить камеры.
-    /// </summary>
     public class CoffeeMachine : Interactable
     {
         enum State { Idle, Brewing, Ready }
@@ -14,7 +10,7 @@ namespace LastOrder
         [SerializeField] float brewSeconds = 5f;
         [SerializeField] float brewNoiseRadius = 15f;
         [SerializeField] AudioSource machineSource;
-        [SerializeField] GameObject cupInMachine; // появляется, когда напиток готов
+        [SerializeField] GameObject cupInMachine;
 
         State state;
         float progress;
@@ -28,10 +24,10 @@ namespace LastOrder
 
         public override string GetPrompt(PlayerInteractor player)
         {
-            if (state == State.Ready) return "E — забрать «Последний заказ»";
+            if (state == State.Ready) return "Забрать «Последний заказ»";
             if (GameSession.Stage != GameStage.Finale || GameSession.Pages < GameSession.TotalPages)
                 return $"Кофемашина. Нужен полный рецепт ({GameSession.Pages}/{GameSession.TotalPages})";
-            return "E — сварить «Последний заказ» (громко!)";
+            return "Сварить «Последний заказ» (громко!)";
         }
 
         public override void Interact(PlayerInteractor player)

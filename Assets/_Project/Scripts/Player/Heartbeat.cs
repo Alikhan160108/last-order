@@ -2,28 +2,28 @@ using UnityEngine;
 
 namespace LastOrder
 {
-    /// <summary>
-    /// Сердцебиение — главный звук игры. Темп растёт от кофеина и от близости монстра.
-    /// При кофеине от 60 каждый удар сердца — это шум, который слышит Завсегдатай.
-    /// </summary>
     public class Heartbeat : MonoBehaviour
     {
         [SerializeField] AudioSource source;
         [SerializeField] float restBpm = 65f;
         [SerializeField] float maxBpm = 170f;
-        [SerializeField] float fearDistance = 10f;     // ближе этого монстр «пугает» и ускоряет сердце
+        [SerializeField] float fearDistance = 10f;
         [SerializeField] float audibleNoiseRadius = 7f;
         [SerializeField] float overdoseNoiseRadius = 11f;
 
         CaffeineSystem caffeine;
+        PlayerController controller;
         float timer;
 
         public float Bpm { get; private set; }
-        /// <summary>1 в момент удара, затем затухает — HUD пульсирует иконкой.</summary>
         public float Pulse { get; private set; }
         public bool AudibleToMonster => caffeine != null && caffeine.HeartbeatAudible;
 
-        void Awake() => caffeine = GetComponent<CaffeineSystem>();
+        void Awake()
+        {
+            caffeine = GetComponent<CaffeineSystem>();
+            controller = GetComponent<PlayerController>();
+        }
 
         void Update()
         {
@@ -59,6 +59,7 @@ namespace LastOrder
             if (AudibleToMonster)
             {
                 float radius = caffeine.Overdosed ? overdoseNoiseRadius : audibleNoiseRadius;
+                if (controller != null) controller.ReportNoise(radius);
                 NoiseSystem.Emit(transform.position, radius, true, NoiseKind.Heartbeat);
             }
         }

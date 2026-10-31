@@ -5,12 +5,6 @@ using UnityEngine;
 
 namespace LastOrder.EditorTools
 {
-    /// <summary>
-    /// Следит, чтобы в Build Settings были все 3 сцены и главное меню стояло первым.
-    /// Без этого SceneManager.LoadScene("Scene_MainMenu") не работает (например, кнопка
-    /// «Главное меню» после смерти), а билд запускается не с меню.
-    /// Срабатывает при каждом открытии редактора и после компиляции скриптов.
-    /// </summary>
     [InitializeOnLoad]
     public static class BuildScenesGuard
     {
@@ -18,7 +12,7 @@ namespace LastOrder.EditorTools
 
         static readonly string[] RequiredScenes =
         {
-            Dir + Scenes.MainMenu + ".unity", // индекс 0 — с него стартует билд
+            Dir + Scenes.MainMenu + ".unity",
             Dir + Scenes.Cafe + ".unity",
             Dir + Scenes.Basement + ".unity",
         };
@@ -34,7 +28,6 @@ namespace LastOrder.EditorTools
             foreach (var path in RequiredScenes)
                 if (File.Exists(path)) fixedList.Add(new EditorBuildSettingsScene(path, true));
 
-            // Свои дополнительные сцены автора сохраняем после обязательных.
             foreach (var scene in current)
                 if (System.Array.IndexOf(RequiredScenes, scene.path) < 0) fixedList.Add(scene);
 

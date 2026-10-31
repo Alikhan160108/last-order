@@ -2,10 +2,9 @@ using UnityEngine;
 
 namespace LastOrder
 {
-    /// <summary>Объект «для атмосферы»: по E показывает сообщение (запертая входная дверь, плакат и т.п.).</summary>
     public class InfoObject : Interactable
     {
-        [SerializeField] string prompt = "E — осмотреть";
+        [SerializeField] string prompt = "Осмотреть";
         [TextArea(2, 4)]
         [SerializeField] string message = "...";
         [SerializeField] bool lockedDoorSound;

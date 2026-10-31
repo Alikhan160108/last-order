@@ -5,7 +5,6 @@ using UnityEngine;
 
 namespace LastOrder.EditorTools
 {
-    /// <summary>Сборка Windows-билда: меню «Last Order → Собрать билд (Windows)» → Builds/Windows/LastOrder.exe.</summary>
     public static partial class LastOrderBuilder
     {
         const string BuildPath = "Builds/Windows/LastOrder.exe";
@@ -31,7 +30,6 @@ namespace LastOrder.EditorTools
             if (Application.isBatchMode && report.summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);
         }
 
-        /// <summary>Для batchmode: собрать сцены и сразу билд.</summary>
         public static void BuildAllAndPlayer()
         {
             BuildAll();

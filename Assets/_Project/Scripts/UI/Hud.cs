@@ -3,10 +3,6 @@ using UnityEngine.UI;
 
 namespace LastOrder
 {
-    /// <summary>
-    /// Игровой интерфейс: здоровье, шкала кофеина (отметки 30/60/100), шум, страницы,
-    /// зёрна, ключ, задание, подсказка взаимодействия, сообщения и записки.
-    /// </summary>
     public class Hud : MonoBehaviour
     {
         public static Hud Instance { get; private set; }
@@ -59,7 +55,7 @@ namespace LastOrder
         {
             noteText.text = text;
             notePanel.SetActive(true);
-            noteUntil = Time.time + 6f;
+            noteUntil = Time.time + 4f + text.Length / 30f;
         }
 
         public void SetPrompt(string text) => promptText.text = text ?? "";
@@ -71,7 +67,7 @@ namespace LastOrder
             var director = LevelDirector.Instance;
             var player = director != null ? director.Player : null;
 
-            hudRoot.SetActive(!SecurityTablet.IsOpen && !EndScreen.IsShown);
+            hudRoot.SetActive(!SecurityTablet.IsOpen && !EndScreen.IsShown && !DialogueBox.IsOpen);
             crosshair.SetActive(!SecurityTablet.IsOpen);
 
             if (Time.time > messageUntil) messageText.text = "";
@@ -83,15 +79,14 @@ namespace LastOrder
             SetFill(caffeineFill, caffeine01);
             caffeineFillImage.color = GameSession.Caffeine >= CaffeineSystem.HeartbeatThreshold ? Danger : Amber;
 
-            pagesText.text = $"Страницы: {GameSession.Pages}/{GameSession.TotalPages}";
-            beansText.text = $"Зёрна: {GameSession.Beans}  [Q]";
+            pagesText.text = $"Страницы: {GameSession.Pages}/{GameSession.TotalPages}   Этикетки: {GameSession.Labels}/{GameSession.TotalLabels}";
+            beansText.text = $"Зёрна: {GameSession.Beans}";
             keyText.text = GameSession.HasBasementKey ? "Ключ от подвала" : "";
             if (GameSession.HasDrink) keyText.text = "«Последний заказ» в руках";
 
             if (player == null) return;
             SetFill(noiseFill, player.NoiseLevel01);
 
-            // Пульсирующая надпись, когда монстр слышит сердце.
             var heart = player.GetComponent<Heartbeat>();
             bool audible = heart != null && heart.AudibleToMonster;
             heartText.enabled = audible;

@@ -3,9 +3,6 @@ using UnityEngine.InputSystem;
 
 namespace LastOrder
 {
-    /// <summary>
-    /// Луч из центра экрана: если смотрим на Interactable — показываем подсказку, по E вызываем Interact().
-    /// </summary>
     public class PlayerInteractor : MonoBehaviour
     {
         [SerializeField] Camera playerCamera;
@@ -16,7 +13,6 @@ namespace LastOrder
         Interactable current;
 
         public PlayerController Controller { get; private set; }
-        /// <summary>Пока игрок в шкафу, E всегда относится к этому шкафу.</summary>
         public Interactable ForcedTarget { get; set; }
 
         void Awake() => Controller = GetComponent<PlayerController>();
@@ -26,7 +22,7 @@ namespace LastOrder
             current = FindTarget();
             Hud.Instance?.SetPrompt(current != null ? current.GetPrompt(this) : null);
 
-            if (current != null && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+            if (current != null && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame && Time.frameCount != DialogueBox.ClosedFrame)
                 current.Interact(this);
         }
 
@@ -36,7 +32,6 @@ namespace LastOrder
             if (ForcedTarget != null) return ForcedTarget;
             if (Controller.IsLocked) return null;
 
-            // Монстра не видно, поэтому подать напиток можно просто стоя рядом с ним.
             var monster = MonsterAI.Active;
             if (GameSession.HasDrink && monster != null && Vector3.Distance(monster.transform.position, transform.position) < serveDistance)
             {

@@ -3,13 +3,6 @@ using UnityEngine.InputSystem;
 
 namespace LastOrder
 {
-    /// <summary>
-    /// Дополнительная механика — кофеин (шкала 0..100).
-    /// Q — съесть горсть зёрен (+35).
-    ///  от 30  — подсветка скрытых предметов и быстрый бег;
-    ///  от 60  — сердце стучит так громко, что монстр его слышит (см. Heartbeat);
-    ///  100    — передозировка: −5 здоровья в секунду, пока уровень не упадёт ниже 85.
-    /// </summary>
     public class CaffeineSystem : MonoBehaviour
     {
         public const float SensesThreshold = 30f;
@@ -32,7 +25,6 @@ namespace LastOrder
         public bool HeartbeatAudible => GameSession.Caffeine >= HeartbeatThreshold;
         public bool Overdosed { get; private set; }
 
-        /// <summary>Для объектов без ссылки на игрока (подсветка предметов, зрение в темноте).</summary>
         public static bool GlobalSensesActive => GameSession.Caffeine >= SensesThreshold;
 
         void Awake()
@@ -63,12 +55,19 @@ namespace LastOrder
                 return;
             }
             GameSession.Beans--;
+            GameSession.BeansEaten++;
             GameSession.Caffeine = Mathf.Min(OverdoseLevel, GameSession.Caffeine + perHandful);
             if (mouthSource != null) mouthSource.PlayClip(AudioLibrary.EatBeans);
             NoiseSystem.Emit(transform.position, eatNoiseRadius, true, NoiseKind.Object);
 
             if (GameSession.Caffeine >= OverdoseLevel - 0.01f)
                 Hud.Instance?.ShowMessage("ПЕРЕДОЗИРОВКА! Сердце сейчас выпрыгнет.", 3f);
+            else if (GameSession.BeansEaten == GameSession.AddictionLevel - 3)
+                Hud.Instance?.ShowMessage("Руки дрожат. Хочется ещё горсть.", 3f);
+            else if (GameSession.BeansEaten == GameSession.AddictionLevel - 1)
+                Hud.Instance?.ShowMessage("Ты уже не помнишь вкус обычного кофе.", 3f);
+            else if (GameSession.BeansEaten >= GameSession.AddictionLevel)
+                Hud.Instance?.ShowMessage("Четвёртый столик ждёт тебя.", 3f);
             else if (HeartbeatAudible)
                 Hud.Instance?.ShowMessage("Сердце колотится... Его слышно.", 2.5f);
         }

@@ -1,19 +1,11 @@
-# Исходные файлы ассетов
+# Исходники
 
-По ТЗ сюда кладутся исходники всех ассетов, созданных для игры (не экспортированные файлы, а рабочие):
+Здесь лежат исходные файлы ассетов, созданных для игры.
 
-```
-Source/
-  Models/      .blend — модели Саши, Завсегдатая, мебели (+ экспорт .fbx кладётся в Assets/_Project/Models)
-  Animations/  .blend с анимациями или проекты Mixamo (что и откуда скачано — в ASSETS.md)
-  Textures/    .psd / .kra / .aseprite — исходники текстур (экспорт .png — в Assets/_Project/Materials)
-  Audio/       сырые записи .wav и проекты DAW (экспорт — в Assets/_Project/Audio)
-  Reference/   фото настоящей кофейни, по которым строилась планировка
-```
+- `maps/` — снимки сцен сверху из Unity и готовые карты для концепт-документа.
+- Скрипты и шейдер — в `Assets/_Project/Scripts` и `Assets/_Project/Shaders`, это и есть их исходники.
+- Сцены собираются генератором `Assets/_Project/Scripts/Editor/LastOrderBuilder*.cs`.
 
-Временные заглушки моделей и уровней генерирует код:
+Сторонние модели и звуки взяты готовыми, их список со ссылками в [ASSETS.md](../ASSETS.md).
 
-- модели и анимации персонажей — `Assets/_Project/Scripts/Editor/LastOrderBuilder.Characters.cs`;
-- уровни — `Assets/_Project/Scripts/Editor/LastOrderBuilder.Levels.cs`.
-
-Звуков в проекте пока нет: свои записи клади в `Source/Audio`, экспорт — в `Assets/_Project/Audio`.
+Сюда же нужно положить свои файлы, когда они появятся: `.blend`, проекты и `.wav` музыки.

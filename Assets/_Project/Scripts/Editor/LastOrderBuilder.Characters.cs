@@ -10,48 +10,20 @@ using Object = UnityEngine.Object;
 
 namespace LastOrder.EditorTools
 {
-    /// <summary>
-    /// Временные персонажи из примитивов (Саша и Завсегдатай) + их анимации и Animator Controller.
-    /// Это ЗАГЛУШКИ: по ТЗ модель и анимации на всё тело нужно сделать самому (Blender/Mixamo),
-    /// затем заменить объект Model в префабе и клипы в контроллере. Параметры контроллера
-    /// (Speed, Crouch, Attack) менять не нужно — скрипты работают с любой моделью.
-    /// </summary>
     public static partial class LastOrderBuilder
     {
-        // Пути частей тела относительно объекта с Animator
-        const string Hips = "Hips";
-        const string Spine = "Hips/Spine";
-        const string Head = "Hips/Spine/Head";
-        const string ArmL = "Hips/Spine/Arm_L";
-        const string ArmR = "Hips/Spine/Arm_R";
-        const string LegL = "Hips/Leg_L";
-        const string LegR = "Hips/Leg_R";
-        static readonly string[] RotatedParts = { Spine, Head, ArmL, ArmR, LegL, LegR };
-
-        struct RigSpec
-        {
-            public float hip, leg, legW, torso, torsoW, torsoD, arm, armW, head;
-            public string legMat, torsoMat, armMat, headMat;
-        }
-
-        static readonly RigSpec SashaSpec = new RigSpec
-        {
-            hip = 0.9f, leg = 0.88f, legW = 0.16f, torso = 0.6f, torsoW = 0.42f, torsoD = 0.24f,
-            arm = 0.64f, armW = 0.12f, head = 0.24f,
-            legMat = "Pants", torsoMat = "Shirt", armMat = "Shirt", headMat = "Skin"
-        };
-
-        static readonly RigSpec MonsterSpec = new RigSpec
-        {
-            hip = 1.05f, leg = 1.05f, legW = 0.18f, torso = 0.78f, torsoW = 0.5f, torsoD = 0.3f,
-            arm = 1.05f, armW = 0.13f, head = 0.26f,
-            legMat = "MonsterDark", torsoMat = "GuestCoat", armMat = "MonsterSkin", headMat = "MonsterSkin"
-        };
+        const string ModelsDir = Root + "/Models/Quaternius";
+        const string SashaModel = ModelsDir + "/Casual_Male.fbx";
+        const string MonsterModel = ModelsDir + "/Zombie_Male.fbx";
+        const string GuestModel = ModelsDir + "/OldClassy_Male.fbx";
+        const float SashaHeight = 1.75f;
+        const float MonsterHeight = 2.3f;
 
         static GameObject playerPrefab, monsterPrefab, guestPrefab;
 
         static void CreateCharacters()
         {
+            foreach (var model in new[] { SashaModel, MonsterModel, GuestModel }) ImportCharacter(model);
             var sashaController = CreateSashaController();
             var monsterController = CreateMonsterController();
             playerPrefab = CreatePlayerPrefab(sashaController);
@@ -59,179 +31,62 @@ namespace LastOrder.EditorTools
             guestPrefab = CreateGuestPrefab();
         }
 
-        // ------------------------------------------------------------------ модель из примитивов
-
-        static GameObject BuildRig(string name, RigSpec s, Transform parent)
+        static void ImportCharacter(string path)
         {
-            var model = Group(parent, name);
-            var hips = Group(model.transform, "Hips", new Vector3(0f, s.hip, 0f));
-            var spine = Group(hips.transform, "Spine");
-            Prim(PrimitiveType.Cube, spine.transform, "TorsoMesh", new Vector3(0f, s.torso / 2f, 0f),
-                new Vector3(s.torsoW, s.torso, s.torsoD), M(s.torsoMat), false);
-            var head = Group(spine.transform, "Head", new Vector3(0f, s.torso, 0f));
-            Prim(PrimitiveType.Cube, head.transform, "HeadMesh", new Vector3(0f, s.head * 0.6f, 0f),
-                Vector3.one * s.head, M(s.headMat), false);
+            var importer = (ModelImporter)AssetImporter.GetAtPath(path);
+            importer.animationType = ModelImporterAnimationType.Generic;
+            importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            importer.importAnimation = true;
+            var clips = importer.defaultClipAnimations;
+            foreach (var clip in clips) clip.loopTime = clip.name.EndsWith("|Idle") || clip.name.EndsWith("|Walk");
+            importer.clipAnimations = clips;
+            importer.SaveAndReimport();
+        }
 
-            foreach (int side in new[] { -1, 1 })
+        static AnimationClip ModelClip(string path, string name)
+        {
+            foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(path))
+                if (asset is AnimationClip clip && clip.name.EndsWith("|" + name)) return clip;
+            throw new Exception($"В {path} нет анимации {name}");
+        }
+
+        static GameObject BuildCharacter(string path, Transform parent, float height)
+        {
+            var model = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path), parent);
+            model.name = "Model";
+            model.transform.localPosition = Vector3.zero;
+            float current = 0f;
+            foreach (var mesh in model.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
-                string suffix = side < 0 ? "_L" : "_R";
-                var arm = Group(spine.transform, "Arm" + suffix, new Vector3(side * (s.torsoW / 2f + s.armW / 2f), s.torso * 0.92f, 0f));
-                Prim(PrimitiveType.Capsule, arm.transform, "ArmMesh", new Vector3(0f, -s.arm / 2f, 0f),
-                    new Vector3(s.armW, s.arm / 2f, s.armW), M(s.armMat), false);
-                var leg = Group(hips.transform, "Leg" + suffix, new Vector3(side * s.torsoW * 0.25f, 0f, 0f));
-                Prim(PrimitiveType.Capsule, leg.transform, "LegMesh", new Vector3(0f, -s.leg / 2f, 0f),
-                    new Vector3(s.legW, s.leg / 2f, s.legW), M(s.legMat), false);
+                mesh.updateWhenOffscreen = true;
+                current = Mathf.Max(current, mesh.bounds.size.y);
             }
+            Debug.Log($"LAST ORDER: {path} высота {current}, масштаб {model.transform.localScale.y}");
+            model.transform.localScale *= height / current;
             return model;
         }
 
-        static GameObject BuildSasha(Transform parent)
+        static void Recolor(GameObject model, params (string from, string to)[] colors)
         {
-            var model = BuildRig("Model", SashaSpec, parent);
-            var spine = model.transform.Find("Hips/Spine");
-            var head = model.transform.Find("Hips/Spine/Head");
-            var s = SashaSpec;
-            Prim(PrimitiveType.Cube, spine, "Apron", new Vector3(0f, s.torso * 0.4f, s.torsoD / 2f + 0.01f),
-                new Vector3(s.torsoW * 0.85f, s.torso * 0.9f, 0.02f), M("Apron"), false);
-            Prim(PrimitiveType.Cube, head, "Hair", new Vector3(0f, s.head * 1.05f, -0.02f),
-                new Vector3(s.head * 1.08f, s.head * 0.25f, s.head * 1.1f), M("Hair"), false);
-            return model;
-        }
-
-        static GameObject BuildMonster(Transform parent, bool transformed)
-        {
-            var s = MonsterSpec;
-            if (!transformed) { s.armMat = "GuestCoat"; s.headMat = "Skin"; s.arm = 0.68f; }
-            var model = BuildRig("Model", s, parent);
-            var head = model.transform.Find("Hips/Spine/Head");
-            if (transformed)
+            foreach (var mesh in model.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
-                // Слепой: вместо глаз тёмная повязка, рот разорван.
-                Prim(PrimitiveType.Cube, head, "Blindfold", new Vector3(0f, s.head * 0.72f, s.head / 2f),
-                    new Vector3(s.head * 1.05f, s.head * 0.22f, 0.03f), M("MonsterDark"), false);
-                Prim(PrimitiveType.Cube, head, "Mouth", new Vector3(0f, s.head * 0.32f, s.head / 2f),
-                    new Vector3(s.head * 0.6f, s.head * 0.18f, 0.03f), M("MonsterDark"), false);
-                foreach (string arm in new[] { "Hips/Spine/Arm_L", "Hips/Spine/Arm_R" })
-                {
-                    var a = model.transform.Find(arm);
-                    for (int i = -1; i <= 1; i++)
-                        Prim(PrimitiveType.Cube, a, "Claw", new Vector3(i * 0.035f, -s.arm - 0.06f, 0.02f),
-                            new Vector3(0.02f, 0.14f, 0.02f), M("MonsterDark"), false);
-                }
+                var slots = mesh.sharedMaterials;
+                for (int i = 0; i < slots.Length; i++)
+                    foreach (var (from, to) in colors)
+                        if (slots[i].name.StartsWith(from)) slots[i] = M(to);
+                mesh.sharedMaterials = slots;
             }
-            return model;
         }
 
-        // ------------------------------------------------------------------ анимации
+        static void RecolorHuman(GameObject model) => Recolor(model, ("Skin", "Skin"), ("Face", "MetalDark"));
 
-        /// <summary>Поза в момент phase (0..1): углы Эйлера частей тела и высота таза.</summary>
-        delegate void PoseFunction(float phase, Dictionary<string, Vector3> rotations, ref float hipY);
-
-        static AnimationClip MakeClip(string name, float length, bool loop, float restHip, PoseFunction pose, int keys = 16)
-        {
-            var clip = new AnimationClip { name = name, frameRate = 30 };
-            var rotCurves = new Dictionary<string, AnimationCurve[]>();
-            foreach (var part in RotatedParts)
-                rotCurves[part] = new[] { new AnimationCurve(), new AnimationCurve(), new AnimationCurve(), new AnimationCurve() };
-            var hipCurve = new AnimationCurve();
-            var rotations = new Dictionary<string, Vector3>();
-
-            for (int k = 0; k <= keys; k++)
-            {
-                float phase = k / (float)keys;
-                float time = phase * length;
-                rotations.Clear();
-                float hipY = restHip;
-                pose(phase, rotations, ref hipY);
-
-                foreach (var part in RotatedParts)
-                {
-                    rotations.TryGetValue(part, out Vector3 euler);
-                    Quaternion q = Quaternion.Euler(euler);
-                    var c = rotCurves[part];
-                    c[0].AddKey(time, q.x);
-                    c[1].AddKey(time, q.y);
-                    c[2].AddKey(time, q.z);
-                    c[3].AddKey(time, q.w);
-                }
-                hipCurve.AddKey(time, hipY);
-            }
-
-            string[] components = { "x", "y", "z", "w" };
-            foreach (var part in RotatedParts)
-                for (int i = 0; i < 4; i++)
-                    AnimationUtility.SetEditorCurve(clip,
-                        EditorCurveBinding.FloatCurve(part, typeof(Transform), "m_LocalRotation." + components[i]),
-                        rotCurves[part][i]);
-            AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve(Hips, typeof(Transform), "m_LocalPosition.y"), hipCurve);
-            clip.EnsureQuaternionContinuity();
-
-            var settings = AnimationUtility.GetAnimationClipSettings(clip);
-            settings.loopTime = loop;
-            AnimationUtility.SetAnimationClipSettings(clip, settings);
-
-            string path = $"{Gen}/Animations/{name}.anim";
-            AssetDatabase.DeleteAsset(path);
-            AssetDatabase.CreateAsset(clip, path);
-            return clip;
-        }
-
-        static float Sin(float p) => Mathf.Sin(p * Mathf.PI * 2f);
-        static float Cos(float p) => Mathf.Cos(p * Mathf.PI * 2f);
-
-        // Знаки: поворот ноги/руки по X с минусом — вперёд; позвоночник по X с плюсом — наклон вперёд.
+        static void RecolorMonster(GameObject model) => Recolor(model, ("Skin", "MonsterSkin"), ("Clothes", "GuestCoat"),
+            ("DarkClothes", "MonsterDark"), ("Pants", "MonsterDark"), ("Brain", "MonsterDark"));
 
         static AnimatorController CreateSashaController()
         {
-            float hip = SashaSpec.hip;
-            var idle = MakeClip("Sasha_Idle", 3f, true, hip, (float p, Dictionary<string, Vector3> r, ref float y) =>
-            {
-                r[Spine] = new Vector3(2f + 1.5f * Sin(p), 0f, 0f);
-                r[Head] = new Vector3(-2f * Sin(p), 0f, 0f);
-                r[ArmL] = new Vector3(0f, 0f, -5f + Sin(p));
-                r[ArmR] = new Vector3(0f, 0f, 5f - Sin(p));
-                y = hip + 0.005f * Sin(p);
-            });
-            var walk = MakeClip("Sasha_Walk", 1f, true, hip, (float p, Dictionary<string, Vector3> r, ref float y) =>
-            {
-                r[LegL] = new Vector3(-28f * Sin(p), 0f, 0f);
-                r[LegR] = new Vector3(28f * Sin(p), 0f, 0f);
-                r[ArmL] = new Vector3(22f * Sin(p), 0f, -5f);
-                r[ArmR] = new Vector3(-22f * Sin(p), 0f, 5f);
-                r[Spine] = new Vector3(4f, 4f * Sin(p), 0f);
-                r[Head] = new Vector3(-3f, -4f * Sin(p), 0f);
-                y = hip - 0.04f + 0.04f * Mathf.Abs(Cos(p));
-            });
-            var run = MakeClip("Sasha_Run", 0.62f, true, hip, (float p, Dictionary<string, Vector3> r, ref float y) =>
-            {
-                r[LegL] = new Vector3(-45f * Sin(p), 0f, 0f);
-                r[LegR] = new Vector3(45f * Sin(p), 0f, 0f);
-                r[ArmL] = new Vector3(-15f + 40f * Sin(p), 0f, -8f);
-                r[ArmR] = new Vector3(-15f - 40f * Sin(p), 0f, 8f);
-                r[Spine] = new Vector3(14f, 6f * Sin(p), 0f);
-                r[Head] = new Vector3(-8f, 0f, 0f);
-                y = hip - 0.07f + 0.07f * Mathf.Abs(Cos(p));
-            });
-            var crouchIdle = MakeClip("Sasha_CrouchIdle", 2f, true, hip, (float p, Dictionary<string, Vector3> r, ref float y) =>
-            {
-                r[LegL] = new Vector3(-75f, 0f, -4f);
-                r[LegR] = new Vector3(-75f, 0f, 4f);
-                r[Spine] = new Vector3(30f + 2f * Sin(p), 0f, 0f);
-                r[Head] = new Vector3(-20f, 0f, 0f);
-                r[ArmL] = new Vector3(-35f, 0f, -6f);
-                r[ArmR] = new Vector3(-35f, 0f, 6f);
-                y = hip * 0.6f + 0.005f * Sin(p);
-            });
-            var crouchWalk = MakeClip("Sasha_CrouchWalk", 1.2f, true, hip, (float p, Dictionary<string, Vector3> r, ref float y) =>
-            {
-                r[LegL] = new Vector3(-60f - 20f * Sin(p), 0f, -4f);
-                r[LegR] = new Vector3(-60f + 20f * Sin(p), 0f, 4f);
-                r[Spine] = new Vector3(30f, 5f * Sin(p), 0f);
-                r[Head] = new Vector3(-20f, 0f, 0f);
-                r[ArmL] = new Vector3(-30f + 10f * Sin(p), 0f, -6f);
-                r[ArmR] = new Vector3(-30f - 10f * Sin(p), 0f, 6f);
-                y = hip * 0.6f + 0.02f * Mathf.Abs(Cos(p));
-            });
+            var idle = ModelClip(SashaModel, "Idle");
+            var walk = ModelClip(SashaModel, "Walk");
 
             string path = $"{Gen}/Animations/AC_Sasha.controller";
             AssetDatabase.DeleteAsset(path);
@@ -241,9 +96,12 @@ namespace LastOrder.EditorTools
             var sm = controller.layers[0].stateMachine;
 
             var loco = controller.CreateBlendTreeInController("Locomotion", out BlendTree locoTree, 0);
-            SetupTree(locoTree, (idle, 0f), (walk, 2.6f), (run, 4.6f));
+            SetupTree(locoTree, (idle, 0f), (walk, 2.6f), (walk, 4.6f));
+            var locoChildren = locoTree.children;
+            locoChildren[2].timeScale = 1.8f;
+            locoTree.children = locoChildren;
             var crouch = controller.CreateBlendTreeInController("Crouch", out BlendTree crouchTree, 0);
-            SetupTree(crouchTree, (crouchIdle, 0f), (crouchWalk, 1.3f));
+            SetupTree(crouchTree, (idle, 0f), (walk, 1.3f));
             sm.defaultState = loco;
 
             var toCrouch = loco.AddTransition(crouch);
@@ -259,41 +117,9 @@ namespace LastOrder.EditorTools
 
         static AnimatorController CreateMonsterController()
         {
-            float hip = MonsterSpec.hip;
-            var idle = MakeClip("Monster_Idle", 2.4f, true, hip, (float p, Dictionary<string, Vector3> r, ref float y) =>
-            {
-                r[Spine] = new Vector3(30f + 3f * Sin(p), 0f, 3f * Sin(p));
-                r[Head] = new Vector3(-10f + 4f * Sin(p * 2f), 10f * Sin(p), 0f);
-                r[ArmL] = new Vector3(-15f + 5f * Sin(p), 0f, -8f);
-                r[ArmR] = new Vector3(-15f + 5f * Sin(p + 0.3f), 0f, 8f);
-                r[LegL] = new Vector3(-8f, 0f, -3f);
-                r[LegR] = new Vector3(-8f, 0f, 3f);
-                y = hip - 0.05f;
-            });
-            var walk = MakeClip("Monster_Walk", 1.5f, true, hip, (float p, Dictionary<string, Vector3> r, ref float y) =>
-            {
-                r[LegL] = new Vector3(-22f * Sin(p) - 5f, 0f, -3f);
-                r[LegR] = new Vector3(22f * Sin(p) - 5f, 0f, 3f);
-                r[Spine] = new Vector3(32f, 0f, 6f * Sin(p));
-                r[Head] = new Vector3(-12f, 0f, -6f * Sin(p));
-                r[ArmL] = new Vector3(-20f + 12f * Sin(p), 0f, -10f);
-                r[ArmR] = new Vector3(-20f - 12f * Sin(p), 0f, 10f);
-                y = hip - 0.08f + 0.04f * Mathf.Abs(Cos(p));
-            });
-            var attack = MakeClip("Monster_Attack", 0.9f, false, hip, (float p, Dictionary<string, Vector3> r, ref float y) =>
-            {
-                float arms, spine;
-                if (p < 0.35f) { float t = Mathf.SmoothStep(0f, 1f, p / 0.35f); arms = Mathf.Lerp(-20f, -170f, t); spine = Mathf.Lerp(30f, 5f, t); }
-                else if (p < 0.5f) { float t = (p - 0.35f) / 0.15f; arms = Mathf.Lerp(-170f, -30f, t); spine = Mathf.Lerp(5f, 55f, t); }
-                else { float t = Mathf.SmoothStep(0f, 1f, (p - 0.5f) / 0.5f); arms = Mathf.Lerp(-30f, -20f, t); spine = Mathf.Lerp(55f, 30f, t); }
-                r[Spine] = new Vector3(spine, 0f, 0f);
-                r[Head] = new Vector3(-spine * 0.3f, 0f, 0f);
-                r[ArmL] = new Vector3(arms, 0f, -10f);
-                r[ArmR] = new Vector3(arms, 0f, 10f);
-                r[LegL] = new Vector3(-15f, 0f, -4f);
-                r[LegR] = new Vector3(10f, 0f, 4f);
-                y = hip - 0.1f;
-            }, 24);
+            var idle = ModelClip(MonsterModel, "Idle");
+            var walk = ModelClip(MonsterModel, "Walk");
+            var attack = ModelClip(MonsterModel, "Punch");
 
             string path = $"{Gen}/Animations/AC_Monster.controller";
             AssetDatabase.DeleteAsset(path);
@@ -305,7 +131,7 @@ namespace LastOrder.EditorTools
             var loco = controller.CreateBlendTreeInController("Locomotion", out BlendTree tree, 0);
             SetupTree(tree, (idle, 0f), (walk, 1.5f), (walk, 3.3f));
             var children = tree.children;
-            children[2].timeScale = 2f; // погоня = та же ходьба, но вдвое быстрее
+            children[2].timeScale = 2f;
             tree.children = children;
             sm.defaultState = loco;
 
@@ -330,8 +156,6 @@ namespace LastOrder.EditorTools
             tree.useAutomaticThresholds = false;
             foreach (var (clip, threshold) in motions) tree.AddChild(clip, threshold);
         }
-
-        // ------------------------------------------------------------------ префабы
 
         static GameObject SavePrefab(GameObject go, string name)
         {
@@ -360,7 +184,7 @@ namespace LastOrder.EditorTools
             cam.fieldOfView = 70f;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = Color.black;
-            cam.cullingMask = ~((1 << LayerPlayerBody) | (1 << LayerCCTVOnly)); // ни себя, ни монстра глазами не видно
+            cam.cullingMask = ~((1 << LayerPlayerBody) | (1 << LayerCCTVOnly));
             camGo.AddComponent<AudioListener>();
             var camData = cam.GetUniversalAdditionalCameraData();
             camData.renderPostProcessing = true;
@@ -371,9 +195,10 @@ namespace LastOrder.EditorTools
             var heart = Audio2D(root.transform, "Audio_Heart");
             var voice = Audio2D(root.transform, "Audio_Voice");
 
-            var body = BuildSasha(root.transform);
+            var body = BuildCharacter(SashaModel, root.transform, SashaHeight);
+            RecolorHuman(body);
             SetLayerRecursive(body, LayerPlayerBody);
-            var animator = body.AddComponent<Animator>();
+            var animator = body.GetComponent<Animator>();
             animator.runtimeAnimatorController = controller;
             animator.applyRootMotion = false;
 
@@ -392,6 +217,7 @@ namespace LastOrder.EditorTools
             var bodyAnim = root.AddComponent<PlayerBodyAnimator>();
             Set(bodyAnim, "animator", animator);
             Set(bodyAnim, "controller", controllerComp);
+            Set(bodyAnim, "body", body.transform);
 
             return SavePrefab(root, "Player");
         }
@@ -412,13 +238,14 @@ namespace LastOrder.EditorTools
             capsule.radius = 0.35f;
             var body = root.AddComponent<Rigidbody>();
             body.isKinematic = true;
-            var serveZone = root.AddComponent<SphereCollider>(); // широкая зона, чтобы «подать» невидимому монстру
+            var serveZone = root.AddComponent<SphereCollider>();
             serveZone.isTrigger = true;
             serveZone.center = new Vector3(0f, 1.2f, 0f);
             serveZone.radius = 0.9f;
 
-            var model = BuildMonster(root.transform, true);
-            var animator = model.AddComponent<Animator>();
+            var model = BuildCharacter(MonsterModel, root.transform, MonsterHeight);
+            RecolorMonster(model);
+            var animator = model.GetComponent<Animator>();
             animator.runtimeAnimatorController = controller;
             animator.applyRootMotion = false;
 
@@ -445,21 +272,15 @@ namespace LastOrder.EditorTools
 
         static GameObject CreateGuestPrefab()
         {
-            // Завсегдатай до превращения: сидит за столиком, обычный человек.
             var root = new GameObject("RegularGuest");
-            var model = BuildMonster(root.transform, false);
-            var t = model.transform;
-            t.Find("Hips").localPosition = new Vector3(0f, 0.5f, 0f);
-            t.Find("Hips/Spine").localRotation = Quaternion.Euler(12f, 0f, 0f);
-            t.Find("Hips/Spine/Head").localRotation = Quaternion.Euler(20f, 0f, 0f);
-            t.Find("Hips/Spine/Arm_L").localRotation = Quaternion.Euler(-60f, 0f, 10f);
-            t.Find("Hips/Spine/Arm_R").localRotation = Quaternion.Euler(-60f, 0f, -10f);
-            t.Find("Hips/Leg_L").localRotation = Quaternion.Euler(-90f, 0f, 0f);
-            t.Find("Hips/Leg_R").localRotation = Quaternion.Euler(-90f, 0f, 0f);
+            var model = BuildCharacter(GuestModel, root.transform, SashaHeight);
+            RecolorHuman(model);
+            var sit = ModelClip(GuestModel, "SitDown");
+            sit.SampleAnimation(model, sit.length);
+            Object.DestroyImmediate(model.GetComponent<Animator>());
             return SavePrefab(root, "RegularGuest");
         }
 
-        /// <summary>Камера наблюдения: корпус, красный диод и Camera, которая включается только с планшета.</summary>
         static void SecurityCam(Transform parent, int number, Vector3 position, Vector3 lookAt)
         {
             var go = Group(parent, $"SecurityCam_{number:00}", position);
@@ -488,7 +309,7 @@ namespace LastOrder.EditorTools
             var surface = go.AddComponent<NavMeshSurface>();
             surface.collectObjects = CollectObjects.All;
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
-            surface.layerMask = 1 << 0; // только Default: ни игрок, ни монстр, ни предметы не мешают
+            surface.layerMask = 1 << 0;
             surface.BuildNavMesh();
             string path = $"{Gen}/NavMesh/NavMesh_{sceneName}.asset";
             AssetDatabase.DeleteAsset(path);

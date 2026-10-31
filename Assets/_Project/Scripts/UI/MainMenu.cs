@@ -4,13 +4,13 @@ using UnityEngine.UI;
 
 namespace LastOrder
 {
-    /// <summary>Главное меню: Начать / Титры / Выход. Текст титров берётся из Credits.txt.</summary>
     public class MainMenu : MonoBehaviour
     {
         [SerializeField] GameObject mainPanel;
         [SerializeField] GameObject creditsPanel;
         [SerializeField] Text creditsText;
         [SerializeField] TextAsset creditsFile;
+        [SerializeField] Text endingsText;
         [SerializeField] AudioSource uiSource;
 
         void Start()
@@ -20,7 +20,16 @@ namespace LastOrder
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             if (creditsFile != null) creditsText.text = creditsFile.text;
+            if (endingsText != null) endingsText.text = EndingsSummary();
             ShowMain();
+        }
+
+        static string EndingsSummary()
+        {
+            int found = 0;
+            foreach (Ending e in System.Enum.GetValues(typeof(Ending)))
+                if (PlayerPrefs.GetInt("ending_" + (int)e, 0) == 1) found++;
+            return $"Открыто концовок: {found}/3";
         }
 
         public void StartGame()

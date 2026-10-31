@@ -2,19 +2,15 @@ using UnityEngine;
 
 namespace LastOrder
 {
-    public enum PickupKind { RecipePage, Beans, Water, BasementKey }
+    public enum PickupKind { RecipePage, Beans, Water, BasementKey, ArabicaLabel }
 
-    /// <summary>
-    /// Собираемые предметы: страницы рецепта, зёрна «Чёрной арабики», вода, ключ от подвала.
-    /// uniqueId нужен, чтобы подобранный предмет не появился снова при возвращении в сцену.
-    /// </summary>
     public class PickupItem : Interactable
     {
         [SerializeField] PickupKind kind;
         [SerializeField] string uniqueId;
         [SerializeField] float waterHeal = 30f;
         [TextArea(2, 5)]
-        [SerializeField] string pageText; // текст страницы рецепта (лор)
+        [SerializeField] string pageText;
 
         Highlightable highlight;
 
@@ -32,10 +28,11 @@ namespace LastOrder
         {
             switch (kind)
             {
-                case PickupKind.RecipePage: return "E — взять страницу рецепта";
-                case PickupKind.Beans: return "E — взять горсть зёрен «Чёрной арабики»";
-                case PickupKind.Water: return "E — выпить воду (+30 здоровья)";
-                default: return "E — взять ключ от подвала";
+                case PickupKind.RecipePage: return "Взять страницу рецепта";
+                case PickupKind.Beans: return "Взять горсть зёрен «Чёрной арабики»";
+                case PickupKind.Water: return "Выпить воду (+30 здоровья)";
+                case PickupKind.ArabicaLabel: return "Сорвать этикетку с мешка арабики";
+                default: return "Взять ключ от подвала";
             }
         }
 
@@ -52,7 +49,12 @@ namespace LastOrder
                 case PickupKind.Beans:
                     GameSession.Beans++;
                     Sfx.PlayAt(AudioLibrary.Pickup, transform.position, 0.7f);
-                    hud?.ShowMessage("+1 горсть зёрен. Q — съесть.", 2f);
+                    hud?.ShowMessage("+1 горсть зёрен.", 2f);
+                    break;
+                case PickupKind.ArabicaLabel:
+                    GameSession.Labels++;
+                    Sfx.PlayAt(AudioLibrary.Page, transform.position, 0.8f);
+                    hud?.ShowNote($"Этикетка {GameSession.Labels}/{GameSession.TotalLabels}\n\n{pageText}");
                     break;
                 case PickupKind.Water:
                     player.Controller.Health.Heal(waterHeal);

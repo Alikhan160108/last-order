@@ -3,10 +3,6 @@ using UnityEngine.Rendering;
 
 namespace LastOrder
 {
-    /// <summary>
-    /// Фоновое освещение сцены. URP берёт его из ambientProbe (сферические гармоники),
-    /// поэтому при смене цвета во время игры обновляем и цвет, и сам probe.
-    /// </summary>
     public static class Ambient
     {
         public static void Apply(Color color)

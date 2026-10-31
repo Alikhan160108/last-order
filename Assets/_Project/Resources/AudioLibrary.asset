@@ -12,27 +12,36 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1ae46a6e2716ba4ca8218fdfbfa7a0c, type: 3}
   m_Name: AudioLibrary
   m_EditorClassIdentifier: Assembly-CSharp::LastOrder.AudioLibrary
-  footsteps: []
-  heartbeat: {fileID: 0}
-  eatBeans: {fileID: 0}
-  playerHurt: {fileID: 0}
-  pickup: {fileID: 0}
-  page: {fileID: 0}
-  water: {fileID: 0}
-  key: {fileID: 0}
-  register: {fileID: 0}
-  lightSwitch: {fileID: 0}
-  doorLocked: {fileID: 0}
-  doorOpen: {fileID: 0}
-  closetDoor: {fileID: 0}
-  grinder: {fileID: 0}
-  coffeeMachine: {fileID: 0}
-  monsterSteps: []
-  monsterBreath: {fileID: 0}
-  monsterGrowl: {fileID: 0}
-  monsterAttack: {fileID: 0}
-  monsterScream: {fileID: 0}
-  uiClick: {fileID: 0}
-  tabletOpen: {fileID: 0}
-  tabletSwitch: {fileID: 0}
-  jazzMusic: {fileID: 0}
+  footsteps:
+  - {fileID: 8300000, guid: e3f3a24a888f400abc5359d32f4d060c, type: 3}
+  - {fileID: 8300000, guid: e39cfdf7859841ee9ed52e205a167b8b, type: 3}
+  - {fileID: 8300000, guid: 0168f6b465a74d839b3543d4e13a9ecb, type: 3}
+  - {fileID: 8300000, guid: e187173171d94fcfa8862ec58921601b, type: 3}
+  heartbeat: {fileID: 8300000, guid: be70a8de66de4a1b8b39609c2f65672a, type: 3}
+  eatBeans: {fileID: 8300000, guid: 4c4868b8542b460ab65d2c9dd2018823, type: 3}
+  playerHurt: {fileID: 8300000, guid: e385db3166594ab2a7a38056aa335d23, type: 3}
+  pickup: {fileID: 8300000, guid: 869fb6f313264ca989cc27db277ce6a2, type: 3}
+  page: {fileID: 8300000, guid: ac753c1c1f3845ffbf33e93f5c5a1e74, type: 3}
+  water: {fileID: 8300000, guid: 16aa952cf2fa4e7ab4c9f3f1765c47f5, type: 3}
+  key: {fileID: 8300000, guid: 596fcf1d9cd14583a205c32f4aa71fe9, type: 3}
+  register: {fileID: 8300000, guid: 832f905b36ac4c36a2d7bf69c1434ce0, type: 3}
+  lightSwitch: {fileID: 8300000, guid: 2fb2f90a06b64623a656e6ce10d079c4, type: 3}
+  doorLocked: {fileID: 8300000, guid: 1ed4f723610f405eb36cad6d1c27ee10, type: 3}
+  doorOpen: {fileID: 8300000, guid: 9b2cc12bb08b43eaa5be4a61b6db916a, type: 3}
+  closetDoor: {fileID: 8300000, guid: fa9f1f61754a4b939ef176ab612cb53f, type: 3}
+  grinder: {fileID: 8300000, guid: e75a925f650b433a96c5a88784b20f58, type: 3}
+  coffeeMachine: {fileID: 8300000, guid: 7e21aaaa41664f0a954cf6c3bc1e8552, type: 3}
+  fireRoar: {fileID: 8300000, guid: 0fe7441e6f55492a9de51ea487b6f995, type: 3}
+  phoneRing: {fileID: 8300000, guid: 275c3223ee3f46e5b6a8c3f06b0e9a9c, type: 3}
+  monsterSteps:
+  - {fileID: 8300000, guid: ee90f0d1e3d54e34b352643c5407742f, type: 3}
+  - {fileID: 8300000, guid: ea0143ff785f4746a886f377b64c73da, type: 3}
+  - {fileID: 8300000, guid: ac060dfbec8546d6ba2d378f3d55e7bc, type: 3}
+  monsterBreath: {fileID: 8300000, guid: 276544fabc1645e0932cac01b4616837, type: 3}
+  monsterGrowl: {fileID: 8300000, guid: 7bd01431a53447f8a1e702929cd931c6, type: 3}
+  monsterAttack: {fileID: 8300000, guid: 2e14f26da12d4882a21436660d037946, type: 3}
+  monsterScream: {fileID: 8300000, guid: e6b3129047eb47e69cdf9e9943eac36a, type: 3}
+  uiClick: {fileID: 8300000, guid: b80fce3b0994468e85d33a359d022abb, type: 3}
+  tabletOpen: {fileID: 8300000, guid: 2125a4e9abe6442ca5f3e8549f1a3dbb, type: 3}
+  tabletSwitch: {fileID: 8300000, guid: 33ca2888b73649ae9d152fe9b1471719, type: 3}
+  jazzMusic: {fileID: 8300000, guid: 98ad379968b7404da525274eb8629811, type: 3}

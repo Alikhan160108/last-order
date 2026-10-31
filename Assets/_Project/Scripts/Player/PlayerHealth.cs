@@ -2,10 +2,6 @@ using UnityEngine;
 
 namespace LastOrder
 {
-    /// <summary>
-    /// Здоровье 0..100. Само значение хранится в GameSession, чтобы переходить между сценами.
-    /// Удар монстра −35, передозировка −5/с, бутылка воды +30.
-    /// </summary>
     public class PlayerHealth : MonoBehaviour
     {
         [SerializeField] AudioSource voiceSource;
@@ -13,7 +9,6 @@ namespace LastOrder
         public float Current => GameSession.Health;
         public float Normalized => GameSession.Health / GameSession.MaxHealth;
         public bool IsDead { get; private set; }
-        /// <summary>Время последнего урона — HUD по нему делает красную вспышку.</summary>
         public float LastDamageTime { get; private set; } = -100f;
 
         public void Damage(float amount, bool playSound = true)

@@ -8,7 +8,6 @@ using UnityEngine.UI;
 
 namespace LastOrder.EditorTools
 {
-    /// <summary>Интерфейс: префаб GameplayUI (HUD, планшет, пауза, конец игры) и меню.</summary>
     public static partial class LastOrderBuilder
     {
         static readonly Color TextColor = new Color(0.88f, 0.86f, 0.8f);
@@ -21,12 +20,10 @@ namespace LastOrder.EditorTools
 
         static Font UIFont => uiFont != null ? uiFont : (uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
 
-        // ------------------------------------------------------------------ помощники
-
         static RectTransform UIRect(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size)
         {
             var go = new GameObject(name, typeof(RectTransform));
-            go.layer = 5; // UI
+            go.layer = 5;
             var rt = (RectTransform)go.transform;
             rt.SetParent(parent, false);
             rt.anchorMin = rt.anchorMax = rt.pivot = anchor;
@@ -91,7 +88,6 @@ namespace LastOrder.EditorTools
             return button;
         }
 
-        /// <summary>Шкала: фон + заливка, длина которой задаётся anchorMax.x (см. Hud.SetFill).</summary>
         static RectTransform Bar(Transform parent, string name, Vector2 position, Vector2 size, Color fillColor, out Image fillImage)
         {
             var bg = UIRect(parent, name, Vector2.zero, position, size);
@@ -126,8 +122,6 @@ namespace LastOrder.EditorTools
             module.AssignDefaultActions();
         }
 
-        // ------------------------------------------------------------------ игровой интерфейс
-
         static void CreateGameplayUIPrefab()
         {
             MakeCanvas("GameplayUI", 10, out GameObject root);
@@ -135,14 +129,12 @@ namespace LastOrder.EditorTools
             var uiSource = Audio2D(canvasT, "Audio_UI");
             var center = new Vector2(0.5f, 0.5f);
 
-            // Вспышка урона и затемнение в шкафу лежат вне HUD, чтобы работать и при открытом планшете.
             var flash = UIImage(Stretch(canvasT, "DamageFlash"), new Color(0.6f, 0f, 0f, 0f));
             var hidden = Stretch(canvasT, "HiddenOverlay");
             UIImage(hidden, new Color(0f, 0f, 0f, 0.35f));
-            Label(hidden, "Hint", "Ты в шкафу.  E — вылезти · Tab — камеры\nЕсли сердце стучит громко (кофеин от 60), он услышит.", 24,
+            Label(hidden, "Hint", "Ты в шкафу.\nЕсли сердце стучит громко (кофеин от 60), он услышит.", 24,
                 DimText, new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(1200f, 80f), TextAnchor.MiddleCenter);
 
-            // ---------- HUD ----------
             var hud = Stretch(canvasT, "HUD");
             var crosshair = UIRect(hud, "Crosshair", center, Vector2.zero, new Vector2(6f, 6f));
             UIImage(crosshair, new Color(1f, 1f, 1f, 0.6f));
@@ -193,11 +185,47 @@ namespace LastOrder.EditorTools
             Set(hudComp, "damageFlash", flash);
             Set(hudComp, "hiddenOverlay", hidden.gameObject);
 
+            BuildDialogueBox(root);
+            BuildChapterCard(root);
             BuildTablet(root, uiSource);
             BuildPause(root);
             BuildEndScreen(root);
 
             gameplayUIPrefab = SavePrefab(root, "GameplayUI");
+        }
+
+        static void BuildDialogueBox(GameObject root)
+        {
+            var panel = UIRect(root.transform, "Dialogue", new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(1500f, 260f));
+            UIImage(panel, new Color(0.05f, 0.04f, 0.035f, 0.94f));
+            var stripe = UIRect(panel, "Stripe", new Vector2(0f, 0.5f), Vector2.zero, new Vector2(6f, 260f));
+            UIImage(stripe, AmberText);
+            var speaker = Label(panel, "Speaker", "", 30, AmberText, new Vector2(0f, 1f), new Vector2(50f, -24f), new Vector2(900f, 44f), TextAnchor.UpperLeft);
+            var body = Label(panel, "Body", "", 30, TextColor, new Vector2(0f, 1f), new Vector2(50f, -78f), new Vector2(1400f, 150f), TextAnchor.UpperLeft);
+            var hint = Label(panel, "Continue", "»", 20, DimText, new Vector2(1f, 0f), new Vector2(-40f, 20f), new Vector2(400f, 30f), TextAnchor.LowerRight);
+
+            var box = root.AddComponent<DialogueBox>();
+            Set(box, "root", panel.gameObject);
+            Set(box, "speakerText", speaker);
+            Set(box, "bodyText", body);
+            Set(box, "continueHint", hint.gameObject);
+        }
+
+        static void BuildChapterCard(GameObject root)
+        {
+            var center = new Vector2(0.5f, 0.5f);
+            var card = Stretch(root.transform, "ChapterCard");
+            UIImage(card, new Color(0f, 0f, 0f, 0.55f));
+            var group = card.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            group.interactable = false;
+            var chapter = Label(card, "Chapter", "", 30, DimText, center, new Vector2(0f, 70f), new Vector2(1200f, 50f), TextAnchor.MiddleCenter);
+            var title = Label(card, "Title", "", 80, AmberText, center, new Vector2(0f, -10f), new Vector2(1600f, 110f), TextAnchor.MiddleCenter);
+
+            var comp = root.AddComponent<ChapterCard>();
+            Set(comp, "group", group);
+            Set(comp, "chapterText", chapter);
+            Set(comp, "titleText", title);
         }
 
         static void BuildTablet(GameObject root, AudioSource uiSource)
@@ -229,7 +257,7 @@ namespace LastOrder.EditorTools
                 UnityEventTools.AddIntPersistentListener(b.onClick, tablet.SelectCamera, i + 1);
                 buttons[i] = b.GetComponent<Image>();
             }
-            Label(frame, "Hint", "1–9 или A / D — камеры   ·   Tab — закрыть   ·   пока смотришь в планшет, ты беззащитен", 22, DimText,
+            Label(frame, "Hint", "Пока смотришь в планшет, ты беззащитен", 22, DimText,
                 center, new Vector2(0f, -436f), new Vector2(1060f, 40f), TextAnchor.MiddleCenter);
 
             Set(tablet, "tabletRoot", tabletRoot.gameObject);
@@ -254,7 +282,7 @@ namespace LastOrder.EditorTools
             MakeButton(pauseRoot, "Quit", "Выход", center, new Vector2(0f, -70f), new Vector2(440f, 70f), pause.Quit);
             Label(pauseRoot, "Controls",
                 "WASD — движение   Shift — бег (громко)   C — присесть (тихо)\n" +
-                "E — действие / спрятаться   Q — съесть зёрна   Tab — камеры   Esc — пауза",
+                "E — действие / спрятаться / дальше в диалоге   Q — съесть зёрна   Tab — камеры   Esc — пауза",
                 24, DimText, center, new Vector2(0f, -260f), new Vector2(1400f, 100f), TextAnchor.MiddleCenter);
             Set(pause, "pauseRoot", pauseRoot.gameObject);
         }
@@ -265,8 +293,8 @@ namespace LastOrder.EditorTools
             var endRoot = Stretch(root.transform, "EndScreen");
             var bg = UIImage(endRoot, Color.black, true);
             var end = root.AddComponent<EndScreen>();
-            var title = Label(endRoot, "Title", "", 64, AmberText, center, new Vector2(0f, 300f), new Vector2(1400f, 100f), TextAnchor.MiddleCenter);
-            var body = Label(endRoot, "Body", "", 30, TextColor, center, new Vector2(0f, 50f), new Vector2(1300f, 400f), TextAnchor.MiddleCenter);
+            var title = Label(endRoot, "Title", "", 64, AmberText, center, new Vector2(0f, 380f), new Vector2(1400f, 100f), TextAnchor.MiddleCenter);
+            var body = Label(endRoot, "Body", "", 27, TextColor, center, new Vector2(0f, 60f), new Vector2(1500f, 520f), TextAnchor.MiddleCenter);
             var retry = MakeButton(endRoot, "Retry", "Повторить главу", center, new Vector2(0f, -250f), new Vector2(440f, 70f), end.Retry);
             MakeButton(endRoot, "MainMenu", "Главное меню", center, new Vector2(0f, -340f), new Vector2(440f, 70f), end.ToMainMenu);
             Set(end, "root", endRoot.gameObject);
@@ -275,8 +303,6 @@ namespace LastOrder.EditorTools
             Set(end, "body", body);
             Set(end, "retryButton", retry.gameObject);
         }
-
-        // ------------------------------------------------------------------ главное меню
 
         static void BuildMainMenuUI(Transform sceneRoot)
         {
@@ -290,10 +316,11 @@ namespace LastOrder.EditorTools
             var shade = UIRect(main, "Shade", new Vector2(0f, 0.5f), Vector2.zero, new Vector2(900f, 2000f));
             UIImage(shade, new Color(0f, 0f, 0f, 0.65f));
             Label(main, "Title", "ПОСЛЕДНИЙ\nЗАКАЗ", 96, AmberText, left, new Vector2(120f, 250f), new Vector2(800f, 240f), TextAnchor.MiddleLeft);
-            Label(main, "Subtitle", "ночная смена в кофейне · хоррор-стелс", 26, DimText, left, new Vector2(124f, 100f), new Vector2(800f, 40f), TextAnchor.MiddleLeft);
+            Label(main, "Subtitle", "ночная смена · «Чёрная арабика» · три концовки", 26, DimText, left, new Vector2(124f, 100f), new Vector2(800f, 40f), TextAnchor.MiddleLeft);
             MakeButton(main, "Start", "Начать", left, new Vector2(120f, -10f), new Vector2(400f, 70f), menu.StartGame);
             MakeButton(main, "Credits", "Титры", left, new Vector2(120f, -100f), new Vector2(400f, 70f), menu.ShowCredits);
             MakeButton(main, "Quit", "Выход", left, new Vector2(120f, -190f), new Vector2(400f, 70f), menu.Quit);
+            var endings = Label(main, "Endings", "", 24, AmberText, left, new Vector2(124f, -270f), new Vector2(600f, 36f), TextAnchor.MiddleLeft);
             Label(main, "Footer", "Маулет Алихан · 2026 · PEGI 16 (вымышленные наркотики, насилие)", 20, DimText,
                 new Vector2(0f, 0f), new Vector2(120f, 40f), new Vector2(1000f, 30f), TextAnchor.LowerLeft);
 
@@ -309,6 +336,7 @@ namespace LastOrder.EditorTools
             Set(menu, "creditsText", creditsText);
             Set(menu, "creditsFile", LoadOrNull<TextAsset>(Root + "/UI/Credits.txt"));
             Set(menu, "uiSource", uiSource);
+            Set(menu, "endingsText", endings);
         }
     }
 }

@@ -3,17 +3,11 @@ using UnityEngine.Rendering;
 
 namespace LastOrder
 {
-    /// <summary>
-    /// Как кофеин меняет картинку:
-    ///  - от 30 глаза привыкают к темноте (поднимается ambient, редеет туман) — важно в подвале;
-    ///  - чем выше уровень, тем сильнее «кофеиновый» пост-эффект (хроматическая аберрация);
-    ///  - при передозировке включается красный пульсирующий эффект.
-    /// </summary>
     public class CaffeineVision : MonoBehaviour
     {
         [SerializeField] Volume caffeineVolume;
         [SerializeField] Volume overdoseVolume;
-        [SerializeField] Color sensesAmbientBoost = new Color(0.11f, 0.1f, 0.09f); // в подвале сильнее
+        [SerializeField] Color sensesAmbientBoost = new Color(0.11f, 0.1f, 0.09f);
         [SerializeField, Range(0f, 1f)] float sensesFogReduction = 0.5f;
 
         float senses;

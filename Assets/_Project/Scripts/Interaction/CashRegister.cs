@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace LastOrder
 {
-    /// <summary>Пролог, шаг 1: закрыть кассу. Ящик кассы задвигается.</summary>
     public class CashRegister : Interactable
     {
         [SerializeField] Transform drawer;
@@ -16,14 +15,14 @@ namespace LastOrder
         public override bool CanInteract(PlayerInteractor player) =>
             GameSession.Stage == GameStage.Prologue && !GameSession.RegisterClosed;
 
-        public override string GetPrompt(PlayerInteractor player) => "E — закрыть кассу";
+        public override string GetPrompt(PlayerInteractor player) => "Закрыть кассу";
 
         public override void Interact(PlayerInteractor player)
         {
             GameSession.RegisterClosed = true;
             CloseDrawer();
             Sfx.PlayAt(AudioLibrary.Register, transform.position, 0.9f);
-            Hud.Instance?.ShowMessage("Касса закрыта. Осталось выключить свет.", 3f);
+            Hud.Instance?.ShowMessage("Касса закрыта.", 3f);
             LevelDirector.Instance?.OnPrologueStep();
         }
 
@@ -31,7 +30,7 @@ namespace LastOrder
         {
             if (drawer == null) return;
             drawer.localPosition += closedOffset;
-            drawer = null; // чтобы не задвинуть дважды
+            drawer = null;
         }
     }
 }

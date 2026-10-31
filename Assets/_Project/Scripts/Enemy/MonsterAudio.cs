@@ -3,16 +3,12 @@ using UnityEngine.AI;
 
 namespace LastOrder
 {
-    /// <summary>
-    /// Звуки Завсегдатая. Глазами его не видно, поэтому игрок ориентируется на слух:
-    /// тяжёлые шаги, хриплое дыхание (3D-звук), рык, когда он что-то услышал.
-    /// </summary>
     public class MonsterAudio : MonoBehaviour
     {
         [SerializeField] NavMeshAgent agent;
         [SerializeField] AudioSource stepSource;
         [SerializeField] AudioSource voiceSource;
-        [SerializeField] AudioSource breathSource; // зацикленное дыхание
+        [SerializeField] AudioSource breathSource;
         [SerializeField] float stepLength = 0.9f;
 
         float distance;

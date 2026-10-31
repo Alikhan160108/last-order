@@ -2,16 +2,14 @@ using System.Collections.Generic;
 
 namespace LastOrder
 {
-    /// <summary>Этапы прохождения из концепт-документа.</summary>
     public enum GameStage
     {
-        Prologue, // зал: закрыть кассу и выключить свет
-        Act1,     // зал: 2 страницы + ключ от подвала
-        Act2,     // подвал: ещё 3 страницы
-        Finale    // зал: сварить «Последний заказ» и подать монстру
+        Prologue,
+        Act1,
+        Act2,
+        Finale
     }
 
-    /// <summary>Имена сцен в Build Settings.</summary>
     public static class Scenes
     {
         public const string MainMenu = "Scene_MainMenu";
@@ -19,14 +17,12 @@ namespace LastOrder
         public const string Basement = "Scene_Basement";
     }
 
-    /// <summary>
-    /// Состояние одного прохождения. Это обычный static-класс, а не MonoBehaviour,
-    /// поэтому данные переживают загрузку сцен (зал -> подвал -> зал).
-    /// </summary>
     public static class GameSession
     {
         public const int TotalPages = 5;
         public const int CafePages = 2;
+        public const int TotalLabels = 6;
+        public const int AddictionLevel = 7;
         public const float MaxHealth = 100f;
 
         public static bool IsStarted { get; private set; }
@@ -35,23 +31,24 @@ namespace LastOrder
         public static float Caffeine;
         public static int Beans;
         public static int Pages;
+        public static int Labels;
+        public static int BeansEaten;
+        public static bool ArabicaBurned;
         public static bool HasBasementKey;
         public static bool HasDrink;
         public static bool RegisterClosed;
         public static bool LightsOff;
-        public static float ClockSeconds; // игровое время с 23:40
-        public static string SpawnPoint;  // имя точки появления в следующей сцене
+        public static float ClockSeconds;
+        public static string SpawnPoint;
 
-        /// <summary>Id подобранных предметов, чтобы они не появлялись снова при возврате в зал.</summary>
         public static readonly HashSet<string> Collected = new HashSet<string>();
 
-        // Контрольная точка: копия состояния на момент входа в сцену (для «Повторить»).
         struct Snapshot
         {
             public GameStage Stage;
             public float Health, Caffeine, Clock;
-            public int Beans, Pages;
-            public bool Key, Drink, Register, Lights;
+            public int Beans, Pages, Labels, BeansEaten;
+            public bool Key, Drink, Register, Lights, Burned;
             public string Spawn;
             public string[] Collected;
         }
@@ -66,6 +63,9 @@ namespace LastOrder
             Caffeine = 0f;
             Beans = 0;
             Pages = 0;
+            Labels = 0;
+            BeansEaten = 0;
+            ArabicaBurned = false;
             HasBasementKey = false;
             HasDrink = false;
             RegisterClosed = false;
@@ -82,8 +82,9 @@ namespace LastOrder
             checkpoint = new Snapshot
             {
                 Stage = Stage, Health = Health, Caffeine = Caffeine, Clock = ClockSeconds,
-                Beans = Beans, Pages = Pages, Key = HasBasementKey, Drink = HasDrink,
-                Register = RegisterClosed, Lights = LightsOff, Spawn = SpawnPoint, Collected = ids
+                Beans = Beans, Pages = Pages, Labels = Labels, BeansEaten = BeansEaten,
+                Key = HasBasementKey, Drink = HasDrink, Register = RegisterClosed, Lights = LightsOff,
+                Burned = ArabicaBurned, Spawn = SpawnPoint, Collected = ids
             };
         }
 
@@ -95,6 +96,9 @@ namespace LastOrder
             ClockSeconds = checkpoint.Clock;
             Beans = checkpoint.Beans;
             Pages = checkpoint.Pages;
+            Labels = checkpoint.Labels;
+            BeansEaten = checkpoint.BeansEaten;
+            ArabicaBurned = checkpoint.Burned;
             HasBasementKey = checkpoint.Key;
             HasDrink = checkpoint.Drink;
             RegisterClosed = checkpoint.Register;
@@ -104,7 +108,8 @@ namespace LastOrder
             if (checkpoint.Collected != null) Collected.UnionWith(checkpoint.Collected);
         }
 
-        /// <summary>Часы для планшета: старт в 23:40:00.</summary>
+        public static bool Has(string flag) => Collected.Contains(flag);
+
         public static string ClockText()
         {
             int total = 23 * 3600 + 40 * 60 + (int)ClockSeconds;

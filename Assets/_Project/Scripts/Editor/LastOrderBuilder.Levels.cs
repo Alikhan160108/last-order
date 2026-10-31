@@ -8,12 +8,6 @@ using UnityEngine.Rendering.Universal;
 
 namespace LastOrder.EditorTools
 {
-    /// <summary>
-    /// Уровни-прототипы по условной карте: 9 комнат = 9 камер.
-    /// Зал (сцена 1): 1 Вход, 2 Зал, 3 Бар, 4 Кухня, 5 Коридор, 6 Подсобка.
-    /// Подвал (сцена 2): 7 Лестница, 8 Обжарочная, 9 Котельная.
-    /// Координаты в метрах; планировку стоит подогнать под настоящую кофейню.
-    /// </summary>
     public static partial class LastOrderBuilder
     {
         const float DoorHeight = 2.2f;
@@ -21,17 +15,6 @@ namespace LastOrder.EditorTools
 
         static readonly Color WarmLight = new Color(1f, 0.82f, 0.62f);
         static readonly Color ColdLight = new Color(0.45f, 0.6f, 1f);
-
-        static readonly string[] PageTexts =
-        {
-            "«Последний заказ» — напиток для того, кто не может остановиться.\nШаг 1: двойной эспрессо из ОБЫЧНЫХ зёрен. Никакой Чёрной арабики.",
-            "Шаг 2: тёплое молоко и щепоть соли. Молоко успокаивает того, кто слишком долго не спал.\n— записка прежнего бариста",
-            "Шаг 3: сироп из жжёного сахара. Горечь Чёрной арабики тянется к нему — и отпускает человека.\nНа мешках поставщика только печать: «Пей, пока слышишь сердце».",
-            "Шаг 4: подать в его любимой чашке. Завсегдатай всегда сидел у окна.\nОн узнает напиток по запаху — глаза ему больше не нужны.",
-            "Шаг 5: подойти тихо. Он не злой — он ищет звук сердца, такого же громкого, как у него.\nПодай напиток. И больше никогда не открывай те мешки."
-        };
-
-        // ------------------------------------------------------------------ общие части сцен
 
         static void SetupRenderSettings(Color ambient, float fogDensity)
         {
@@ -54,16 +37,14 @@ namespace LastOrder.EditorTools
 
         static GameObject NotWalkableGroup(Transform parent, string name)
         {
-            // Мебель и потолок не должны становиться «полом» для монстра.
             var go = Group(parent, name);
             var modifier = go.AddComponent<NavMeshModifier>();
             modifier.overrideArea = true;
-            modifier.area = 1; // Not Walkable
+            modifier.area = 1;
             modifier.applyToChildren = true;
             return go;
         }
 
-        /// <summary>Стена вдоль оси Z на координате x, с дверными проёмами (пары z0,z1 в gaps).</summary>
         static void WallZ(Transform p, float x, float z0, float z1, string mat, float height, params float[] gaps)
         {
             float cursor = z0;
@@ -79,7 +60,6 @@ namespace LastOrder.EditorTools
                 Box(p, "Wall", new Vector3(x, height / 2f, (cursor + z1) / 2f), new Vector3(WallThickness, height, z1 - cursor), mat);
         }
 
-        /// <summary>Стена вдоль оси X на координате z, с проёмами (пары x0,x1).</summary>
         static void WallX(Transform p, float z, float x0, float x1, string mat, float height, params float[] gaps)
         {
             float cursor = x0;
@@ -100,8 +80,6 @@ namespace LastOrder.EditorTools
 
         static void Ceiling(Transform p, float x0, float z0, float x1, float z1, float height) =>
             Box(p, "Ceiling", new Vector3((x0 + x1) / 2f, height + 0.1f, (z0 + z1) / 2f), new Vector3(x1 - x0, 0.2f, z1 - z0), "Ceiling");
-
-        // ---------------- мебель ----------------
 
         static void Table(Transform p, Vector3 pos)
         {
@@ -141,7 +119,7 @@ namespace LastOrder.EditorTools
         static void Crate(Transform p, Vector3 pos, float size, float yaw = 0f) =>
             Box(p, "Crate", pos + Vector3.up * size / 2f, Vector3.one * size, "Cardboard", true, yaw);
 
-        static void Sack(Transform p, Vector3 pos, float yaw = 0f) =>
+        static GameObject Sack(Transform p, Vector3 pos, float yaw = 0f) =>
             Box(p, "Sack", pos + Vector3.up * 0.2f, new Vector3(0.55f, 0.4f, 0.4f), "Sack", true, yaw);
 
         static void Barrel(Transform p, Vector3 pos) =>
@@ -150,11 +128,8 @@ namespace LastOrder.EditorTools
         static void Cup(Transform p, Vector3 pos) =>
             Prim(PrimitiveType.Cylinder, p, "Cup", pos + Vector3.up * 0.05f, new Vector3(0.08f, 0.05f, 0.08f), M("Ceramic"), false);
 
-        // ---------------- интерактивные объекты ----------------
-
         static GameObject Closet(Transform p, string name, Vector3 pos, float yaw)
         {
-            // Шкаф-укрытие: полый ящик, спереди дверь с щелями-жалюзи на уровне глаз.
             var root = Group(p, name, pos);
             root.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
             var t = root.transform;
@@ -177,7 +152,7 @@ namespace LastOrder.EditorTools
             return root;
         }
 
-        static GameObject Pickup(Transform p, PickupKind kind, string id, Vector3 pos, bool hidden, int pageIndex = -1)
+        static GameObject Pickup(Transform p, PickupKind kind, string id, Vector3 pos, bool hidden, string text = null)
         {
             var root = Group(p, $"{kind}_{id}", pos);
             root.transform.localRotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
@@ -200,9 +175,13 @@ namespace LastOrder.EditorTools
                     Box(t, "Shaft", new Vector3(0.07f, 0.01f, 0f), new Vector3(0.1f, 0.01f, 0.018f), "Brass", false);
                     Box(t, "Bit", new Vector3(0.11f, 0.01f, 0.015f), new Vector3(0.02f, 0.01f, 0.03f), "Brass", false);
                     break;
+                case PickupKind.ArabicaLabel:
+                    Box(t, "Sack", new Vector3(0f, 0.15f, 0f), new Vector3(0.4f, 0.3f, 0.3f), "Sack", false);
+                    Box(t, "Tag", new Vector3(0f, 0.17f, 0f), new Vector3(0.2f, 0.14f, 0.31f), "Label", false);
+                    break;
             }
             var col = root.AddComponent<BoxCollider>();
-            col.isTrigger = true; // не мешает ходить, но ловится лучом взаимодействия
+            col.isTrigger = true;
             col.size = new Vector3(0.45f, 0.35f, 0.45f);
             col.center = new Vector3(0f, 0.12f, 0f);
             SetLayerRecursive(root, LayerPickup);
@@ -213,7 +192,7 @@ namespace LastOrder.EditorTools
             var item = root.AddComponent<PickupItem>();
             Set(item, "kind", kind);
             Set(item, "uniqueId", id);
-            if (pageIndex >= 0) Set(item, "pageText", PageTexts[pageIndex]);
+            if (text != null) Set(item, "pageText", text);
             return root;
         }
 
@@ -224,6 +203,23 @@ namespace LastOrder.EditorTools
             Set(info, "message", message);
             Set(info, "lockedDoorSound", lockedSound);
             return info;
+        }
+
+        static DialogueTrigger Talk(GameObject go, string prompt, GameStage stage, string flag, DialogueLine[] lines, DialogueLine[] repeat)
+        {
+            var talk = go.AddComponent<DialogueTrigger>();
+            Set(talk, "prompt", prompt);
+            Set(talk, "activeStage", stage);
+            Set(talk, "flag", flag);
+            SetLines(talk, "lines", lines);
+            SetLines(talk, "repeatLines", repeat);
+            return talk;
+        }
+
+        static void ArabicaSack(Transform p, Vector3 pos, float yaw)
+        {
+            var sack = Sack(p, pos, yaw);
+            Box(sack.transform, "Stamp", new Vector3(0f, 0f, 0.52f), new Vector3(0.5f, 0.45f, 0.06f), "Label", false);
         }
 
         static Light CeilingLamp(Transform p, string name, Vector3 pos, Color color, float intensity, float range, bool flicker, bool shade = true)
@@ -249,7 +245,6 @@ namespace LastOrder.EditorTools
             return t;
         }
 
-        /// <summary>Игрок, монстр, интерфейс, пост-эффекты и режиссёр — одинаково для зала и подвала.</summary>
         static LevelDirector AddGameplayCore(bool basement, Vector3 monsterPosition, Transform[] patrol, Transform[] spawns)
         {
             var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
@@ -260,7 +255,7 @@ namespace LastOrder.EditorTools
             monster.transform.position = monsterPosition;
             var ai = monster.GetComponent<MonsterAI>();
             Set(ai, "patrolPoints", patrol);
-            monster.SetActive(false); // включает LevelDirector, когда на NavMesh уже всё загружено
+            monster.SetActive(false);
 
             PrefabUtility.InstantiatePrefab(gameplayUIPrefab);
             AddEventSystem(null);
@@ -285,8 +280,6 @@ namespace LastOrder.EditorTools
             music.GetComponent<AudioSource>().playOnAwake = false;
             return director;
         }
-
-        // ------------------------------------------------------------------ сцена: главное меню
 
         static void BuildMainMenuScene()
         {
@@ -331,8 +324,6 @@ namespace LastOrder.EditorTools
             SaveScene(Scenes.MainMenu);
         }
 
-        // ------------------------------------------------------------------ сцена 1: зал кофейни
-
         static void BuildCafeScene()
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -347,28 +338,25 @@ namespace LastOrder.EditorTools
             var interact = NotWalkableGroup(level, "Interactables").transform;
             var items = Group(level, "Items").transform;
 
-            // Пол и потолок
             Floor(structure, "Floor_Hall", 0f, 0f, 14f, 15f, "FloorCafe");
             Floor(structure, "Floor_Entrance", -6f, 0f, 0f, 7f, "FloorCafe");
             Floor(structure, "Floor_Kitchen", -6f, 7f, 0f, 15f, "FloorTile");
             Floor(structure, "Floor_Back", 14f, 0f, 20f, 15f, "FloorTile");
             Ceiling(ceiling, -6f, 0f, 20f, 15f, H);
 
-            // Стены (проёмы — пары координат)
             WallX(structure, 0f, -6f, 20f, "WallCafe", H);
             WallX(structure, 15f, -6f, 20f, "WallCafe", H);
             WallZ(structure, -6f, 0f, 15f, "WallCafe", H);
             WallZ(structure, 20f, 0f, 15f, "WallCafe", H);
-            WallZ(structure, 0f, 0f, 15f, "WallCafe", H, 2f, 4.4f, 11.5f, 13.3f);   // вход↔зал, кухня↔бар
-            WallX(structure, 7f, -6f, 0f, "WallKitchen", H, -4.6f, -2.8f);          // вход↔кухня
-            WallZ(structure, 14f, 0f, 15f, "WallCafe", H, 3f, 4.8f, 12f, 13.8f);    // зал↔коридор, бар↔подсобка
-            WallX(structure, 10f, 14f, 20f, "WallCafe", H, 16f, 17.8f);             // коридор↔подсобка
+            WallZ(structure, 0f, 0f, 15f, "WallCafe", H, 2f, 4.4f, 11.5f, 13.3f);
+            WallX(structure, 7f, -6f, 0f, "WallKitchen", H, -4.6f, -2.8f);
+            WallZ(structure, 14f, 0f, 15f, "WallCafe", H, 3f, 4.8f, 12f, 13.8f);
+            WallX(structure, 10f, 14f, 20f, "WallCafe", H, 16f, 17.8f);
 
-            // ---- 2. Зал ----
             TableWithChairs(furniture, new Vector3(2.5f, 0f, 2.5f));
             TableWithChairs(furniture, new Vector3(6.5f, 0f, 2.5f));
             TableWithChairs(furniture, new Vector3(10.5f, 0f, 2.5f));
-            TableWithChairs(furniture, new Vector3(4.5f, 0f, 6.6f));   // столик Завсегдатая (у окна... почти)
+            TableWithChairs(furniture, new Vector3(4.5f, 0f, 6.6f));
             TableWithChairs(furniture, new Vector3(9f, 0f, 6.6f));
             var sofa = Group(furniture, "Sofa", new Vector3(13.4f, 0f, 7.5f)).transform;
             sofa.localRotation = Quaternion.Euler(0f, -90f, 0f);
@@ -383,16 +371,33 @@ namespace LastOrder.EditorTools
             Box(structure, "Window_1", new Vector3(3.5f, 1.6f, 0.12f), new Vector3(2.6f, 1.4f, 0.04f), "Glass", false);
             Box(structure, "Window_2", new Vector3(9.5f, 1.6f, 0.12f), new Vector3(2.6f, 1.4f, 0.04f), "Glass", false);
             var menuBoard = Box(structure, "MenuBoard", new Vector3(0.13f, 1.6f, 7.5f), new Vector3(0.04f, 0.9f, 1.4f), "WoodDark");
-            Info(menuBoard, "E — прочитать меню", "МЕНЮ: Эспрессо · Капучино · НОВИНКА: «Чёрная арабика» — бодрит до самого утра!");
+            Info(menuBoard, "Прочитать меню", "МЕНЮ: Эспрессо · Капучино · НОВИНКА: «Чёрная арабика» — бодрит до самого утра!");
+            var photo = Box(structure, "Photo2015", new Vector3(0.13f, 1.7f, 9.6f), new Vector3(0.03f, 0.42f, 0.56f), "Label");
+            Info(photo, "Рассмотреть фото", Story.Photo);
+            var tableCup = Prim(PrimitiveType.Cylinder, interact, "TableFourCup", new Vector3(4.65f, 0.83f, 6.8f), new Vector3(0.09f, 0.05f, 0.09f), M("Ceramic"));
+            Info(tableCup, "Посмотреть на чашку", Story.TableFour);
 
-            // ---- 3. Бар ----
             Box(furniture, "BarCounter", new Vector3(7.75f, 0.525f, 10.4f), new Vector3(9.5f, 1.05f, 0.8f), "Wood");
             Box(furniture, "BarTop", new Vector3(7.75f, 1.075f, 10.4f), new Vector3(9.6f, 0.05f, 0.9f), "Marble");
             Box(furniture, "BackCounter", new Vector3(7f, 0.475f, 14.55f), new Vector3(10f, 0.95f, 0.7f), "Wood");
             Box(furniture, "BackTop", new Vector3(7f, 0.975f, 14.55f), new Vector3(10.1f, 0.05f, 0.75f), "Marble");
             Box(furniture, "CupShelf", new Vector3(7f, 1.9f, 14.75f), new Vector3(10f, 0.04f, 0.3f), "WoodDark");
             for (int i = 0; i < 9; i++) Cup(furniture, new Vector3(3f + i * 0.9f, 1.92f, 14.75f));
-            Box(furniture, "Vitrine", new Vector3(9.8f, 1.32f, 10.4f), new Vector3(1.6f, 0.45f, 0.6f), "Glass", false);
+            var vitrine = Box(furniture, "Vitrine", new Vector3(9.8f, 1.32f, 10.4f), new Vector3(1.6f, 0.45f, 0.6f), "Glass");
+            Info(vitrine, "Рассмотреть витрину", Story.Vitrine);
+            for (int i = 0; i < 6; i++)
+                Box(furniture, "ArabicaPack", new Vector3(9.2f + i * 0.24f, 1.21f, 10.4f + (i % 2) * 0.12f), new Vector3(0.16f, 0.22f, 0.09f), "BeansBag", false, i * 7f);
+
+            var phone = Group(interact, "Phone", new Vector3(7.4f, 1.1f, 10.3f)).transform;
+            Box(phone, "Body", new Vector3(0f, 0.04f, 0f), new Vector3(0.22f, 0.08f, 0.18f), "MetalDark");
+            Box(phone, "Handset", new Vector3(0f, 0.1f, 0f), new Vector3(0.26f, 0.05f, 0.07f), "MetalDark", false);
+            Box(phone, "Led", new Vector3(0.08f, 0.085f, -0.08f), new Vector3(0.025f, 0.01f, 0.025f), "LedRed", false);
+            var phoneComp = phone.gameObject.AddComponent<Phone>();
+            Set(phoneComp, "flag", Story.PhoneFlag);
+            Set(phoneComp, "ringSource", Audio3D(phone, "Audio_Ring", 25f));
+            Set(phoneComp, "ledLight", PointLight(phone, "LedGlow", new Vector3(0f, 0.2f, 0f), new Color(1f, 0.15f, 0.1f), 1.2f, 2f));
+            SetLines(phoneComp, "callLines", Story.PhoneCall);
+            SetLines(phoneComp, "voicemailLines", Story.Voicemail);
 
             var register = Group(interact, "CashRegister", new Vector3(5f, 1.1f, 10.4f)).transform;
             Box(register, "Body", new Vector3(0f, 0.11f, 0f), new Vector3(0.45f, 0.22f, 0.38f), "MetalDark");
@@ -415,10 +420,9 @@ namespace LastOrder.EditorTools
             Prim(PrimitiveType.Cylinder, grinder, "Hopper", new Vector3(0f, 0.44f, 0f), new Vector3(0.2f, 0.12f, 0.2f), M("Glass"), false);
             Set(grinder.gameObject.AddComponent<CoffeeGrinder>(), "grinderSource", Audio3D(grinder, "Audio_Grinder", 25f));
 
-            // ---- 1. Вход ----
             var frontDoor = Box(interact, "FrontDoor", new Vector3(-3f, 1.1f, 0.12f), new Vector3(1.4f, 2.2f, 0.08f), "Door");
             Box(frontDoor.transform, "DoorGlass", new Vector3(0f, 0.2f, 0.6f), new Vector3(0.6f, 0.3f, 0.5f), "Glass", false);
-            Info(frontDoor, "E — открыть входную дверь", "Заперто. Замок заклинило изнутри.\nВыход один — сварить «Последний заказ».", true);
+            Info(frontDoor, "Открыть входную дверь", "Заперто. Замок заклинило изнутри.\nВыход один — сварить «Последний заказ».", true);
             Box(structure, "ExitSign", new Vector3(-3f, 2.45f, 0.15f), new Vector3(0.5f, 0.16f, 0.04f), "LedGreen", false);
             Box(furniture, "Bench", new Vector3(-5.6f, 0.225f, 3.5f), new Vector3(0.5f, 0.45f, 2.5f), "WoodDark");
             Prim(PrimitiveType.Cylinder, furniture, "CoatRack", new Vector3(-5.5f, 0.9f, 6.4f), new Vector3(0.06f, 0.9f, 0.06f), M("MetalDark"));
@@ -426,23 +430,20 @@ namespace LastOrder.EditorTools
             var lever = Box(switchPanel.transform, "Lever", new Vector3(-0.8f, 0f, 0f), new Vector3(0.8f, 0.3f, 0.15f), "Metal", false);
             Set(switchPanel.AddComponent<LightSwitch>(), "lever", lever.transform);
 
-            // ---- 4. Кухня ----
             Box(furniture, "KitchenCounterN", new Vector3(-4f, 0.45f, 14.55f), new Vector3(3.6f, 0.9f, 0.7f), "Metal");
             Box(furniture, "KitchenCounterW", new Vector3(-5.55f, 0.45f, 10.5f), new Vector3(0.7f, 0.9f, 4f), "Metal");
             Box(furniture, "Sink", new Vector3(-4.5f, 0.91f, 14.55f), new Vector3(0.6f, 0.03f, 0.45f), "MetalDark", false);
             Box(furniture, "Fridge", new Vector3(-1f, 1f, 14.4f), new Vector3(0.9f, 2f, 0.8f), "Ceramic");
             Closet(interact, "HidingCloset_Kitchen", new Vector3(-1f, 0f, 7.55f), 0f);
 
-            // ---- 5. Коридор ----
             for (int i = 0; i < 3; i++)
                 Box(furniture, "StaffLocker", new Vector3(19.65f, 0.95f, 6.2f + i * 0.62f), new Vector3(0.5f, 1.9f, 0.6f), "Metal");
             Closet(interact, "HidingCloset_Corridor", new Vector3(19.45f, 0f, 2.2f), -90f);
             Box(furniture, "KeyShelf", new Vector3(19.8f, 1.2f, 4.5f), new Vector3(0.3f, 0.04f, 0.6f), "WoodDark");
             var toilet = Box(interact, "ToiletDoor", new Vector3(16.5f, 1.05f, 0.12f), new Vector3(1f, 2.1f, 0.08f), "Door");
-            Info(toilet, "E — открыть туалет", "Заперто изнутри. Кто-то тихо скребётся о дверь...", true);
+            Info(toilet, "Открыть туалет", "Заперто изнутри. Кто-то тихо скребётся о дверь...", true);
             Prim(PrimitiveType.Cylinder, furniture, "MopBucket", new Vector3(14.6f, 0.2f, 0.6f), new Vector3(0.4f, 0.2f, 0.4f), M("Poster"));
 
-            // ---- 6. Подсобка ----
             Shelf(furniture, new Vector3(17f, 0f, 14.6f), 0f, 4f, "WoodDark", new[] { 0.4f, 1.0f, 1.6f });
             Sack(furniture, new Vector3(15.6f, 1.02f, 14.6f));
             Sack(furniture, new Vector3(18.2f, 0.42f, 14.6f));
@@ -450,6 +451,9 @@ namespace LastOrder.EditorTools
             Sack(furniture, new Vector3(15f, 0f, 11f), 15f);
             Sack(furniture, new Vector3(15.1f, 0f, 11.6f), -10f);
             Sack(furniture, new Vector3(15.05f, 0.4f, 11.3f), 5f);
+            ArabicaSack(furniture, new Vector3(15.7f, 0f, 9.4f), -80f);
+            ArabicaSack(furniture, new Vector3(15.7f, 0f, 8.8f), -95f);
+            ArabicaSack(furniture, new Vector3(15.7f, 0.4f, 9.1f), -88f);
             var basementDoor = Box(interact, "BasementDoor", new Vector3(19.86f, 1.05f, 12.5f), new Vector3(0.1f, 2.1f, 1.1f), "Door");
             var toBasement = basementDoor.AddComponent<SceneExit>();
             Set(toBasement, "targetScene", Scenes.Basement);
@@ -458,11 +462,16 @@ namespace LastOrder.EditorTools
             Set(toBasement, "stageAfterExit", GameStage.Act2);
             Set(toBasement, "requiresKey", true);
             Set(toBasement, "requiredPages", GameSession.CafePages);
-            Set(toBasement, "prompt", "E — спуститься в подвал");
+            Set(toBasement, "prompt", "Спуститься в подвал");
 
-            // ---- Предметы (акт 1) ----
-            Pickup(items, PickupKind.RecipePage, "cafe_page1", new Vector3(10.5f, 0.785f, 2.5f), false, 0);
-            Pickup(items, PickupKind.RecipePage, "cafe_page2", new Vector3(-5.55f, 0.905f, 9.2f), true, 1);  // видно только под кофеином
+            Pickup(items, PickupKind.RecipePage, "cafe_page1", new Vector3(10.5f, 0.785f, 2.5f), false, Story.RecipePages[0]);
+            Pickup(items, PickupKind.RecipePage, "cafe_page2", new Vector3(-5.55f, 0.905f, 9.2f), true, Story.RecipePages[1]);
+            Pickup(items, PickupKind.ArabicaLabel, "cafe_label1", new Vector3(15.05f, 0.8f, 11.3f), false, Story.ArabicaLabels[0]);
+            Pickup(items, PickupKind.ArabicaLabel, "cafe_label2", new Vector3(11.5f, 0.01f, 11.3f), true, Story.ArabicaLabels[1]);
+            Pickup(items, PickupKind.ArabicaLabel, "cafe_label3", new Vector3(15.4f, 0.01f, 0.6f), true, Story.ArabicaLabels[2]);
+            Pickup(items, PickupKind.Beans, "cafe_beans4", new Vector3(12.2f, 0.44f, 7.2f), false);
+            Pickup(items, PickupKind.Beans, "cafe_beans5", new Vector3(17.5f, 1.62f, 14.55f), false);
+            Pickup(items, PickupKind.Beans, "cafe_beans6", new Vector3(-5.55f, 0.905f, 11.8f), false);
             Pickup(items, PickupKind.BasementKey, "cafe_key", new Vector3(19.8f, 1.22f, 4.5f), false);
             Pickup(items, PickupKind.Beans, "cafe_beans1", new Vector3(3f, 1f, 14.5f), false);
             Pickup(items, PickupKind.Beans, "cafe_beans2", new Vector3(16f, 1.02f, 14.55f), false);
@@ -470,7 +479,6 @@ namespace LastOrder.EditorTools
             Pickup(items, PickupKind.Water, "cafe_water1", new Vector3(-3.2f, 0.9f, 14.5f), false);
             Pickup(items, PickupKind.Water, "cafe_water2", new Vector3(9f, 0.785f, 6.6f), false);
 
-            // ---- Свет ----
             var lights = Group(null, "Lights").transform;
             var mainLights = new List<Light>();
             foreach (var pos in new[]
@@ -490,7 +498,6 @@ namespace LastOrder.EditorTools
                 emergency.Add(CeilingLamp(lights, "EmergencyLight", emergencyPositions[i], ColdLight, 3.5f, 9f, i % 2 == 0, false));
             PointLight(lights, "ExitSignGlow", new Vector3(-3f, 2.3f, 0.5f), new Color(0.2f, 1f, 0.35f), 1.2f, 4f);
 
-            // ---- Камеры наблюдения 1–6 ----
             var cams = Group(null, "SecurityCameras").transform;
             SecurityCam(cams, 1, new Vector3(-5.7f, 2.75f, 0.3f), new Vector3(-2.5f, 0.5f, 4.5f));
             SecurityCam(cams, 2, new Vector3(0.3f, 2.75f, 0.3f), new Vector3(8f, 0.5f, 6f));
@@ -499,7 +506,6 @@ namespace LastOrder.EditorTools
             SecurityCam(cams, 5, new Vector3(19.7f, 2.75f, 0.3f), new Vector3(16f, 0.5f, 6.5f));
             SecurityCam(cams, 6, new Vector3(14.3f, 2.75f, 14.7f), new Vector3(18.5f, 0.5f, 11.5f));
 
-            // ---- Маршрут монстра: петля через все 6 комнат ----
             var route = Group(null, "MonsterRoute").transform;
             var patrol = Points(route, "Patrol",
                 new Vector3(7f, 0f, 5f), new Vector3(-3f, 0f, 3.5f), new Vector3(-3f, 0f, 11f),
@@ -515,7 +521,13 @@ namespace LastOrder.EditorTools
             };
 
             var guest = (GameObject)PrefabUtility.InstantiatePrefab(guestPrefab);
-            guest.transform.position = new Vector3(4.5f, 0f, 5.95f);
+            guest.transform.position = new Vector3(4.5f, 0.1f, 6.25f);
+            var guestCol = guest.AddComponent<BoxCollider>();
+            guestCol.isTrigger = true;
+            guestCol.center = new Vector3(0f, 0.8f, 0f);
+            guestCol.size = new Vector3(0.8f, 1.6f, 0.8f);
+            guest.layer = LayerPickup;
+            Talk(guest, "Поговорить с гостем", GameStage.Prologue, Story.TalkFlag, Story.RegularPrologue, Story.RegularRepeat);
 
             BakeNavMesh(level, "Cafe");
             var director = AddGameplayCore(false, act1Start.position, patrol, spawns);
@@ -526,8 +538,6 @@ namespace LastOrder.EditorTools
             Set(director, "emergencyLights", emergency.ToArray());
             SaveScene(Scenes.Cafe);
         }
-
-        // ------------------------------------------------------------------ сцена 2: подвал
 
         static void BuildBasementScene()
         {
@@ -549,10 +559,9 @@ namespace LastOrder.EditorTools
             WallX(structure, 10f, 0f, 24f, "WallBasement", H);
             WallZ(structure, 0f, 0f, 10f, "WallBasement", H);
             WallZ(structure, 24f, 0f, 10f, "WallBasement", H);
-            WallZ(structure, 8f, 0f, 10f, "WallBasement", H, 3f, 4.8f);      // лестница↔обжарочная
-            WallZ(structure, 16f, 0f, 10f, "WallBasement", H, 5.5f, 7.3f);   // обжарочная↔котельная
+            WallZ(structure, 8f, 0f, 10f, "WallBasement", H, 3f, 4.8f);
+            WallZ(structure, 16f, 0f, 10f, "WallBasement", H, 5.5f, 7.3f);
 
-            // ---- 7. Лестница и склад ----
             for (int i = 0; i < 6; i++)
             {
                 float h = (i + 1) * 0.3f;
@@ -562,7 +571,7 @@ namespace LastOrder.EditorTools
             var stairsTrigger = stairs.AddComponent<BoxCollider>();
             stairsTrigger.isTrigger = true;
             stairsTrigger.size = new Vector3(2.6f, 2.4f, 1.6f);
-            stairs.layer = LayerPickup; // слой, который видит луч взаимодействия, но не NavMesh
+            stairs.layer = LayerPickup;
             var up = stairs.AddComponent<SceneExit>();
             Set(up, "targetScene", Scenes.Cafe);
             Set(up, "targetSpawn", "Spawn_FromBasement");
@@ -570,7 +579,7 @@ namespace LastOrder.EditorTools
             Set(up, "stageAfterExit", GameStage.Finale);
             Set(up, "requiresKey", false);
             Set(up, "requiredPages", GameSession.TotalPages);
-            Set(up, "prompt", "E — подняться в зал");
+            Set(up, "prompt", "Подняться в зал");
             Shelf(furniture, new Vector3(5f, 0f, 9.65f), 0f, 4f, "Rust", new[] { 0.4f, 1.0f, 1.6f });
             Shelf(furniture, new Vector3(5f, 0f, 0.35f), 0f, 4f, "Rust", new[] { 0.4f, 1.0f, 1.6f });
             Crate(furniture, new Vector3(3.6f, 1.02f, 9.65f), 0.4f, 10f);
@@ -578,36 +587,54 @@ namespace LastOrder.EditorTools
             Crate(furniture, new Vector3(5.2f, 1.62f, 0.35f), 0.35f, -20f);
             Sack(furniture, new Vector3(6.8f, 0f, 2.2f), 30f);
 
-            // ---- 8. Обжарочная ----
             Box(furniture, "RoasterStand", new Vector3(12f, 0.4f, 8.3f), new Vector3(1.8f, 0.8f, 1.1f), "MetalDark");
-            Prim(PrimitiveType.Cylinder, furniture, "RoasterDrum", new Vector3(12f, 1.25f, 8.3f), new Vector3(1f, 0.8f, 1f), M("Metal"), true, new Vector3(0f, 0f, 90f));
+            var drum = Prim(PrimitiveType.Cylinder, furniture, "RoasterDrum", new Vector3(12f, 1.25f, 8.3f), new Vector3(1f, 0.8f, 1f), M("Metal"), true, new Vector3(0f, 0f, 90f));
+            Info(drum, "Осмотреть барабан обжарки", Story.Roaster);
             Prim(PrimitiveType.Cylinder, furniture, "Chimney", new Vector3(12.4f, 2.2f, 8.6f), new Vector3(0.25f, 0.6f, 0.25f), M("MetalDark"), false);
             Box(furniture, "WorkTable", new Vector3(12f, 0.45f, 1f), new Vector3(2f, 0.9f, 0.8f), "Wood");
             for (int i = 0; i < 4; i++) Sack(furniture, new Vector3(9.2f + (i % 2) * 0.6f, (i / 2) * 0.4f, 9.3f), i * 23f);
             Closet(interact, "HidingCloset_Roastery", new Vector3(9.2f, 0f, 0.55f), 0f);
             var poster = Box(structure, "Poster", new Vector3(15.88f, 1.6f, 2.5f), new Vector3(0.03f, 0.8f, 0.6f), "Poster");
-            Info(poster, "E — прочитать накладную", "Накладная: «Чёрная арабика», 40 мешков. Поставщик: —. Подпись: отпечаток пальца, чёрный, как зола.");
+            Info(poster, "Прочитать накладную", Story.Invoice);
+            var locker = Box(interact, "StaffLocker_A", new Vector3(7.65f, 0.95f, 1.5f), new Vector3(0.5f, 1.9f, 0.6f), "Metal");
+            Info(locker, "Открыть шкафчик", Story.StaffLocker);
 
-            // ---- 9. Котельная ----
             Prim(PrimitiveType.Cylinder, furniture, "Boiler", new Vector3(21.5f, 1.2f, 8f), new Vector3(1.6f, 1.2f, 1.6f), M("Rust"));
             Box(furniture, "BoilerFire", new Vector3(21.5f, 0.5f, 7.18f), new Vector3(0.6f, 0.35f, 0.05f), "BoilerFire", false);
+            var furnace = Group(interact, "Furnace", new Vector3(21.5f, 0.5f, 7.05f));
+            var furnaceCol = furnace.AddComponent<BoxCollider>();
+            furnaceCol.isTrigger = true;
+            furnaceCol.size = new Vector3(1f, 0.8f, 0.4f);
+            furnace.layer = LayerPickup;
+            var pile = Group(interact, "ArabicaSackPile").transform;
+            for (int i = 0; i < 8; i++)
+                ArabicaSack(pile, new Vector3(19.3f + (i % 3) * 0.6f, (i / 3) * 0.4f, 8.7f + (i % 2) * 0.5f), i * 17f);
+            var burner = furnace.AddComponent<ArabicaFurnace>();
+            Set(burner, "requiredLabel", Story.FireLabel);
+            Set(burner, "sackPile", pile.gameObject);
+            Set(burner, "fireLight", PointLight(furnace.transform, "FurnaceFire", new Vector3(0f, 0.1f, -0.3f), new Color(1f, 0.4f, 0.1f), 1.5f, 5f));
+            Set(burner, "fireSource", Audio3D(furnace.transform, "Audio_Fire", 25f));
             for (int i = 0; i < 3; i++)
                 Prim(PrimitiveType.Cylinder, furniture, "Pipe", new Vector3(20f, 2.35f - i * 0.25f, 9.8f), new Vector3(0.14f, 4f, 0.14f), M("Rust"), false, new Vector3(0f, 0f, 90f));
             Barrel(furniture, new Vector3(23.3f, 0f, 1f));
             Barrel(furniture, new Vector3(22.5f, 0f, 0.7f));
             Barrel(furniture, new Vector3(23.3f, 0f, 2.4f));
 
-            // ---- Предметы (акт 2) ----
-            Pickup(items, PickupKind.RecipePage, "base_page3", new Vector3(12f, 0.905f, 1f), false, 2);
-            Pickup(items, PickupKind.RecipePage, "base_page4", new Vector3(5f, 1.02f, 9.6f), true, 3);
-            Pickup(items, PickupKind.RecipePage, "base_page5", new Vector3(22.75f, 0.01f, 1.75f), true, 4);
+            Pickup(items, PickupKind.RecipePage, "base_page3", new Vector3(12f, 0.905f, 1f), false, Story.RecipePages[2]);
+            Pickup(items, PickupKind.RecipePage, "base_page4", new Vector3(5f, 1.02f, 9.6f), true, Story.RecipePages[3]);
+            Pickup(items, PickupKind.RecipePage, "base_page5", new Vector3(22.75f, 0.01f, 1.75f), true, Story.RecipePages[4]);
+            Pickup(items, PickupKind.ArabicaLabel, "base_label4", new Vector3(12.9f, 0.81f, 8.3f), false, Story.ArabicaLabels[3]);
+            Pickup(items, PickupKind.ArabicaLabel, "base_label5", new Vector3(15.5f, 0.01f, 1.2f), true, Story.ArabicaLabels[4]);
+            Pickup(items, PickupKind.ArabicaLabel, Story.FireLabel, new Vector3(20.3f, 0.01f, 6.3f), true, Story.ArabicaLabels[5]);
+            Pickup(items, PickupKind.Beans, "base_beans4", new Vector3(4.4f, 1.02f, 9.65f), false);
+            Pickup(items, PickupKind.Beans, "base_beans5", new Vector3(12.7f, 0.905f, 1f), false);
+            Pickup(items, PickupKind.Beans, "base_beans6", new Vector3(23.3f, 0.9f, 1f), false);
             Pickup(items, PickupKind.Beans, "base_beans1", new Vector3(10.4f, 0.01f, 8.5f), false);
             Pickup(items, PickupKind.Beans, "base_beans2", new Vector3(4f, 0.42f, 0.35f), false);
             Pickup(items, PickupKind.Beans, "base_beans3", new Vector3(17f, 0.01f, 9.3f), false);
             Pickup(items, PickupKind.Water, "base_water1", new Vector3(6.5f, 0.42f, 0.35f), false);
             Pickup(items, PickupKind.Water, "base_water2", new Vector3(17.5f, 0.01f, 1f), false);
 
-            // ---- Свет (очень тусклый) ----
             var lights = Group(null, "Lights").transform;
             var bulb = new Color(0.75f, 0.8f, 0.9f);
             foreach (var (pos, intensity) in new[] { (new Vector3(4.5f, 2.5f, 5f), 3.2f), (new Vector3(12f, 2.5f, 4.5f), 2.6f), (new Vector3(19f, 2.5f, 3f), 2.2f) })
@@ -617,7 +644,6 @@ namespace LastOrder.EditorTools
             }
             CeilingLamp(lights, "BoilerGlow", new Vector3(21.5f, 0.6f, 6.7f), new Color(1f, 0.35f, 0.12f), 3.5f, 6f, true, false);
 
-            // ---- Камеры 7–9 ----
             var cams = Group(null, "SecurityCameras").transform;
             SecurityCam(cams, 7, new Vector3(7.7f, 2.55f, 9.7f), new Vector3(2.5f, 0.3f, 4f));
             SecurityCam(cams, 8, new Vector3(8.3f, 2.55f, 0.3f), new Vector3(13f, 0.3f, 6f));

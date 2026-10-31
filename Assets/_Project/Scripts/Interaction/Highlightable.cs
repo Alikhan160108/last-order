@@ -2,10 +2,6 @@ using UnityEngine;
 
 namespace LastOrder
 {
-    /// <summary>
-    /// Янтарная подсветка под кофеином (от 30). Единственный тёплый цвет в игре.
-    /// hiddenWithoutCaffeine = true — предмет вообще не видно и нельзя взять без кофеина.
-    /// </summary>
     public class Highlightable : MonoBehaviour
     {
         [SerializeField] Material glowMaterial;
@@ -15,7 +11,6 @@ namespace LastOrder
         Material[][] originalMaterials;
         bool? glowing;
 
-        /// <summary>Видит ли игрок предмет сейчас.</summary>
         public bool IsRevealed => !hiddenWithoutCaffeine || CaffeineSystem.GlobalSensesActive;
 
         void Awake()
@@ -28,7 +23,7 @@ namespace LastOrder
         void Update()
         {
             bool glow = CaffeineSystem.GlobalSensesActive;
-            if (glowing == glow) return; // меняем материалы только при переключении
+            if (glowing == glow) return;
             glowing = glow;
 
             for (int i = 0; i < renderers.Length; i++)
