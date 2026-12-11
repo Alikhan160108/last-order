@@ -28,8 +28,7 @@ namespace LastOrder
             Instance = this;
             IsOpen = false;
             tabletRoot.SetActive(false);
-            int height = Mathf.Max(480, Screen.height);
-            feedTexture = new RenderTexture(height * 4 / 3, height, 16) { filterMode = FilterMode.Point, name = "CCTV Feed" };
+            feedTexture = new RenderTexture(480, 360, 16) { filterMode = FilterMode.Point, name = "CCTV Feed" };
             feed.texture = feedTexture;
         }
 
@@ -61,7 +60,7 @@ namespace LastOrder
         {
             if (IsOpen) { Close(); return; }
             var director = LevelDirector.Instance;
-            if (PauseMenu.IsPaused || DialogueBox.IsOpen || director == null || director.GameOver) return;
+            if (PauseMenu.IsPaused || DialogueBox.IsOpen || KeypadUI.IsOpen || director == null || director.GameOver) return;
             Open();
         }
 

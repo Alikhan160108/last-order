@@ -45,6 +45,7 @@ namespace LastOrder
                     GameSession.Pages++;
                     Sfx.PlayAt(AudioLibrary.Page, transform.position, 0.8f);
                     hud?.ShowNote($"Страница {GameSession.Pages}/{GameSession.TotalPages}\n\n{pageText}");
+                    GameSession.AddJournal(uniqueId, $"Рецепт: страница {GameSession.Pages}", pageText);
                     break;
                 case PickupKind.Beans:
                     GameSession.Beans++;
@@ -55,6 +56,7 @@ namespace LastOrder
                     GameSession.Labels++;
                     Sfx.PlayAt(AudioLibrary.Page, transform.position, 0.8f);
                     hud?.ShowNote($"Этикетка {GameSession.Labels}/{GameSession.TotalLabels}\n\n{pageText}");
+                    GameSession.AddJournal(uniqueId, $"Этикетка арабики {GameSession.Labels}", pageText);
                     break;
                 case PickupKind.Water:
                     player.Controller.Health.Heal(waterHeal);

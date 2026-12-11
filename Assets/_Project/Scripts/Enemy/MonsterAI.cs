@@ -18,6 +18,7 @@ namespace LastOrder
         [SerializeField] float chaseSpeed = 3.3f;
         [SerializeField] float chaseDistance = 7f;
         [SerializeField] float searchTime = 4f;
+        [SerializeField, Range(0f, 1f)] float listenChance = 0.4f;
         [Header("Атака")]
         [SerializeField] float attackRange = 1.7f;
         [SerializeField] float touchRange = 0.9f;
@@ -36,8 +37,15 @@ namespace LastOrder
         float lastHeardPlayer = -100f;
         float lastHeardHeartbeat = -100f;
         float lastAttack = -100f;
+        float baseSpeed;
+        float listenUntil;
 
         public State CurrentState { get; private set; } = State.Patrol;
+        public float SpeedScale { get; set; } = 1f;
+        public bool Chasing => CurrentState == State.Attack || (CurrentState == State.Investigate && baseSpeed >= chaseSpeed);
+        public bool Listening => CurrentState == State.Patrol && Time.time < listenUntil;
+        public Vector3 LastNoise { get; private set; }
+        public float LastNoiseTime { get; private set; } = -100f;
 
         void Awake() => agent = GetComponent<NavMeshAgent>();
 
@@ -81,20 +89,43 @@ namespace LastOrder
                 if (e.Kind == NoiseKind.Heartbeat) lastHeardHeartbeat = Time.time;
             }
 
+            LastNoise = e.Position;
+            LastNoiseTime = Time.time;
             if (CurrentState == State.Patrol && voice != null) voice.Growl();
+            listenUntil = 0f;
+            if (voice != null) voice.HoldBreath(false);
             CurrentState = State.Investigate;
-            agent.speed = e.FromPlayer && distance < chaseDistance ? chaseSpeed : investigateSpeed;
+            baseSpeed = e.FromPlayer && distance < chaseDistance ? chaseSpeed : investigateSpeed;
+            agent.speed = baseSpeed * SpeedScale;
             agent.SetDestination(e.Position);
         }
 
         void Update()
         {
             if (!agent.isOnNavMesh) return;
+            agent.speed = baseSpeed * SpeedScale;
 
             switch (CurrentState)
             {
                 case State.Patrol:
-                    if (Arrived()) GoToNextPatrolPoint();
+                    if (listenUntil > 0f)
+                    {
+                        if (Time.time >= listenUntil)
+                        {
+                            listenUntil = 0f;
+                            if (voice != null) voice.HoldBreath(false);
+                            GoToNextPatrolPoint();
+                        }
+                    }
+                    else if (Arrived())
+                    {
+                        if (Random.value < listenChance)
+                        {
+                            listenUntil = Time.time + Random.Range(2f, 4.5f);
+                            if (voice != null) voice.HoldBreath(true);
+                        }
+                        else GoToNextPatrolPoint();
+                    }
                     break;
 
                 case State.Investigate:
@@ -121,7 +152,8 @@ namespace LastOrder
         void GoToNextPatrolPoint()
         {
             CurrentState = State.Patrol;
-            agent.speed = patrolSpeed;
+            baseSpeed = patrolSpeed;
+            agent.speed = baseSpeed * SpeedScale;
             if (patrolPoints == null || patrolPoints.Length == 0 || !agent.isOnNavMesh) return;
             patrolIndex = (patrolIndex + 1) % patrolPoints.Length;
             agent.SetDestination(patrolPoints[patrolIndex].position);
@@ -180,6 +212,7 @@ namespace LastOrder
         {
             StopAllCoroutines();
             CurrentState = State.Served;
+            listenUntil = 0f;
             if (agent.isOnNavMesh) agent.isStopped = true;
             if (anim != null) anim.Freeze();
             if (voice != null) voice.Calm();

@@ -17,18 +17,16 @@ namespace LastOrder
 
         [Header("Только для зала")]
         [SerializeField] GameObject regularGuest;
+        [SerializeField] GuestActor guestActor;
         [SerializeField] Transform monsterStartAct1;
         [SerializeField] Transform monsterStartFinale;
         [SerializeField] Light[] mainLights;
         [SerializeField] Light[] emergencyLights;
 
         [Header("Окружение (ambient)")]
-        [SerializeField] Color ambientLit = new Color(0.2f, 0.18f, 0.17f);
+        [SerializeField] Color ambientLit = new Color(0.25f, 0.22f, 0.2f);
         [SerializeField] Color ambientDark = new Color(0.05f, 0.06f, 0.08f);
         [SerializeField] Color ambientBasement = new Color(0.02f, 0.02f, 0.028f);
-
-        [Header("Финал")]
-        [SerializeField] string promoCode = "LASTORDER-2026";
 
         public PlayerController Player => player;
         public MonsterAI Monster => monster;
@@ -69,7 +67,7 @@ namespace LastOrder
             if (isBasement)
                 hud.ShowMessage("Подвал. Без кофеина почти ничего не видно.\nЗёрна обостряют зрение, но сердце стучит громче.", 6f);
             else if (GameSession.Stage == GameStage.Prologue)
-                hud.ShowMessage("Смена закончилась. Пора закрываться.\nWASD — ходить · Shift — бег · C — присесть · E — действие\nQ — съесть зёрна · Tab — камеры (1–9, A / D) · Esc — пауза", 12f);
+                hud.ShowMessage("Смена закончилась. Пора закрываться.\nWASD — ходить · Shift — бег · C — присесть · E — действие\nQ — съесть зёрна · Tab — камеры · J — дневник · Esc — пауза", 12f);
             else if (GameSession.Stage == GameStage.Finale)
                 hud.ShowMessage("Рецепт собран. Кофемашина — на баре. Варка громкая.\nКофемолка уведёт его в сторону.", 6f);
         }
@@ -78,7 +76,7 @@ namespace LastOrder
         {
             if (!GameOver) GameSession.ClockSeconds += Time.deltaTime;
 
-            bool needCursor = PauseMenu.IsPaused || SecurityTablet.IsOpen || EndScreen.IsShown;
+            bool needCursor = PauseMenu.IsPaused || SecurityTablet.IsOpen || EndScreen.IsShown || KeypadUI.IsOpen;
             Cursor.lockState = needCursor ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = needCursor;
         }
@@ -135,7 +133,15 @@ namespace LastOrder
 
         IEnumerator TransformationSequence()
         {
-            for (int i = 0; i < 6; i++)
+            player?.AddLock(this);
+            if (guestActor != null && regularGuest != null && regularGuest.activeInHierarchy)
+            {
+                SetLights(true);
+                Hud.Instance?.ShowMessage("Гость медленно поднимается из-за столика...", 2.5f);
+                yield return guestActor.StandUp();
+            }
+            player?.RemoveLock(this);
+            for (int i = 0; i < 8; i++)
             {
                 SetLights(i % 2 == 1);
                 yield return new WaitForSeconds(Random.Range(0.05f, 0.2f));
@@ -187,7 +193,9 @@ namespace LastOrder
                     if (p >= GameSession.CafePages && GameSession.HasBasementKey)
                         return "Открой дверь в подвал (подсобка)";
                     return $"Найди страницы рецепта: {Mathf.Min(p, GameSession.CafePages)}/{GameSession.CafePages}\n" +
-                           (GameSession.HasBasementKey ? "Ключ от подвала: есть" : "Найди ключ от подвала");
+                           (GameSession.HasBasementKey ? "Ключ от подвала: есть"
+                               : GameSession.Has(CodeSafe.OpenFlag) ? "Возьми ключ из сейфа"
+                               : "Ключ от подвала — в сейфе в коридоре. Нужен код");
                 case GameStage.Act2:
                     if (p >= GameSession.TotalPages) return "Поднимись по лестнице в зал";
                     return $"Найди страницы в подвале: {p}/{GameSession.TotalPages}\nБез кофеина почти ничего не видно";
@@ -223,15 +231,17 @@ namespace LastOrder
         IEnumerator WinSequence()
         {
             if (monster != null) monster.Serve();
-            Hud.Instance?.ShowMessage("Завсегдатай делает глоток...", 3f);
-            yield return new WaitForSeconds(3f);
+            Hud.Instance?.ShowMessage("Завсегдатай делает глоток...", 2f);
+            yield return new WaitForSeconds(2f);
 
             var ending = Story.ChooseEnding();
-            if (DialogueBox.Instance != null)
+            if (EndingCinematic.Instance != null)
+                yield return EndingCinematic.Instance.Play(ending, Story.EndingDialogue(ending));
+            else if (DialogueBox.Instance != null)
                 yield return DialogueBox.Instance.PlayAndWait(Story.EndingDialogue(ending));
             PlayerPrefs.SetInt("ending_" + (int)ending, 1);
-            PlayerPrefs.Save();
-            EndScreen.Instance?.ShowEnding(Story.EndingTitle(ending), Story.EndingText(ending), Story.EndingFooter(ending), promoCode);
+            GameSession.DeleteSave();
+            EndScreen.Instance?.ShowEnding(Story.EndingTitle(ending), Story.EndingText(ending), Story.EndingFooter(ending));
         }
 
         public void Retry()

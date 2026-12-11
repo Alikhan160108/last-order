@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace LastOrder
 {
@@ -8,6 +10,14 @@ namespace LastOrder
         Act1,
         Act2,
         Finale
+    }
+
+    [System.Serializable]
+    public struct JournalEntry
+    {
+        public string id;
+        public string title;
+        public string text;
     }
 
     public static class Scenes
@@ -42,15 +52,30 @@ namespace LastOrder
         public static string SpawnPoint;
 
         public static readonly HashSet<string> Collected = new HashSet<string>();
+        public static readonly List<JournalEntry> Journal = new List<JournalEntry>();
+        public static int UnreadJournal;
 
+        public static bool AddJournal(string id, string title, string text)
+        {
+            foreach (var e in Journal) if (e.id == id) return false;
+            Journal.Add(new JournalEntry { id = id, title = title, text = text });
+            UnreadJournal++;
+            return true;
+        }
+
+        public const string SaveKey = "save_v1";
+
+        [System.Serializable]
         struct Snapshot
         {
+            public string Scene;
             public GameStage Stage;
             public float Health, Caffeine, Clock;
             public int Beans, Pages, Labels, BeansEaten;
             public bool Key, Drink, Register, Lights, Burned;
             public string Spawn;
             public string[] Collected;
+            public JournalEntry[] Journal;
         }
 
         static Snapshot checkpoint;
@@ -73,6 +98,8 @@ namespace LastOrder
             ClockSeconds = 0f;
             SpawnPoint = null;
             Collected.Clear();
+            Journal.Clear();
+            UnreadJournal = 0;
         }
 
         public static void SaveCheckpoint()
@@ -84,8 +111,47 @@ namespace LastOrder
                 Stage = Stage, Health = Health, Caffeine = Caffeine, Clock = ClockSeconds,
                 Beans = Beans, Pages = Pages, Labels = Labels, BeansEaten = BeansEaten,
                 Key = HasBasementKey, Drink = HasDrink, Register = RegisterClosed, Lights = LightsOff,
-                Burned = ArabicaBurned, Spawn = SpawnPoint, Collected = ids
+                Burned = ArabicaBurned, Spawn = SpawnPoint, Collected = ids,
+                Journal = Journal.ToArray(),
+                Scene = SceneManager.GetActiveScene().name
             };
+            if (checkpoint.Scene == Scenes.Cafe || checkpoint.Scene == Scenes.Basement)
+            {
+                PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(checkpoint));
+                PlayerPrefs.Save();
+            }
+        }
+
+        public static bool HasSave => ParseSave(PlayerPrefs.GetString(SaveKey, ""), out _);
+
+        public static string ExportCheckpoint() => JsonUtility.ToJson(checkpoint);
+
+        static bool ParseSave(string json, out Snapshot snapshot)
+        {
+            snapshot = default;
+            if (string.IsNullOrEmpty(json)) return false;
+            try { snapshot = JsonUtility.FromJson<Snapshot>(json); }
+            catch (System.ArgumentException) { return false; }
+            return snapshot.Scene == Scenes.Cafe || snapshot.Scene == Scenes.Basement;
+        }
+
+        public static bool ImportCheckpoint(string json, out string scene)
+        {
+            scene = null;
+            if (!ParseSave(json, out var snapshot)) return false;
+            checkpoint = snapshot;
+            LoadCheckpoint();
+            IsStarted = true;
+            scene = snapshot.Scene;
+            return true;
+        }
+
+        public static bool LoadSaved(out string scene) => ImportCheckpoint(PlayerPrefs.GetString(SaveKey, ""), out scene);
+
+        public static void DeleteSave()
+        {
+            PlayerPrefs.DeleteKey(SaveKey);
+            PlayerPrefs.Save();
         }
 
         public static void LoadCheckpoint()
@@ -106,6 +172,9 @@ namespace LastOrder
             SpawnPoint = checkpoint.Spawn;
             Collected.Clear();
             if (checkpoint.Collected != null) Collected.UnionWith(checkpoint.Collected);
+            Journal.Clear();
+            if (checkpoint.Journal != null) Journal.AddRange(checkpoint.Journal);
+            UnreadJournal = 0;
         }
 
         public static bool Has(string flag) => Collected.Contains(flag);

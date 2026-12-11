@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using Object = UnityEngine.Object;
 
@@ -17,18 +19,61 @@ namespace LastOrder.EditorTools
         const string MonsterModel = ModelsDir + "/Zombie_Male.fbx";
         const string GuestModel = ModelsDir + "/OldClassy_Male.fbx";
         const float SashaHeight = 1.75f;
-        const float MonsterHeight = 2.3f;
+        const float GuestHeight = 1.72f;
+        const float MonsterHeight = 2.25f;
 
-        static GameObject playerPrefab, monsterPrefab, guestPrefab;
+        static readonly string[] LoopClips = { "Idle", "Walk", "Walk_Carry" };
+
+        static GameObject playerPrefab, monsterPrefab, guestPrefab, shadowPrefab;
+        static GameObject actorSashaPrefab, actorArkadyPrefab, actorRegularPrefab;
+        static readonly string[] ActorClips = { "Idle", "Walk", "SitDown", "StandUp", "Defeat", "Victory", "PickUp" };
 
         static void CreateCharacters()
         {
             foreach (var model in new[] { SashaModel, MonsterModel, GuestModel }) ImportCharacter(model);
+            AssetDatabase.SaveAssets();
+            foreach (var model in new[] { SashaModel, MonsterModel, GuestModel })
+                AssetDatabase.ImportAsset(model, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+            Resources.UnloadUnusedAssets();
+            ResetHumanCaches();
             var sashaController = CreateSashaController();
             var monsterController = CreateMonsterController();
+            var guestController = CreateGuestController();
+            foreach (var c in new[] { sashaController, monsterController, guestController }) ValidateController(c);
             playerPrefab = CreatePlayerPrefab(sashaController);
             monsterPrefab = CreateMonsterPrefab(monsterController);
-            guestPrefab = CreateGuestPrefab();
+            guestPrefab = CreateGuestPrefab(guestController);
+            shadowPrefab = CreateShadowPrefab();
+            actorSashaPrefab = CreateActorPrefab("Actor_Sasha", SashaModel, SashaHeight, Persona.Sasha, false);
+            actorArkadyPrefab = CreateActorPrefab("Actor_Arkady", GuestModel, GuestHeight, Persona.Arkady, false);
+            actorRegularPrefab = CreateActorPrefab("Actor_Regular", MonsterModel, 2.1f, Persona.Monster, true);
+        }
+
+        static AnimatorController CreateActorController(string name, string model, bool monster)
+        {
+            var controller = NewController("AC_" + name);
+            var sm = controller.layers[0].stateMachine;
+            foreach (var clip in ActorClips)
+            {
+                var state = sm.AddState(clip);
+                state.motion = RigClip(model, clip, monster);
+                if (clip == "Idle") sm.defaultState = state;
+            }
+            return controller;
+        }
+
+        static GameObject CreateActorPrefab(string name, string model, float height, Persona persona, bool monster)
+        {
+            var root = new GameObject(name);
+            var body = BuildHuman(persona, model, root.transform, height, monster);
+            var animator = body.GetComponent<Animator>();
+            var actorController = CreateActorController(name, model, monster);
+            ValidateController(actorController);
+            animator.runtimeAnimatorController = actorController;
+            animator.applyRootMotion = false;
+            animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            return SavePrefab(root, name);
         }
 
         static void ImportCharacter(string path)
@@ -37,60 +82,65 @@ namespace LastOrder.EditorTools
             importer.animationType = ModelImporterAnimationType.Generic;
             importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
             importer.importAnimation = true;
+            importer.animationCompression = ModelImporterAnimationCompression.Optimal;
+            importer.meshCompression = ModelImporterMeshCompression.Medium;
+            importer.importCameras = false;
+            importer.importLights = false;
             var clips = importer.defaultClipAnimations;
-            foreach (var clip in clips) clip.loopTime = clip.name.EndsWith("|Idle") || clip.name.EndsWith("|Walk");
+            foreach (var clip in clips)
+                clip.loopTime = LoopClips.Any(n => clip.name.EndsWith("|" + n));
             importer.clipAnimations = clips;
             importer.SaveAndReimport();
         }
 
+        static bool LegacyClipId(Object clip) =>
+            AssetDatabase.TryGetGUIDAndLocalFileIdentifier(clip, out string _, out long id) && id >= 110800000 && id < 110900000;
+
         static AnimationClip ModelClip(string path, string name)
         {
-            foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(path))
-                if (asset is AnimationClip clip && clip.name.EndsWith("|" + name)) return clip;
-            throw new Exception($"В {path} нет анимации {name}");
-        }
-
-        static GameObject BuildCharacter(string path, Transform parent, float height)
-        {
-            var model = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path), parent);
-            model.name = "Model";
-            model.transform.localPosition = Vector3.zero;
-            float current = 0f;
-            foreach (var mesh in model.GetComponentsInChildren<SkinnedMeshRenderer>())
+            AnimationClip found = null;
+            foreach (var asset in AssetDatabase.LoadAllAssetRepresentationsAtPath(path))
             {
-                mesh.updateWhenOffscreen = true;
-                current = Mathf.Max(current, mesh.bounds.size.y);
+                if (!(asset is AnimationClip clip) || !clip.name.EndsWith("|" + name)) continue;
+                if (found == null || LegacyClipId(found)) found = clip;
             }
-            Debug.Log($"LAST ORDER: {path} высота {current}, масштаб {model.transform.localScale.y}");
-            model.transform.localScale *= height / current;
-            return model;
+            if (found == null || LegacyClipId(found)) throw new Exception($"В {path} нет актуальной анимации {name}");
+            return found;
         }
 
-        static void Recolor(GameObject model, params (string from, string to)[] colors)
+        static void ValidateController(AnimatorController controller)
         {
-            foreach (var mesh in model.GetComponentsInChildren<SkinnedMeshRenderer>())
+            foreach (var layer in controller.layers)
+            foreach (var child in layer.stateMachine.states)
             {
-                var slots = mesh.sharedMaterials;
-                for (int i = 0; i < slots.Length; i++)
-                    foreach (var (from, to) in colors)
-                        if (slots[i].name.StartsWith(from)) slots[i] = M(to);
-                mesh.sharedMaterials = slots;
+                var motion = child.state.motion;
+                if (motion is BlendTree tree)
+                {
+                    foreach (var c in tree.children)
+                        if (c.motion == null || LegacyClipId(c.motion))
+                            throw new Exception($"{controller.name}: пустой клип в {child.state.name}");
+                }
+                else if (motion == null || LegacyClipId(motion))
+                    throw new Exception($"{controller.name}: состояние {child.state.name} без анимации");
             }
         }
 
-        static void RecolorHuman(GameObject model) => Recolor(model, ("Skin", "Skin"), ("Face", "MetalDark"));
+        static Transform Bone(GameObject model, string name) =>
+            model.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name);
 
-        static void RecolorMonster(GameObject model) => Recolor(model, ("Skin", "MonsterSkin"), ("Clothes", "GuestCoat"),
-            ("DarkClothes", "MonsterDark"), ("Pants", "MonsterDark"), ("Brain", "MonsterDark"));
+        static AnimatorController NewController(string name)
+        {
+            string path = $"{Gen}/Animations/{name}.controller";
+            AssetDatabase.DeleteAsset(path);
+            return AnimatorController.CreateAnimatorControllerAtPath(path);
+        }
 
         static AnimatorController CreateSashaController()
         {
-            var idle = ModelClip(SashaModel, "Idle");
-            var walk = ModelClip(SashaModel, "Walk");
+            var idle = RigClip(SashaModel, "Idle", false);
+            var walk = RigClip(SashaModel, "Walk", false);
 
-            string path = $"{Gen}/Animations/AC_Sasha.controller";
-            AssetDatabase.DeleteAsset(path);
-            var controller = AnimatorController.CreateAnimatorControllerAtPath(path);
+            var controller = NewController("AC_Sasha");
             controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
             controller.AddParameter("Crouch", AnimatorControllerParameterType.Bool);
             var sm = controller.layers[0].stateMachine;
@@ -102,6 +152,9 @@ namespace LastOrder.EditorTools
             locoTree.children = locoChildren;
             var crouch = controller.CreateBlendTreeInController("Crouch", out BlendTree crouchTree, 0);
             SetupTree(crouchTree, (idle, 0f), (walk, 1.3f));
+            var crouchChildren = crouchTree.children;
+            crouchChildren[1].timeScale = 0.6f;
+            crouchTree.children = crouchChildren;
             sm.defaultState = loco;
 
             var toCrouch = loco.AddTransition(crouch);
@@ -117,21 +170,22 @@ namespace LastOrder.EditorTools
 
         static AnimatorController CreateMonsterController()
         {
-            var idle = ModelClip(MonsterModel, "Idle");
-            var walk = ModelClip(MonsterModel, "Walk");
-            var attack = ModelClip(MonsterModel, "Punch");
+            var idle = RigClip(MonsterModel, "Idle", true);
+            var walk = RigClip(MonsterModel, "Walk", true);
+            var attack = RigClip(MonsterModel, "Punch", true);
+            var defeat = RigClip(MonsterModel, "Defeat", true);
 
-            string path = $"{Gen}/Animations/AC_Monster.controller";
-            AssetDatabase.DeleteAsset(path);
-            var controller = AnimatorController.CreateAnimatorControllerAtPath(path);
+            var controller = NewController("AC_Monster");
             controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
             controller.AddParameter("Attack", AnimatorControllerParameterType.Trigger);
+            controller.AddParameter("Served", AnimatorControllerParameterType.Trigger);
             var sm = controller.layers[0].stateMachine;
 
             var loco = controller.CreateBlendTreeInController("Locomotion", out BlendTree tree, 0);
             SetupTree(tree, (idle, 0f), (walk, 1.5f), (walk, 3.3f));
             var children = tree.children;
-            children[2].timeScale = 2f;
+            children[1].timeScale = 0.85f;
+            children[2].timeScale = 1.9f;
             tree.children = children;
             sm.defaultState = loco;
 
@@ -146,6 +200,32 @@ namespace LastOrder.EditorTools
             back.hasExitTime = true;
             back.exitTime = 0.95f;
             back.duration = 0.15f;
+
+            var served = sm.AddState("Served");
+            served.motion = defeat;
+            var toServed = sm.AddAnyStateTransition(served);
+            toServed.AddCondition(AnimatorConditionMode.If, 0f, "Served");
+            toServed.hasExitTime = false;
+            toServed.duration = 0.3f;
+            toServed.canTransitionToSelf = false;
+            return controller;
+        }
+
+        static AnimatorController CreateGuestController()
+        {
+            var controller = NewController("AC_Guest");
+            var sm = controller.layers[0].stateMachine;
+            var sit = sm.AddState("Sit");
+            sit.motion = RigClip(GuestModel, "SitDown", false);
+            var stand = sm.AddState("StandUp");
+            stand.motion = RigClip(GuestModel, "StandUp", false);
+            var idle = sm.AddState("Idle");
+            idle.motion = RigClip(GuestModel, "Idle", false);
+            var toIdle = stand.AddTransition(idle);
+            toIdle.hasExitTime = true;
+            toIdle.exitTime = 0.95f;
+            toIdle.duration = 0.2f;
+            sm.defaultState = sit;
             return controller;
         }
 
@@ -180,27 +260,28 @@ namespace LastOrder.EditorTools
             camGo.tag = "MainCamera";
             var cam = camGo.AddComponent<Camera>();
             cam.nearClipPlane = 0.05f;
-            cam.farClipPlane = 60f;
+            cam.farClipPlane = 40f;
             cam.fieldOfView = 70f;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = Color.black;
             cam.cullingMask = ~((1 << LayerPlayerBody) | (1 << LayerCCTVOnly));
+            cam.useOcclusionCulling = true;
             camGo.AddComponent<AudioListener>();
             var camData = cam.GetUniversalAdditionalCameraData();
             camData.renderPostProcessing = true;
-            camData.antialiasing = AntialiasingMode.None;
+            SetupQualityCamera(camData);
             camGo.AddComponent<RetroPixelation>();
 
             var footsteps = Audio2D(root.transform, "Audio_Footsteps");
             var heart = Audio2D(root.transform, "Audio_Heart");
             var voice = Audio2D(root.transform, "Audio_Voice");
 
-            var body = BuildCharacter(SashaModel, root.transform, SashaHeight);
-            RecolorHuman(body);
+            var body = BuildHuman(Persona.Sasha, SashaModel, root.transform, SashaHeight, false);
             SetLayerRecursive(body, LayerPlayerBody);
             var animator = body.GetComponent<Animator>();
             animator.runtimeAnimatorController = controller;
             animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
 
             var controllerComp = root.AddComponent<PlayerController>();
             Set(controllerComp, "cameraPivot", pivot.transform);
@@ -217,7 +298,9 @@ namespace LastOrder.EditorTools
             var bodyAnim = root.AddComponent<PlayerBodyAnimator>();
             Set(bodyAnim, "animator", animator);
             Set(bodyAnim, "controller", controllerComp);
-            Set(bodyAnim, "body", body.transform);
+            var feel = camGo.AddComponent<CameraFeel>();
+            Set(feel, "controller", controllerComp);
+            Set(feel, "health", health);
 
             return SavePrefab(root, "Player");
         }
@@ -243,11 +326,11 @@ namespace LastOrder.EditorTools
             serveZone.center = new Vector3(0f, 1.2f, 0f);
             serveZone.radius = 0.9f;
 
-            var model = BuildCharacter(MonsterModel, root.transform, MonsterHeight);
-            RecolorMonster(model);
+            var model = BuildHuman(Persona.Monster, MonsterModel, root.transform, MonsterHeight, true);
             var animator = model.GetComponent<Animator>();
             animator.runtimeAnimatorController = controller;
             animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
 
             var steps = Audio3D(root.transform, "Audio_Steps", 22f, 1.5f);
             var voice = Audio3D(root.transform, "Audio_Voice", 25f, 2f);
@@ -266,38 +349,96 @@ namespace LastOrder.EditorTools
             Set(ai, "voice", audio);
             root.AddComponent<ServeTarget>();
 
+            var mutation = root.AddComponent<MonsterMutation>();
+            Set(mutation, "ai", ai);
+            Set(mutation, "animator", animator);
+            Set(mutation, "head", Bone(model, "Head"));
+            Set(mutation, "neck", Bone(model, "Neck"));
+            Set(mutation, "torso", Bone(model, "Torso"));
+            Set(mutation, "abdomen", Bone(model, "Abdomen"));
+            Set(mutation, "upperArms", new Object[] { Bone(model, "UpperArm.L"), Bone(model, "UpperArm.R") });
+            Set(mutation, "lowerArms", new Object[] { Bone(model, "LowerArm.L"), Bone(model, "LowerArm.R") });
+            Set(mutation, "fists", new Object[] { Bone(model, "Fist.L"), Bone(model, "Fist.R") });
+
+            var eyes = Group(Bone(model, "Head"), "EyeGlow");
+            eyes.transform.localPosition = Vector3.zero;
+            var eyeLight = eyes.AddComponent<Light>();
+            eyeLight.type = LightType.Point;
+            eyeLight.color = new Color(1f, 0.25f, 0.1f);
+            eyeLight.intensity = 0.6f;
+            eyeLight.range = 1.6f;
+            eyeLight.shadows = LightShadows.None;
+
             SetLayerRecursive(root, LayerCCTVOnly);
             return SavePrefab(root, "Monster");
         }
 
-        static GameObject CreateGuestPrefab()
+        static GameObject CreateGuestPrefab(AnimatorController controller)
         {
             var root = new GameObject("RegularGuest");
-            var model = BuildCharacter(GuestModel, root.transform, SashaHeight);
-            RecolorHuman(model);
-            var sit = ModelClip(GuestModel, "SitDown");
-            sit.SampleAnimation(model, sit.length);
-            Object.DestroyImmediate(model.GetComponent<Animator>());
+            var model = BuildHuman(Persona.Arkady, GuestModel, root.transform, GuestHeight, false);
+            var animator = model.GetComponent<Animator>();
+            animator.runtimeAnimatorController = controller;
+            animator.applyRootMotion = false;
+            var actor = root.AddComponent<GuestActor>();
+            Set(actor, "animator", animator);
+            Set(actor, "head", Bone(model, "Head"));
             return SavePrefab(root, "RegularGuest");
+        }
+
+        static GameObject CreateShadowPrefab()
+        {
+            var root = new GameObject("ShadowFigure");
+            var model = BuildHuman(Persona.Monster, MonsterModel, root.transform, 2.2f, true, M("Shadow"));
+            var idle = RigClip(MonsterModel, "Idle", true);
+            idle.SampleAnimation(model, 0.2f);
+            Object.DestroyImmediate(model.GetComponent<Animator>());
+            foreach (var mesh in model.GetComponentsInChildren<SkinnedMeshRenderer>())
+                mesh.shadowCastingMode = ShadowCastingMode.Off;
+            var head = Bone(model, "Head");
+            if (head != null)
+            {
+                var neck = Bone(model, "Neck");
+                if (neck != null) neck.localScale = new Vector3(0.8f, 1.7f, 0.8f);
+                foreach (var arm in new[] { "UpperArm.L", "UpperArm.R", "LowerArm.L", "LowerArm.R" })
+                {
+                    var b = Bone(model, arm);
+                    if (b != null) b.localScale = new Vector3(0.8f, 1.35f, 0.8f);
+                }
+            }
+            return SavePrefab(root, "ShadowFigure");
+        }
+
+        static void SetupQualityCamera(UniversalAdditionalCameraData data)
+        {
+            data.renderPostProcessing = true;
+            data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            data.antialiasingQuality = AntialiasingQuality.High;
+            data.dithering = true;
+            data.renderShadows = true;
         }
 
         static void SecurityCam(Transform parent, int number, Vector3 position, Vector3 lookAt)
         {
             var go = Group(parent, $"SecurityCam_{number:00}", position);
             go.transform.rotation = Quaternion.LookRotation(lookAt - position);
-            Box(go.transform, "Body", new Vector3(0f, 0f, -0.15f), new Vector3(0.14f, 0.12f, 0.24f), "MetalDark", false);
-            Box(go.transform, "Led", new Vector3(0.05f, 0.07f, -0.05f), new Vector3(0.025f, 0.025f, 0.025f), "LedRed", false);
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(PropAsset("security_camera_02"), go.transform);
+            model.transform.localPosition = new Vector3(0f, -0.05f, -0.3f);
+            model.transform.localRotation = Quaternion.Euler(0f, 180f, 0f) * model.transform.localRotation;
+            foreach (var r in model.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+            Box(go.transform, "Led", new Vector3(0.05f, 0.07f, 0.1f), new Vector3(0.025f, 0.025f, 0.025f), "LedRed", false);
             var cam = go.AddComponent<Camera>();
             cam.fieldOfView = 78f;
             cam.nearClipPlane = 0.05f;
-            cam.farClipPlane = 40f;
+            cam.farClipPlane = 30f;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = Color.black;
-            cam.cullingMask = ~0;
+            cam.cullingMask = ~(1 << LayerNoCctv);
             cam.enabled = false;
             var data = cam.GetUniversalAdditionalCameraData();
             data.renderPostProcessing = false;
             data.antialiasing = AntialiasingMode.None;
+            data.renderShadows = false;
             var sc = go.AddComponent<SecurityCamera>();
             Set(sc, "number", number);
             Set(sc, "cctvCamera", cam);

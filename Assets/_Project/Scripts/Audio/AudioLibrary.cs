@@ -25,6 +25,7 @@ namespace LastOrder
         public AudioClip coffeeMachine;
         public AudioClip phoneRing;
         public AudioClip fireRoar;
+        public AudioClip dishes;
 
         [Header("Монстр")]
         public AudioClip[] monsterSteps;
@@ -71,6 +72,7 @@ namespace LastOrder
         public static AudioClip CoffeeMachine => I.coffeeMachine;
         public static AudioClip PhoneRing => I.phoneRing;
         public static AudioClip FireRoar => I.fireRoar;
+        public static AudioClip Dishes => I.dishes != null ? I.dishes : I.pickup;
         public static AudioClip MonsterStep => Pick(I.monsterSteps);
         public static AudioClip MonsterBreath => I.monsterBreath;
         public static AudioClip MonsterGrowl => I.monsterGrowl;

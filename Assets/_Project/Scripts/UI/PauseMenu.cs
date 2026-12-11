@@ -8,11 +8,22 @@ namespace LastOrder
         public static bool IsPaused { get; private set; }
 
         [SerializeField] GameObject pauseRoot;
+        [SerializeField] GameObject mainPanel;
+        [SerializeField] GameObject settingsPanel;
+        [SerializeField] GameObject controlsPanel;
+        [SerializeField] AudioSource uiSource;
 
         void Awake()
         {
             IsPaused = false;
             pauseRoot.SetActive(false);
+            uiSource.ignoreListenerPause = true;
+        }
+
+        public void OpenJournal()
+        {
+            Resume();
+            JournalUI.Instance?.Open();
         }
 
         void OnDestroy()
@@ -25,10 +36,12 @@ namespace LastOrder
         void Update()
         {
             if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
-            if (EndScreen.IsShown) return;
+            if (EndScreen.IsShown || EndingCinematic.IsPlaying || JournalUI.IsOpen || JournalUI.ClosedFrame == Time.frameCount) return;
+            if (KeypadUI.IsOpen || KeypadUI.ClosedFrame == Time.frameCount) return;
 
             if (SecurityTablet.IsOpen) { SecurityTablet.Instance.Close(); return; }
-            if (IsPaused) Resume();
+            if (IsPaused && !mainPanel.activeSelf) ShowMain();
+            else if (IsPaused) Resume();
             else Pause();
         }
 
@@ -36,6 +49,7 @@ namespace LastOrder
         {
             IsPaused = true;
             pauseRoot.SetActive(true);
+            ShowMain();
             Time.timeScale = 0f;
             AudioListener.pause = true;
         }
@@ -46,6 +60,20 @@ namespace LastOrder
             pauseRoot.SetActive(false);
             Time.timeScale = DialogueBox.IsOpen ? 0f : 1f;
             AudioListener.pause = false;
+        }
+
+        public void ShowMain() => ShowPanel(mainPanel);
+
+        public void ShowSettings() => ShowPanel(settingsPanel);
+
+        public void ShowControls() => ShowPanel(controlsPanel);
+
+        void ShowPanel(GameObject panel)
+        {
+            uiSource.PlayClip(AudioLibrary.UiClick);
+            mainPanel.SetActive(panel == mainPanel);
+            settingsPanel.SetActive(panel == settingsPanel);
+            controlsPanel.SetActive(panel == controlsPanel);
         }
 
         public void ToMainMenu()

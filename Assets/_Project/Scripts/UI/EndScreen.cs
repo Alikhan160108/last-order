@@ -23,11 +23,10 @@ namespace LastOrder
 
         void OnDestroy() => IsShown = false;
 
-        public void ShowEnding(string header, string story, string footer, string promoCode)
+        public void ShowEnding(string header, string story, string footer)
         {
             Show(new Color(0.08f, 0.06f, 0.04f, 0.97f), header,
-                story + "\n\n<color=#8c948c><size=24>" + footer + "</size></color>\n\n" +
-                $"Промокод на настоящий напиток: <b><size=44>{promoCode}</size></b>",
+                story + "\n\n<color=#8c948c><size=24>" + footer + "</size></color>",
                 false);
         }
 

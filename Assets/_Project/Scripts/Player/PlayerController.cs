@@ -92,7 +92,7 @@ namespace LastOrder
         void Look()
         {
             if (Mouse.current == null) return;
-            Vector2 delta = Mouse.current.delta.ReadValue() * mouseSensitivity;
+            Vector2 delta = Mouse.current.delta.ReadValue() * mouseSensitivity * (GameSettings.MouseScale / 0.1f);
             transform.Rotate(0f, delta.x, 0f);
             pitch = Mathf.Clamp(pitch - delta.y, -80f, 80f);
             cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);

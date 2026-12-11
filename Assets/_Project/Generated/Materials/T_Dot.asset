@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!28 &2800000
+Texture2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: T_Dot
+  m_ImageContentsHash:
+    serializedVersion: 2
+    Hash: 00000000000000000000000000000000
+  m_IsAlphaChannelOptional: 0
+  serializedVersion: 4
+  m_Width: 16
+  m_Height: 16
+  m_CompleteImageSize: 1024
+  m_MipsStripped: 0
+  m_TextureFormat: 4
+  m_MipCount: 1
+  m_IsReadable: 1
+  m_IsPreProcessed: 0
+  m_IgnoreMipmapLimit: 1
+  m_MipmapLimitGroupName: 
+  m_StreamingMipmaps: 0
+  m_StreamingMipmapsPriority: 0
+  m_VTOnly: 0
+  m_AlphaIsTransparency: 0
+  m_ImageCount: 1
+  m_TextureDimension: 2
+  m_TextureSettings:
+    serializedVersion: 2
+    m_FilterMode: 1
+    m_Aniso: 1
+    m_MipBias: 0
+    m_WrapU: 1
+    m_WrapV: 1
+    m_WrapW: 1
+  m_LightmapFormat: 0
+  m_ColorSpace: 1
+  m_PlatformBlob: 
+  image data: 1024
+  _typelessdata: ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff01ffffff01ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff02ffffff04ffffff07ffffff09ffffff09ffffff07ffffff04ffffff02ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff03ffffff09ffffff0fffffff15ffffff18ffffff18ffffff15ffffff0fffffff09ffffff03ffffff00ffffff00ffffff00ffffff00ffffff00ffffff03ffffff0bffffff15ffffff20ffffff2affffff30ffffff30ffffff2affffff20ffffff15ffffff0bffffff03ffffff00ffffff00ffffff00ffffff02ffffff09ffffff15ffffff25ffffff37ffffff46ffffff4fffffff4fffffff46ffffff37ffffff25ffffff15ffffff09ffffff02ffffff00ffffff00ffffff04ffffff0fffffff20ffffff37ffffff4fffffff67ffffff76ffffff76ffffff67ffffff4fffffff37ffffff20ffffff0fffffff04ffffff00ffffff00ffffff07ffffff15ffffff2affffff46ffffff67ffffff8affffffa4ffffffa4ffffff8affffff67ffffff46ffffff2affffff15ffffff07ffffff00ffffff01ffffff09ffffff18ffffff30ffffff4fffffff76ffffffa4ffffffd4ffffffd4ffffffa4ffffff76ffffff4fffffff30ffffff18ffffff09ffffff01ffffff01ffffff09ffffff18ffffff30ffffff4fffffff76ffffffa4ffffffd4ffffffd4ffffffa4ffffff76ffffff4fffffff30ffffff18ffffff09ffffff01ffffff00ffffff07ffffff15ffffff2affffff46ffffff67ffffff8affffffa4ffffffa4ffffff8affffff67ffffff46ffffff2affffff15ffffff07ffffff00ffffff00ffffff04ffffff0fffffff20ffffff37ffffff4fffffff67ffffff76ffffff76ffffff67ffffff4fffffff37ffffff20ffffff0fffffff04ffffff00ffffff00ffffff02ffffff09ffffff15ffffff25ffffff37ffffff46ffffff4fffffff4fffffff46ffffff37ffffff25ffffff15ffffff09ffffff02ffffff00ffffff00ffffff00ffffff03ffffff0bffffff15ffffff20ffffff2affffff30ffffff30ffffff2affffff20ffffff15ffffff0bffffff03ffffff00ffffff00ffffff00ffffff00ffffff00ffffff03ffffff09ffffff0fffffff15ffffff18ffffff18ffffff15ffffff0fffffff09ffffff03ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff02ffffff04ffffff07ffffff09ffffff09ffffff07ffffff04ffffff02ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff01ffffff01ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00ffffff00
+  m_StreamData:
+    serializedVersion: 2
+    offset: 0
+    size: 0
+    path: 
