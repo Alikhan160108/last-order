@@ -26,7 +26,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _Detail: 0.55
-    - _Scatter: 0.7
+    - _Scatter: 0.9
     - _Smoothness: 1
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}

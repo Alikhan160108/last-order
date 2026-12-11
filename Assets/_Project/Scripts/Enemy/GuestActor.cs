@@ -14,9 +14,20 @@ namespace LastOrder
         bool standing;
         Quaternion lookRotation = Quaternion.identity;
 
+        Vector3 standPosition;
+        bool hasStand;
+
+        void Awake()
+        {
+            standPosition = transform.position;
+            hasStand = true;
+        }
+
         void OnEnable()
         {
             standing = false;
+            if (!hasStand) Awake();
+            transform.position = standPosition + SeatFit.For(this, transform.rotation);
             if (animator != null) animator.Play("Sit", 0, 1f);
         }
 
@@ -24,6 +35,7 @@ namespace LastOrder
         {
             standing = true;
             if (animator != null) animator.CrossFade("StandUp", 0.15f, 0, 0f);
+            StartCoroutine(SeatFit.Slide(transform, standPosition - transform.position, 1.2f));
             yield return new WaitForSeconds(1.4f);
         }
 

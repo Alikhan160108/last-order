@@ -140,7 +140,10 @@ Shader "LastOrder/Character"
                 float knit = saturate(1.0 - abs(type - 4.0));
 
                 float h = 0;
-                h += skin * (Noise(b * 700.0) * 0.5 * Fade(b, 1400.0) + Noise(b * 220.0) * 0.5) * 0.00016;
+                float pores = Noise(b * 1300.0);
+                pores = pores * pores * pores;
+                float creases = Noise(b * float3(260.0, 900.0, 260.0));
+                h += skin * (-pores * 0.00045 * Fade(b, 2600.0) + creases * 0.00018 * Fade(b, 1800.0) + Noise(b * 240.0) * 0.00028 * Fade(b, 480.0) + Noise(b * 60.0) * 0.0005 * Fade(b, 120.0));
                 float weave = sin(b.y * 2300.0 + Noise(b * 60.0) * 3.0) * sin((b.x + b.z) * 2300.0);
                 h += cloth * (weave * 0.5 + 0.5) * 0.00018 * Fade(b, 2300.0);
                 h += cloth * Noise(b * 140.0) * 0.0008 * Fade(b, 140.0);
@@ -163,14 +166,15 @@ Shader "LastOrder/Character"
 
                 half3 albedo = input.color.rgb * _BaseColor.rgb;
                 albedo *= lerp(1.0, 0.82 + strands * 0.36, hair);
-                albedo *= lerp(1.0, 0.94 + Noise(b * 45.0) * 0.12, skin);
+                albedo *= lerp(1.0, 0.92 + Noise(b * 45.0) * 0.12 + Noise(b * 400.0) * 0.06 - pores * 0.05, skin);
 
                 SurfaceData s = (SurfaceData)0;
                 s.albedo = albedo;
                 s.alpha = 1;
                 s.metallic = 0;
                 s.specular = 0;
-                s.smoothness = saturate(input.color.a * _Smoothness * lerp(1.0, 0.7 + strands * 0.5, hair));
+                half skinGloss = lerp(1.0, 0.65 + Noise(b * 90.0) * 0.5 - pores * 0.3, skin);
+                s.smoothness = saturate(input.color.a * _Smoothness * lerp(1.0, 0.7 + strands * 0.5, hair) * skinGloss);
                 s.occlusion = input.info.x;
                 s.emission = _Emission.rgb;
                 s.normalTS = half3(0, 0, 1);

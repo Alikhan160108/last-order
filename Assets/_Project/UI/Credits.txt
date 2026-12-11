@@ -7,7 +7,7 @@
 Скелет и анимации персонажей — Quaternius, «Ultimate Animated Character Pack» (CC0, quaternius.com)
 Мебель, предметы и текстуры поверхностей — Poly Haven (CC0, polyhaven.com)
 Фоновые звуки (гул, дождь, гром, шёпот) — сгенерированы процедурно в коде игры
-Голос и шаги монстра, сердцебиение, скрип двери, стингеры, музыка погони — синтезированы для игры (Tools/horror_sfx.py)
+Голос и шаги монстра, сердцебиение, скрип двери, стингеры, музыка погони, голоса персонажей — синтезированы для игры (Tools/horror_sfx.py)
 Звуки — rubberduck, qubodup, cough-e, haeldb, Kenney, cyberdyne (CC0, OpenGameArt)
 
 Музыка — «Bossa Antigua» Kevin MacLeod (incompetech.com)

@@ -37,7 +37,7 @@ namespace LastOrder
         {
             if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
             if (EndScreen.IsShown || EndingCinematic.IsPlaying || JournalUI.IsOpen || JournalUI.ClosedFrame == Time.frameCount) return;
-            if (KeypadUI.IsOpen || KeypadUI.ClosedFrame == Time.frameCount) return;
+            if (KeypadUI.IsOpen || KeypadUI.ClosedFrame == Time.frameCount || IntroScreen.IsPlaying) return;
 
             if (SecurityTablet.IsOpen) { SecurityTablet.Instance.Close(); return; }
             if (IsPaused && !mainPanel.activeSelf) ShowMain();

@@ -60,7 +60,7 @@ namespace LastOrder
         {
             if (IsOpen) { Close(); return; }
             var director = LevelDirector.Instance;
-            if (PauseMenu.IsPaused || DialogueBox.IsOpen || KeypadUI.IsOpen || director == null || director.GameOver) return;
+            if (PauseMenu.IsPaused || DialogueBox.IsOpen || KeypadUI.IsOpen || IntroScreen.IsPlaying || director == null || director.GameOver) return;
             Open();
         }
 

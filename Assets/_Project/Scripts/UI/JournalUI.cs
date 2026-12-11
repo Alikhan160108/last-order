@@ -46,7 +46,7 @@ namespace LastOrder
         static bool CanOpen()
         {
             var director = LevelDirector.Instance;
-            return director != null && !director.GameOver && !PauseMenu.IsPaused && !DialogueBox.IsOpen && !SecurityTablet.IsOpen && !KeypadUI.IsOpen;
+            return director != null && !director.GameOver && !PauseMenu.IsPaused && !DialogueBox.IsOpen && !SecurityTablet.IsOpen && !KeypadUI.IsOpen && !IntroScreen.IsPlaying;
         }
 
         public void Open()

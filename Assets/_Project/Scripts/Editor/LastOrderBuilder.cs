@@ -486,6 +486,10 @@ namespace LastOrder.EditorTools
                     p.arraySize = arr.Length;
                     for (int i = 0; i < arr.Length; i++) p.GetArrayElementAtIndex(i).objectReferenceValue = arr[i];
                     break;
+                case string[] strs:
+                    p.arraySize = strs.Length;
+                    for (int i = 0; i < strs.Length; i++) p.GetArrayElementAtIndex(i).stringValue = strs[i];
+                    break;
                 case bool b: p.boolValue = b; break;
                 case int i: p.intValue = i; break;
                 case float f: p.floatValue = f; break;

@@ -44,9 +44,9 @@ namespace LastOrder.EditorTools
             monsterPrefab = CreateMonsterPrefab(monsterController);
             guestPrefab = CreateGuestPrefab(guestController);
             shadowPrefab = CreateShadowPrefab();
-            actorSashaPrefab = CreateActorPrefab("Actor_Sasha", SashaModel, SashaHeight, Persona.Sasha, false);
-            actorArkadyPrefab = CreateActorPrefab("Actor_Arkady", GuestModel, GuestHeight, Persona.Arkady, false);
-            actorRegularPrefab = CreateActorPrefab("Actor_Regular", MonsterModel, 2.1f, Persona.Monster, true);
+            actorSashaPrefab = CreateActorPrefab("Actor_Sasha", SashaModel, SashaHeight, Persona.Sasha, false, "Sasha");
+            actorArkadyPrefab = CreateActorPrefab("Actor_Arkady", GuestModel, GuestHeight, Persona.Arkady, false, "Arkady");
+            actorRegularPrefab = CreateActorPrefab("Actor_Regular", MonsterModel, 2.1f, Persona.Monster, true, "Regular");
         }
 
         static AnimatorController CreateActorController(string name, string model, bool monster)
@@ -62,10 +62,10 @@ namespace LastOrder.EditorTools
             return controller;
         }
 
-        static GameObject CreateActorPrefab(string name, string model, float height, Persona persona, bool monster)
+        static GameObject CreateActorPrefab(string name, string model, float height, Persona persona, bool monster, string voice)
         {
             var root = new GameObject(name);
-            var body = BuildHuman(persona, model, root.transform, height, monster);
+            var body = BuildHuman(persona, model, root.transform, height, monster, null, new[] { voice });
             var animator = body.GetComponent<Animator>();
             var actorController = CreateActorController(name, model, monster);
             ValidateController(actorController);
@@ -73,6 +73,7 @@ namespace LastOrder.EditorTools
             animator.applyRootMotion = false;
             animator.updateMode = AnimatorUpdateMode.UnscaledTime;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            FitSeat(root, model, monster);
             return SavePrefab(root, name);
         }
 
@@ -376,13 +377,14 @@ namespace LastOrder.EditorTools
         static GameObject CreateGuestPrefab(AnimatorController controller)
         {
             var root = new GameObject("RegularGuest");
-            var model = BuildHuman(Persona.Arkady, GuestModel, root.transform, GuestHeight, false);
+            var model = BuildHuman(Persona.Arkady, GuestModel, root.transform, GuestHeight, false, null, new[] { "Regular" });
             var animator = model.GetComponent<Animator>();
             animator.runtimeAnimatorController = controller;
             animator.applyRootMotion = false;
             var actor = root.AddComponent<GuestActor>();
             Set(actor, "animator", animator);
             Set(actor, "head", Bone(model, "Head"));
+            FitSeat(root, GuestModel, false);
             return SavePrefab(root, "RegularGuest");
         }
 

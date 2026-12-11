@@ -155,6 +155,21 @@ namespace LastOrder.Tests
         }
 
         [Test]
+        public void MouthApproachesTargetWithoutOvershoot()
+        {
+            float m = 0f;
+            for (int i = 0; i < 10; i++)
+            {
+                float next = FaceRig.Approach(m, 1f, 30f, 1f / 60f);
+                Assert.Greater(next, m);
+                Assert.LessOrEqual(next, 1f);
+                m = next;
+            }
+            Assert.Greater(m, 0.9f);
+            Assert.AreEqual(1f, FaceRig.Approach(1f, 1f, 30f, 0.1f), 1e-6f);
+        }
+
+        [Test]
         public void GazeIgnoresTargetsBehind()
         {
             var g = FaceRig.ClampGaze(Vector3.forward, Vector3.back, 55f, 26f);
@@ -276,6 +291,134 @@ namespace LastOrder.Tests
             Assert.Less(GameSettings.RenderScaleFor(0), GameSettings.RenderScaleFor(1));
             Assert.LessOrEqual(GameSettings.RenderScaleFor(1), GameSettings.RenderScaleFor(2));
             Assert.Less(GameSettings.ShadowDistanceFor(0), GameSettings.ShadowDistanceFor(2));
+        }
+    }
+
+    public class NightTwoTests
+    {
+        [SetUp]
+        public void Reset()
+        {
+            GameSession.NewGame();
+            GameSession.Stage = GameStage.Night2;
+        }
+
+        [Test]
+        public void SecondNightSitsBetweenBasementAndFinale()
+        {
+            Assert.Less(GameStage.Act2, GameStage.Night2);
+            Assert.Less(GameStage.Night2, GameStage.Finale);
+            Assert.AreEqual("Вторая ночь", Story.ChapterTitle(GameStage.Night2)[1]);
+            Assert.AreEqual("ГЛАВА 4", Story.ChapterTitle(GameStage.Finale)[0]);
+            Assert.AreEqual(4, Story.NightTwoIntro.Length);
+        }
+
+        [Test]
+        public void ObjectiveFollowsProgress()
+        {
+            StringAssert.Contains("предохранители: 0/3", NightTwo.Objective());
+            StringAssert.Contains("Молоко: нет", NightTwo.Objective());
+            GameSession.Fuses = NightTwo.TotalFuses;
+            StringAssert.Contains("Вставь предохранители", NightTwo.Objective());
+            GameSession.Collected.Add(NightTwo.Sugar);
+            StringAssert.Contains("нужна плита и свет", NightTwo.Objective());
+            GameSession.Collected.Add(NightTwo.PowerFlag);
+            StringAssert.Contains("Свет: есть", NightTwo.Objective());
+            StringAssert.Contains("свари на плите", NightTwo.Objective());
+        }
+
+        [Test]
+        public void ReadyNeedsPowerAndAllIngredients()
+        {
+            Assert.IsFalse(NightTwo.Ready);
+            GameSession.Collected.Add(NightTwo.Milk);
+            GameSession.Collected.Add(NightTwo.Salt);
+            GameSession.Collected.Add(NightTwo.Syrup);
+            Assert.IsFalse(NightTwo.Ready);
+            GameSession.Collected.Add(NightTwo.PowerFlag);
+            Assert.IsTrue(NightTwo.Ready);
+        }
+
+        [Test]
+        public void FusesSurviveSaveAndLoad()
+        {
+            GameSession.Fuses = 2;
+            GameSession.Collected.Add(NightTwo.PowerFlag);
+            GameSession.SaveCheckpoint();
+            string json = GameSession.ExportCheckpoint();
+            GameSession.NewGame();
+            GameSession.Fuses = 0;
+            GameSession.LoadCheckpoint();
+            Assert.AreEqual(2, GameSession.Fuses);
+            Assert.AreEqual(GameStage.Night2, GameSession.Stage);
+            Assert.IsTrue(NightTwo.PowerOn);
+            StringAssert.Contains("\"Fuses\":2", json);
+        }
+
+        [Test]
+        public void StageGroupsShowOnlyInTheirRange()
+        {
+            Assert.IsFalse(StageGroup.Visible(GameStage.Act1, GameStage.Night2, GameStage.Finale));
+            Assert.IsTrue(StageGroup.Visible(GameStage.Night2, GameStage.Night2, GameStage.Finale));
+            Assert.IsTrue(StageGroup.Visible(GameStage.Finale, GameStage.Night2, GameStage.Finale));
+        }
+
+        [Test]
+        public void ShardsAreQuietOnlyWhenCrouching()
+        {
+            Assert.AreEqual(2f, NoiseTrap.RadiusFor(true, 11f, 2f));
+            Assert.AreEqual(11f, NoiseTrap.RadiusFor(false, 11f, 2f));
+        }
+
+        [Test]
+        public void SecondNightNotesExist()
+        {
+            foreach (var id in new[] { "note_vera_letter", "note_lida", "note_delivery" })
+                Assert.IsNotEmpty(Story.Note(id).text, id);
+            StringAssert.Contains("молоко", Story.Note("note_lida").text);
+        }
+    }
+
+    public class VoiceTests
+    {
+        static System.Collections.Generic.IEnumerable<DialogueLine[]> AllDialogue()
+        {
+            yield return Story.RegularPrologue;
+            yield return Story.RegularRepeat;
+            yield return Story.PhoneCall;
+            yield return Story.Voicemail;
+            yield return Story.Tape;
+            yield return Story.SupplierCall;
+            yield return Story.SupplierVoicemail;
+            foreach (Ending e in System.Enum.GetValues(typeof(Ending))) yield return Story.EndingDialogue(e);
+        }
+
+        [Test]
+        public void EverySpeakerHasAVoice()
+        {
+            foreach (var lines in AllDialogue())
+                foreach (var line in lines)
+                    Assert.IsNotNull(Voices.KeyFor(line.speaker), line.speaker);
+        }
+
+        [Test]
+        public void VoiceClipsAreGenerated()
+        {
+            foreach (var key in new[] { "Sasha", "Arkady", "ArkadyTape", "Regular", "Vera", "Machine", "Supplier" })
+            {
+                var clips = Voices.Clips(key);
+                Assert.GreaterOrEqual(clips.Length, 8, key);
+                foreach (var c in clips) Assert.Less(c.length, 1.2f, key);
+            }
+        }
+
+        [Test]
+        public void PunctuationMakesPauses()
+        {
+            Assert.Greater(Voices.PauseAfter('.'), Voices.PauseAfter(','));
+            Assert.Greater(Voices.PauseAfter(','), 0f);
+            Assert.AreEqual(0f, Voices.PauseAfter('а'));
+            Assert.Greater(Voices.CharsPerSyllable("Regular"), Voices.CharsPerSyllable("Sasha"));
         }
     }
 }

@@ -1,0 +1,25 @@
+{
+  "persona": "Monster",
+  "monster": true,
+  "bones": [
+    {"name": "Hips", "parent": "", "pos": [0.00064, 0.8615, -0.02705]},
+    {"name": "Abdomen", "parent": "Hips", "pos": [0.00064, 1.17422, -0.05892]},
+    {"name": "Torso", "parent": "Abdomen", "pos": [0.00064, 1.47183, -0.03493]},
+    {"name": "Neck", "parent": "Torso", "pos": [0.001, 1.93, 0.015]},
+    {"name": "Head", "parent": "Neck", "pos": [0.001, 2.06, 0.04]},
+    {"name": "Shoulder.L", "parent": "Torso", "pos": [-0.06, 1.7, -0.01]},
+    {"name": "UpperArm.L", "parent": "Shoulder.L", "pos": [-0.25, 1.75, -0.02]},
+    {"name": "LowerArm.L", "parent": "UpperArm.L", "pos": [-0.51868, 1.33701, 0.06516]},
+    {"name": "Fist.L", "parent": "LowerArm.L", "pos": [-0.51291, 0.92677, 0.19386]},
+    {"name": "Shoulder.R", "parent": "Torso", "pos": [0.06, 1.7, -0.01]},
+    {"name": "UpperArm.R", "parent": "Shoulder.R", "pos": [0.25, 1.75, -0.02]},
+    {"name": "LowerArm.R", "parent": "UpperArm.R", "pos": [0.51868, 1.33701, 0.06516]},
+    {"name": "Fist.R", "parent": "LowerArm.R", "pos": [0.51291, 0.92677, 0.19386]},
+    {"name": "UpperLeg.L", "parent": "", "pos": [-0.14, 0.91157, -0.03673]},
+    {"name": "LowerLeg.L", "parent": "UpperLeg.L", "pos": [-0.15361, 0.45797, -0.03673]},
+    {"name": "Foot.L", "parent": "", "pos": [-0.159, -0.08143, -0.02594]},
+    {"name": "UpperLeg.R", "parent": "", "pos": [0.14, 0.91157, -0.03673]},
+    {"name": "LowerLeg.R", "parent": "UpperLeg.R", "pos": [0.15361, 0.45797, -0.03673]},
+    {"name": "Foot.R", "parent": "", "pos": [0.159, -0.08143, -0.02594]}
+  ]
+}

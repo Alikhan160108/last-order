@@ -25,6 +25,8 @@ namespace LastOrder
         public override string GetPrompt(PlayerInteractor player)
         {
             if (state == State.Ready) return "Забрать «Последний заказ»";
+            if (GameSession.Stage == GameStage.Night2)
+                return NightTwo.PowerOn ? "Кофемашина. Сначала собери ингредиенты" : "Кофемашина. Нет электричества";
             if (GameSession.Stage != GameStage.Finale || GameSession.Pages < GameSession.TotalPages)
                 return $"Кофемашина. Нужен полный рецепт ({GameSession.Pages}/{GameSession.TotalPages})";
             return "Сварить «Последний заказ» (громко!)";

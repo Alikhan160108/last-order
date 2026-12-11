@@ -15,6 +15,7 @@ namespace LastOrder
     {
         int errors;
         int unreachable;
+        int syllables;
         float luminance;
         string shotsDir;
 
@@ -56,6 +57,7 @@ namespace LastOrder
             if (i >= 0 && i + 1 < args.Length) { shotsDir = args[i + 1]; Directory.CreateDirectory(shotsDir); }
 
             Debug.Log("SMOKETEST start");
+            Voices.Syllable += (speaker, length) => syllables++;
             GameSettings.Brightness = 0.5f;
             yield return new WaitForSeconds(1.5f);
             if (Array.IndexOf(args, "-animtest") >= 0)
@@ -100,6 +102,7 @@ namespace LastOrder
             yield return Shot("03b_dialogue");
             yield return SkipDialogue();
             if (!GameSession.Has(Story.TalkFlag)) Debug.LogError("SMOKETEST: разговор с гостем не засчитан");
+            if (syllables == 0) Debug.LogError("SMOKETEST: в диалоге не прозвучал голос");
 
             var vera = Array.Find(FindObjectsByType<LoreNote>(FindObjectsSortMode.None), n => n.name.Contains("note_vera"));
             if (vera != null) vera.Interact(interactor);
@@ -141,7 +144,7 @@ namespace LastOrder
             phoneMonster.SetActive(false);
             yield return new WaitForSeconds(15f);
             GameSession.Health = GameSession.MaxHealth;
-            var phone = FindAnyObjectByType<Phone>();
+            var phone = FindObjectsByType<Phone>(FindObjectsSortMode.None).First(p => p.name == "Phone");
             if (!phone.CanInteract(interactor)) Debug.LogError("SMOKETEST: телефон не зазвонил");
             else
             {
@@ -188,8 +191,9 @@ namespace LastOrder
             GameSession.Health = GameSession.MaxHealth;
             GameSession.Caffeine = 0f;
             GameSession.Pages = GameSession.TotalPages;
-            LevelDirector.Instance.GoToScene(Scenes.Cafe, "Spawn_FromBasement", GameStage.Finale);
-            yield return new WaitForSeconds(4f);
+            var stairs = FindAnyObjectByType<SceneExit>();
+            stairs.Interact(LevelDirector.Instance.Player.GetComponent<PlayerInteractor>());
+            yield return NightTwoCheck();
             Report("cafe finale");
             yield return Shot("10_cafe_finale");
             yield return ContinueCheck();
@@ -431,6 +435,131 @@ namespace LastOrder
             monster.SetActive(true);
         }
 
+        IEnumerator NightTwoCheck()
+        {
+            float waited = 0f;
+            while ((LevelDirector.Instance == null || LevelDirector.Instance.IsBasement || !IntroScreen.IsPlaying) && waited < 10f)
+            {
+                waited += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            if (SceneManager.GetActiveScene().name != Scenes.Cafe || GameSession.Stage != GameStage.Night2)
+            {
+                Debug.LogError($"SMOKETEST: лестница из подвала не привела во вторую ночь ({SceneManager.GetActiveScene().name} {GameSession.Stage})");
+                yield break;
+            }
+            if (!IntroScreen.IsPlaying) Debug.LogError("SMOKETEST: перед второй ночью не показалась заставка");
+            yield return new WaitForSecondsRealtime(2.5f);
+            yield return Shot("10a_night2_intro");
+            var director = LevelDirector.Instance;
+            var player = director.Player;
+            if (!player.IsLocked) Debug.LogError("SMOKETEST: во время заставки игрок может ходить");
+            FindAnyObjectByType<IntroScreen>()?.Skip();
+            waited = 0f;
+            while (IntroScreen.IsPlaying && waited < 5f) { waited += Time.unscaledDeltaTime; yield return null; }
+            yield return new WaitForSeconds(0.5f);
+            if (IntroScreen.IsPlaying || player.IsLocked) Debug.LogError("SMOKETEST: заставка второй ночи не закрылась");
+            if (!GameSession.Has(NightTwo.IntroFlag)) Debug.LogError("SMOKETEST: заставка второй ночи не отмечена");
+            if (Vector3.Distance(player.transform.position, new Vector3(-3f, player.transform.position.y, 1.3f)) > 1f)
+                Debug.LogError($"SMOKETEST: во второй ночи игрок не у входа: {player.transform.position}");
+            var monster = director.Monster;
+            if (monster == null || !monster.gameObject.activeSelf || monster.HearingScale <= 1f)
+                Debug.LogError("SMOKETEST: во второй ночи монстр не активен или не стал чутче");
+            Report("cafe night2");
+            ScanReach();
+            yield return Shot("10c_night2");
+
+            var interactor = player.GetComponent<PlayerInteractor>();
+            var traps = FindObjectsByType<NoiseTrap>(FindObjectsSortMode.None);
+            if (traps.Length < 5) Debug.LogError($"SMOKETEST: мало осколков во второй ночи: {traps.Length}");
+            float heard = 0f;
+            Action<NoiseEvent> listen = e => { if (e.FromPlayer) heard = Mathf.Max(heard, e.Radius); };
+            NoiseSystem.OnNoise += listen;
+            int before = NoiseTrap.Triggered;
+            if (traps.Length > 0) traps[0].SendMessage("OnTriggerEnter", player.GetComponent<Collider>());
+            NoiseSystem.OnNoise -= listen;
+            if (NoiseTrap.Triggered != before + 1 || heard < 8f) Debug.LogError($"SMOKETEST: осколки не шумят (triggered={NoiseTrap.Triggered - before} radius={heard:0.0})");
+
+            monster.gameObject.SetActive(false);
+            GameSession.Health = GameSession.MaxHealth;
+            var fuseBox = FindAnyObjectByType<LightSwitch>();
+            if (!fuseBox.CanInteract(interactor) || !fuseBox.GetPrompt(interactor).Contains("0/3"))
+                Debug.LogError($"SMOKETEST: щиток во второй ночи не ждёт предохранители: {fuseBox.GetPrompt(interactor)}");
+            fuseBox.Interact(interactor);
+            if (NightTwo.PowerOn) Debug.LogError("SMOKETEST: свет включился без предохранителей");
+            var fuses = FindObjectsByType<PickupItem>(FindObjectsSortMode.None).Where(p => p.name.StartsWith("Fuse_")).ToArray();
+            if (fuses.Length != NightTwo.TotalFuses) Debug.LogError($"SMOKETEST: предохранителей в зале {fuses.Length}, нужно {NightTwo.TotalFuses}");
+            foreach (var f in fuses) f.Interact(interactor);
+            yield return null;
+            if (GameSession.Fuses != NightTwo.TotalFuses) Debug.LogError($"SMOKETEST: предохранители не посчитались: {GameSession.Fuses}");
+
+            var stove = FindAnyObjectByType<Stove>();
+            GameSession.Collected.Add(NightTwo.Sugar);
+            if (!stove.GetPrompt(interactor).Contains("электричества")) Debug.LogError("SMOKETEST: плита работает без света");
+            GameSession.Collected.Remove(NightTwo.Sugar);
+
+            fuseBox.Interact(interactor);
+            yield return new WaitForSeconds(2f);
+            if (!NightTwo.PowerOn || !director.PowerApplied) Debug.LogError("SMOKETEST: свет не вернулся после предохранителей");
+            yield return Shot("10d_night2_power");
+
+            var phone = FindObjectsByType<Phone>(FindObjectsSortMode.None).FirstOrDefault(p => p.name == "WallPhone");
+            if (phone == null) Debug.LogError("SMOKETEST: нет настенного телефона");
+            else
+            {
+                waited = 0f;
+                while (!phone.CanInteract(interactor) && waited < 45f) { waited += Time.deltaTime; yield return null; }
+                if (!phone.CanInteract(interactor)) Debug.LogError("SMOKETEST: настенный телефон не зазвонил");
+                else
+                {
+                    int syllablesBefore = syllables;
+                    phone.Interact(interactor);
+                    yield return new WaitForSecondsRealtime(2f);
+                    yield return Shot("10e_supplier_call");
+                    if (syllables <= syllablesBefore) Debug.LogError("SMOKETEST: у поставщика нет голоса");
+                    yield return SkipDialogue();
+                    if (!GameSession.Has(NightTwo.CallFlag)) Debug.LogError("SMOKETEST: звонок поставщика не засчитан");
+                }
+            }
+
+            int journal = GameSession.Journal.Count;
+            foreach (var note in FindObjectsByType<LoreNote>(FindObjectsSortMode.None).Where(n => n.name.Contains("note_vera_letter") || n.name.Contains("note_lida") || n.name.Contains("note_delivery")))
+            {
+                if (!note.CanInteract(interactor)) Debug.LogError($"SMOKETEST: записка {note.name} недоступна во второй ночи");
+                note.Interact(interactor);
+            }
+            Hud.Instance.HideNote();
+            if (GameSession.Journal.Count != journal + 3) Debug.LogError($"SMOKETEST: записки второй ночи не попали в дневник ({GameSession.Journal.Count - journal})");
+
+            FindAnyObjectByType<IngredientSource>().Interact(interactor);
+            foreach (var item in FindObjectsByType<PickupItem>(FindObjectsSortMode.None).Where(p => p.name.StartsWith("Ingredient_")).ToArray())
+                item.Interact(interactor);
+            yield return null;
+            if (!GameSession.Has(NightTwo.Milk) || !GameSession.Has(NightTwo.Salt) || !GameSession.Has(NightTwo.Sugar))
+                Debug.LogError($"SMOKETEST: не все ингредиенты собраны: {NightTwo.Objective().Replace('\n', ' ')}");
+            if (GameSession.Stage != GameStage.Night2) Debug.LogError("SMOKETEST: вторая ночь закончилась раньше сиропа");
+
+            var cookPos = stove.transform.position + new Vector3(0f, 0f, -1.3f);
+            player.Teleport(new Vector3(cookPos.x, player.transform.position.y, cookPos.z), Quaternion.identity);
+            player.SetLook(0f, 35f);
+            stove.Interact(interactor);
+            float bright = GameSettings.Brightness;
+            GameSettings.Brightness = 1f;
+            yield return new WaitForSeconds(2f);
+            if (!stove.Cooking) Debug.LogError("SMOKETEST: плита не начала варить");
+            yield return Shot("10f_stove");
+            GameSettings.Brightness = bright;
+            yield return new WaitForSeconds(5f);
+            Debug.Log($"SMOKETEST [night2] stage={GameSession.Stage} fuses={GameSession.Fuses} power={NightTwo.PowerOn} syrup={GameSession.Has(NightTwo.Syrup)} traps={traps.Length} noise={heard:0.0} syllables={syllables} hearing={monster.HearingScale:0.00}");
+            if (!GameSession.Has(NightTwo.Syrup)) Debug.LogError("SMOKETEST: сироп не сварился");
+            if (GameSession.Stage != GameStage.Finale) Debug.LogError("SMOKETEST: после второй ночи не начался финал");
+            var machine = FindAnyObjectByType<CoffeeMachine>();
+            if (!machine.GetPrompt(interactor).StartsWith("Сварить")) Debug.LogError($"SMOKETEST: кофемашина не готова к финалу: {machine.GetPrompt(interactor)}");
+            monster.gameObject.SetActive(true);
+            GameSession.Health = GameSession.MaxHealth;
+            yield return new WaitForSeconds(1f);
+        }
+
         IEnumerator ContinueCheck()
         {
             if (!GameSession.HasSave) { Debug.LogError("SMOKETEST: нет сохранения после загрузки сцены"); yield break; }
@@ -491,6 +620,19 @@ namespace LastOrder
             if (face.LidCount > 0 && closed < 0.9f) Debug.LogError($"SMOKETEST: {name} не моргает");
             if (face.LidCount > 0 && blinks < 1) Debug.LogError($"SMOKETEST: {name} не моргает сам");
             if (face.LidCount > 0 && gaze > 12f) Debug.LogError($"SMOKETEST: {name} не смотрит в камеру ({gaze:0.0}°)");
+            if (!face.CanTalk) yield break;
+            float mouth = 0f;
+            for (float t = 0f; t < 0.6f; t += Time.unscaledDeltaTime)
+            {
+                if (t < 0.45f && Time.frameCount % 6 == 0) face.Say(5f);
+                mouth = Mathf.Max(mouth, face.Mouth);
+                yield return null;
+            }
+            face.Say(5f);
+            yield return new WaitForSecondsRealtime(0.08f);
+            yield return Shot($"face_{name}_talk");
+            Debug.Log($"SMOKETEST MOUTH {name} peak={mouth:0.00}");
+            if (mouth < 0.3f) Debug.LogError($"SMOKETEST: у {name} не двигается рот");
         }
 
         static float ArmSpread(MonsterAI monster)

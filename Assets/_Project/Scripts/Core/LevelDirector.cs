@@ -20,6 +20,9 @@ namespace LastOrder
         [SerializeField] GuestActor guestActor;
         [SerializeField] Transform monsterStartAct1;
         [SerializeField] Transform monsterStartFinale;
+        [SerializeField] Transform monsterStartNight2;
+        [SerializeField] IntroScreen interlude;
+        [SerializeField, Range(0.1f, 1f)] float brownout = 0.4f;
         [SerializeField] Light[] mainLights;
         [SerializeField] Light[] emergencyLights;
 
@@ -46,6 +49,25 @@ namespace LastOrder
         {
             PlacePlayerAtSpawn();
             ApplyStage();
+            if (GameSession.Stage == GameStage.Night2 && !GameSession.Has(NightTwo.IntroFlag) && interlude != null)
+            {
+                StartCoroutine(NightTwoIntro());
+                return;
+            }
+            ShowChapter();
+            GameSession.SaveCheckpoint();
+            ShowIntroHint();
+        }
+
+        IEnumerator NightTwoIntro()
+        {
+            player?.AddLock(this);
+            bool done = false;
+            interlude.Play(Story.NightTwoIntro, () => done = true);
+            while (!done) yield return null;
+            GameSession.Collected.Add(NightTwo.IntroFlag);
+            player?.RemoveLock(this);
+            Sfx.PlayAt(AudioLibrary.DoorLocked, player != null ? player.transform.position : transform.position, 1f);
             ShowChapter();
             GameSession.SaveCheckpoint();
             ShowIntroHint();
@@ -68,6 +90,8 @@ namespace LastOrder
                 hud.ShowMessage("Подвал. Без кофеина почти ничего не видно.\nЗёрна обостряют зрение, но сердце стучит громче.", 6f);
             else if (GameSession.Stage == GameStage.Prologue)
                 hud.ShowMessage("Смена закончилась. Пора закрываться.\nWASD — ходить · Shift — бег · C — присесть · E — действие\nQ — съесть зёрна · Tab — камеры · J — дневник · Esc — пауза", 12f);
+            else if (GameSession.Stage == GameStage.Night2)
+                hud.ShowMessage("Света нет. Свари рецепт до конца — нужны молоко, соль и жжёный сахар.\nНа полу осколки: по ним — только пригнувшись (C).", 7f);
             else if (GameSession.Stage == GameStage.Finale)
                 hud.ShowMessage("Рецепт собран. Кофемашина — на баре. Варка громкая.\nКофемолка уведёт его в сторону.", 6f);
         }
@@ -76,7 +100,7 @@ namespace LastOrder
         {
             if (!GameOver) GameSession.ClockSeconds += Time.deltaTime;
 
-            bool needCursor = PauseMenu.IsPaused || SecurityTablet.IsOpen || EndScreen.IsShown || KeypadUI.IsOpen;
+            bool needCursor = IntroScreen.IsPlaying || PauseMenu.IsPaused || SecurityTablet.IsOpen || EndScreen.IsShown || KeypadUI.IsOpen;
             Cursor.lockState = needCursor ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = needCursor;
         }
@@ -101,14 +125,19 @@ namespace LastOrder
                 SetLights(!GameSession.LightsOff);
                 BaseAmbient = GameSession.LightsOff ? ambientDark : ambientLit;
                 if (regularGuest != null) regularGuest.SetActive(GameSession.Stage == GameStage.Prologue);
+                if (GameSession.Stage >= GameStage.Night2 && NightTwo.PowerOn) ApplyPower();
             }
 
             if (monster != null)
             {
                 bool active = GameSession.Stage != GameStage.Prologue;
                 monster.gameObject.SetActive(active);
-                Transform start = isBasement ? null : GameSession.Stage == GameStage.Finale ? monsterStartFinale : monsterStartAct1;
+                Transform start = isBasement ? null
+                    : GameSession.Stage == GameStage.Finale ? monsterStartFinale
+                    : GameSession.Stage == GameStage.Night2 ? monsterStartNight2
+                    : monsterStartAct1;
                 if (active) monster.WarpTo(start != null ? start.position : monster.transform.position);
+                if (active && GameSession.Stage >= GameStage.Night2) monster.Harden(1.2f, 1.12f, 0.6f);
             }
             Ambient.Apply(BaseAmbient);
         }
@@ -166,6 +195,57 @@ namespace LastOrder
             GameSession.SaveCheckpoint();
         }
 
+        void ApplyPower()
+        {
+            if (PowerApplied) return;
+            PowerApplied = true;
+            foreach (var l in mainLights)
+            {
+                if (l == null) continue;
+                l.enabled = true;
+                var flicker = l.GetComponent<LightFlicker>();
+                if (flicker != null) flicker.Scale = brownout;
+                else l.intensity *= brownout;
+            }
+            foreach (var l in emergencyLights) if (l != null) l.enabled = true;
+            BaseAmbient = Color.Lerp(ambientDark, ambientLit, brownout);
+            Ambient.Apply(BaseAmbient);
+        }
+
+        public bool PowerApplied { get; private set; }
+
+        public void RestorePower(Vector3 at)
+        {
+            if (NightTwo.PowerOn) return;
+            GameSession.Collected.Add(NightTwo.PowerFlag);
+            StartCoroutine(PowerSequence(at));
+        }
+
+        IEnumerator PowerSequence(Vector3 at)
+        {
+            for (int i = 0; i < 6; i++)
+            {
+                SetLights(i % 2 == 0);
+                yield return new WaitForSeconds(Random.Range(0.06f, 0.18f));
+            }
+            SetLights(false);
+            ApplyPower();
+            NoiseSystem.Emit(at, 22f, false, NoiseKind.Object);
+            Sfx.PlayAt(AudioLibrary.Grinder, at + Vector3.right * 6f, 0.7f);
+            Hud.Instance?.ShowMessage("Свет дали — вполсилы. Всё загудело разом.\nОн услышал. Спрячься или уходи от щитка!", 5f);
+            OnNightTwoProgress();
+        }
+
+        public void OnNightTwoProgress()
+        {
+            if (GameSession.Stage != GameStage.Night2 || !NightTwo.Ready) return;
+            GameSession.Stage = GameStage.Finale;
+            GameSession.SpawnPoint = "Spawn_Start";
+            ShowChapter();
+            Hud.Instance?.ShowMessage("Всё для рецепта собрано. Кофемашина на баре — варка громкая.\nКофемолка уведёт его в сторону.", 6f);
+            GameSession.SaveCheckpoint();
+        }
+
         public void OnItemCollected(PickupKind kind)
         {
             if (kind == PickupKind.RecipePage && GameSession.Pages >= GameSession.TotalPages)
@@ -199,6 +279,8 @@ namespace LastOrder
                 case GameStage.Act2:
                     if (p >= GameSession.TotalPages) return "Поднимись по лестнице в зал";
                     return $"Найди страницы в подвале: {p}/{GameSession.TotalPages}\nБез кофеина почти ничего не видно";
+                case GameStage.Night2:
+                    return NightTwo.Objective();
                 case GameStage.Finale:
                     if (!GameSession.HasDrink) return "Свари «Последний заказ» на кофемашине (бар)";
                     return "Подай напиток Завсегдатаю.\nНайди его по камерам и подойди тихо";

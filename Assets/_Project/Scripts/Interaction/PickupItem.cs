@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace LastOrder
 {
-    public enum PickupKind { RecipePage, Beans, Water, BasementKey, ArabicaLabel }
+    public enum PickupKind { RecipePage, Beans, Water, BasementKey, ArabicaLabel, Fuse, Ingredient }
 
     public class PickupItem : Interactable
     {
@@ -32,6 +32,8 @@ namespace LastOrder
                 case PickupKind.Beans: return "Взять горсть зёрен «Чёрной арабики»";
                 case PickupKind.Water: return "Выпить воду (+30 здоровья)";
                 case PickupKind.ArabicaLabel: return "Сорвать этикетку с мешка арабики";
+                case PickupKind.Fuse: return "Взять предохранитель";
+                case PickupKind.Ingredient: return $"Взять: {pageText}";
                 default: return "Взять ключ от подвала";
             }
         }
@@ -63,6 +65,17 @@ namespace LastOrder
                     Sfx.PlayAt(AudioLibrary.Water, transform.position, 0.8f);
                     hud?.ShowMessage("+30 здоровья", 1.5f);
                     break;
+                case PickupKind.Fuse:
+                    GameSession.Fuses++;
+                    Sfx.PlayAt(AudioLibrary.Key, transform.position, 0.7f);
+                    hud?.ShowMessage(GameSession.Fuses >= NightTwo.TotalFuses
+                        ? "Все предохранители у тебя. Щиток — у входа."
+                        : $"Предохранитель {GameSession.Fuses}/{NightTwo.TotalFuses}.", 2.5f);
+                    break;
+                case PickupKind.Ingredient:
+                    Sfx.PlayAt(AudioLibrary.Pickup, transform.position, 0.7f);
+                    hud?.ShowMessage($"{pageText} — есть.", 2f);
+                    break;
                 case PickupKind.BasementKey:
                     GameSession.HasBasementKey = true;
                     Sfx.PlayAt(AudioLibrary.Key, transform.position, 0.8f);
@@ -72,6 +85,7 @@ namespace LastOrder
 
             if (!string.IsNullOrEmpty(uniqueId)) GameSession.Collected.Add(uniqueId);
             LevelDirector.Instance?.OnItemCollected(kind);
+            if (kind == PickupKind.Ingredient || kind == PickupKind.Fuse) LevelDirector.Instance?.OnNightTwoProgress();
             Destroy(gameObject);
         }
     }

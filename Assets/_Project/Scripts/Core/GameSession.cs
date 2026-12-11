@@ -9,6 +9,7 @@ namespace LastOrder
         Prologue,
         Act1,
         Act2,
+        Night2,
         Finale
     }
 
@@ -42,6 +43,7 @@ namespace LastOrder
         public static int Beans;
         public static int Pages;
         public static int Labels;
+        public static int Fuses;
         public static int BeansEaten;
         public static bool ArabicaBurned;
         public static bool HasBasementKey;
@@ -63,7 +65,7 @@ namespace LastOrder
             return true;
         }
 
-        public const string SaveKey = "save_v1";
+        public const string SaveKey = "save_v2";
 
         [System.Serializable]
         struct Snapshot
@@ -71,7 +73,7 @@ namespace LastOrder
             public string Scene;
             public GameStage Stage;
             public float Health, Caffeine, Clock;
-            public int Beans, Pages, Labels, BeansEaten;
+            public int Beans, Pages, Labels, BeansEaten, Fuses;
             public bool Key, Drink, Register, Lights, Burned;
             public string Spawn;
             public string[] Collected;
@@ -89,6 +91,7 @@ namespace LastOrder
             Beans = 0;
             Pages = 0;
             Labels = 0;
+            Fuses = 0;
             BeansEaten = 0;
             ArabicaBurned = false;
             HasBasementKey = false;
@@ -109,7 +112,7 @@ namespace LastOrder
             checkpoint = new Snapshot
             {
                 Stage = Stage, Health = Health, Caffeine = Caffeine, Clock = ClockSeconds,
-                Beans = Beans, Pages = Pages, Labels = Labels, BeansEaten = BeansEaten,
+                Beans = Beans, Pages = Pages, Labels = Labels, BeansEaten = BeansEaten, Fuses = Fuses,
                 Key = HasBasementKey, Drink = HasDrink, Register = RegisterClosed, Lights = LightsOff,
                 Burned = ArabicaBurned, Spawn = SpawnPoint, Collected = ids,
                 Journal = Journal.ToArray(),
@@ -163,6 +166,7 @@ namespace LastOrder
             Beans = checkpoint.Beans;
             Pages = checkpoint.Pages;
             Labels = checkpoint.Labels;
+            Fuses = checkpoint.Fuses;
             BeansEaten = checkpoint.BeansEaten;
             ArabicaBurned = checkpoint.Burned;
             HasBasementKey = checkpoint.Key;

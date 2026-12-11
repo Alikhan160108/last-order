@@ -39,6 +39,7 @@ namespace LastOrder
         float lastAttack = -100f;
         float baseSpeed;
         float listenUntil;
+        float hearingScale = 1f;
 
         public State CurrentState { get; private set; } = State.Patrol;
         public float SpeedScale { get; set; } = 1f;
@@ -81,7 +82,7 @@ namespace LastOrder
             if (CurrentState == State.Attack || CurrentState == State.Served || !agent.isOnNavMesh) return;
 
             float distance = Vector3.Distance(transform.position, e.Position);
-            if (distance > e.Radius) return;
+            if (distance > e.Radius * hearingScale) return;
 
             if (e.FromPlayer)
             {
@@ -145,6 +146,17 @@ namespace LastOrder
             }
 
             TryAttack();
+        }
+
+        public float HearingScale => hearingScale;
+
+        public void Harden(float hearing, float speed, float listen)
+        {
+            hearingScale = Mathf.Max(1f, hearing);
+            patrolSpeed *= speed;
+            investigateSpeed *= speed;
+            listenChance = Mathf.Clamp01(listen);
+            if (CurrentState == State.Patrol) baseSpeed = patrolSpeed;
         }
 
         bool Arrived() => !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.3f;

@@ -176,7 +176,7 @@ namespace LastOrder.EditorTools
             }
         }
 
-        static GameObject BuildHuman(Persona look, string modelPath, Transform parent, float height, bool monster, Material overrideMaterial = null)
+        static GameObject BuildHuman(Persona look, string modelPath, Transform parent, float height, bool monster, Material overrideMaterial = null, string[] voices = null)
         {
             var model = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(modelPath));
             model.name = "Model";
@@ -194,7 +194,7 @@ namespace LastOrder.EditorTools
             var bones = RigBones.Select(n => Bone(model, n)).ToArray();
             if (!humanAssets.TryGetValue(look, out var asset))
             {
-                asset = GenerateHuman(look, bones.Select(b => b.position).ToArray(), monster);
+                asset = LoadBlenderHuman(look) ?? GenerateHuman(look, bones.Select(b => b.position).ToArray(), monster);
                 asset.mesh.bindposes = bones.Select(b => b.worldToLocalMatrix * model.transform.localToWorldMatrix).ToArray();
                 string path = $"{Gen}/Meshes/Human_{look}.asset";
                 AssetDatabase.DeleteAsset(path);
@@ -220,6 +220,7 @@ namespace LastOrder.EditorTools
                 var head = bones[BHead];
                 var eyes = new List<Object>();
                 var lids = new List<Object>();
+                bool shapeBlink = asset.mesh.GetBlendShapeIndex("BlinkL") >= 0;
                 int i = 0;
                 foreach (var (pos, radius) in asset.eyes)
                 {
@@ -235,7 +236,7 @@ namespace LastOrder.EditorTools
                     mr.lightProbeUsage = LightProbeUsage.Off;
                     eye.transform.SetParent(head, true);
                     eyes.Add(eye.transform);
-                    if (monster) continue;
+                    if (monster || shapeBlink) continue;
 
                     var lid = new GameObject("Lid" + side);
                     lid.transform.position = pos;
@@ -254,6 +255,8 @@ namespace LastOrder.EditorTools
                 Set(face, "eyes", eyes.ToArray());
                 Set(face, "lids", lids.ToArray());
                 Set(face, "blind", monster);
+                if (asset.mesh.blendShapeCount > 0) Set(face, "face", renderer);
+                Set(face, "voices", voices ?? new string[0]);
             }
 
             foreach (var (t, p, r, sc) in saved)
@@ -286,7 +289,7 @@ namespace LastOrder.EditorTools
             var shader = AssetDatabase.LoadAssetAtPath<Shader>(Root + "/Shaders/Character.shader");
             var human = new Material(shader) { name = "Human" };
             human.SetFloat("_Smoothness", 1f);
-            human.SetFloat("_Scatter", 0.7f);
+            human.SetFloat("_Scatter", 0.9f);
             human.SetFloat("_Detail", 0.55f);
             SaveMaterial(human, "Human");
             var monster = new Material(shader) { name = "HumanMonster" };

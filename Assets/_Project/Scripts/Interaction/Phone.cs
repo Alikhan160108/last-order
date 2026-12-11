@@ -7,6 +7,8 @@ namespace LastOrder
         enum State { Silent, Ringing, Missed, Done }
 
         [SerializeField] string flag = "phone_owner";
+        [SerializeField] GameStage ringStage = GameStage.Act1;
+        [SerializeField] string ringMessage = "На баре звонит телефон.\nОн тоже слышит звонок...";
         [SerializeField] float ringDelay = 20f;
         [SerializeField] float ringSeconds = 30f;
         [SerializeField] float noiseRadius = 12f;
@@ -27,7 +29,7 @@ namespace LastOrder
 
         void Update()
         {
-            if (state == State.Silent && GameSession.Stage == GameStage.Act1)
+            if (state == State.Silent && GameSession.Stage == ringStage)
             {
                 timer += Time.deltaTime;
                 if (timer >= ringDelay) StartRinging();
@@ -52,7 +54,7 @@ namespace LastOrder
             timer = 0f;
             nextNoise = 0f;
             if (ringSource != null) ringSource.PlayLoop(AudioLibrary.PhoneRing);
-            Hud.Instance?.ShowMessage("На баре звонит телефон.\nОн тоже слышит звонок...", 4f);
+            Hud.Instance?.ShowMessage(ringMessage, 4f);
         }
 
         void StopRinging(State next)

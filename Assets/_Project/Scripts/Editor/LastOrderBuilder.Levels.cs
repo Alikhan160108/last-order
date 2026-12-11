@@ -430,6 +430,24 @@ namespace LastOrder.EditorTools
                     Box(t, "Sack", new Vector3(0f, 0.15f, 0f), new Vector3(0.4f, 0.3f, 0.3f), "Sack", false);
                     Box(t, "Tag", new Vector3(0f, 0.17f, 0f), new Vector3(0.2f, 0.14f, 0.31f), "Label", false);
                     break;
+                case PickupKind.Fuse:
+                    Prim(PrimitiveType.Cylinder, t, "Body", new Vector3(0f, 0.025f, 0f), new Vector3(0.05f, 0.05f, 0.05f), M("Ceramic"), false, new Vector3(0f, 0f, 90f));
+                    Prim(PrimitiveType.Cylinder, t, "CapL", new Vector3(-0.055f, 0.025f, 0f), new Vector3(0.055f, 0.012f, 0.055f), M("Brass"), false, new Vector3(0f, 0f, 90f));
+                    Prim(PrimitiveType.Cylinder, t, "CapR", new Vector3(0.055f, 0.025f, 0f), new Vector3(0.055f, 0.012f, 0.055f), M("Brass"), false, new Vector3(0f, 0f, 90f));
+                    break;
+                case PickupKind.Ingredient:
+                    if (id == NightTwo.Salt)
+                    {
+                        Box(t, "Pack", new Vector3(0f, 0.08f, 0f), new Vector3(0.1f, 0.16f, 0.06f), "Paper", false);
+                        Box(t, "Band", new Vector3(0f, 0.09f, 0f), new Vector3(0.102f, 0.05f, 0.062f), "LedRed", false);
+                    }
+                    else
+                    {
+                        Box(t, "Bag", new Vector3(0f, 0.1f, 0f), new Vector3(0.16f, 0.2f, 0.1f), "Paper", false);
+                        Box(t, "Fold", new Vector3(0f, 0.21f, 0f), new Vector3(0.16f, 0.03f, 0.05f), "Paper", false);
+                        Box(t, "Label", new Vector3(0f, 0.11f, 0f), new Vector3(0.12f, 0.06f, 0.102f), "Label", false);
+                    }
+                    break;
             }
             foreach (var r in root.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
             var col = root.AddComponent<BoxCollider>();
@@ -555,7 +573,7 @@ namespace LastOrder.EditorTools
             Set(ai, "patrolPoints", patrol);
             monster.SetActive(false);
 
-            PrefabUtility.InstantiatePrefab(gameplayUIPrefab);
+            var ui = (GameObject)PrefabUtility.InstantiatePrefab(gameplayUIPrefab);
             AddEventSystem(null);
 
             var fx = Group(null, "PostFX");
@@ -569,6 +587,7 @@ namespace LastOrder.EditorTools
             Set(director, "player", player.GetComponent<PlayerController>());
             Set(director, "monster", ai);
             Set(director, "spawnPoints", spawns);
+            Set(director, "interlude", ui.GetComponentInChildren<IntroScreen>(true));
             var vision = directorGo.AddComponent<CaffeineVision>();
             Set(vision, "caffeineVolume", caffeineVolume);
             Set(vision, "overdoseVolume", overdoseVolume);
@@ -655,6 +674,7 @@ namespace LastOrder.EditorTools
             var guest = (GameObject)PrefabUtility.InstantiatePrefab(guestPrefab);
             guest.transform.position = new Vector3(0.3f, 0f, 1.45f);
             guest.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            guest.transform.position += SeatFit.For(guest.transform, guest.transform.rotation, 0.05f);
             Object.DestroyImmediate(guest.GetComponent<GuestActor>());
 
             Lamp(set, "Lamp", "hanging_industrial_lamp", new Vector3(0.3f, H, 0.8f), 0.95f, WarmLight, 9f, 6f, 120f, true, "ConeWarm", 1.4f, true, 0.75f);
@@ -1028,8 +1048,10 @@ namespace LastOrder.EditorTools
 
             var whisper = Scare(scares, "scare_whisper_storage", ScareKind.Whisper, new Vector3(17f, 1f, 11f), new Vector3(2f, 2f, 1.5f), GameStage.Act1, GameStage.Finale);
             Set(whisper, "text", "ОН СЛЫШИТ");
-            Scare(scares, "scare_slam_toilet", ScareKind.Slam, new Vector3(16.5f, 1f, 2f), new Vector3(2f, 2f, 2f), GameStage.Finale, GameStage.Finale, toilet.transform);
-            Scare(scares, "scare_burst_entrance", ScareKind.BulbBurst, new Vector3(-1.2f, 1f, 3.2f), new Vector3(1f, 2f, 2.4f), GameStage.Finale, GameStage.Finale, entranceEmergency);
+            Scare(scares, "scare_slam_toilet", ScareKind.Slam, new Vector3(16.5f, 1f, 2f), new Vector3(2f, 2f, 2f), GameStage.Night2, GameStage.Finale, toilet.transform);
+            Scare(scares, "scare_burst_entrance", ScareKind.BulbBurst, new Vector3(-1.2f, 1f, 3.2f), new Vector3(1f, 2f, 2.4f), GameStage.Night2, GameStage.Finale, entranceEmergency);
+
+            BuildNightTwo(level, interact, decor, scares, audio, fridge);
 
             var route = Group(null, "MonsterRoute").transform;
             var patrol = Points(route, "Patrol",
@@ -1037,12 +1059,14 @@ namespace LastOrder.EditorTools
                 new Vector3(8f, 0f, 12.6f), new Vector3(17f, 0f, 12.5f), new Vector3(17f, 0f, 5f));
             var act1Start = Group(route, "MonsterStart_Act1", new Vector3(4.5f, 0f, 5.3f)).transform;
             var finaleStart = Group(route, "MonsterStart_Finale", new Vector3(-3f, 0f, 3.5f)).transform;
+            var night2Start = Group(route, "MonsterStart_Night2", new Vector3(17f, 0f, 5f)).transform;
 
             var spawnRoot = Group(null, "SpawnPoints").transform;
             var spawns = new[]
             {
                 Spawn(spawnRoot, "Spawn_Start", new Vector3(6.5f, 0f, 12.6f), 180f),
-                Spawn(spawnRoot, "Spawn_FromBasement", new Vector3(18.9f, 0f, 12.5f), -90f)
+                Spawn(spawnRoot, "Spawn_FromBasement", new Vector3(18.9f, 0f, 12.5f), -90f),
+                Spawn(spawnRoot, "Spawn_Night2", new Vector3(-3f, 0f, 1.3f), 0f)
             };
 
             var guest = (GameObject)PrefabUtility.InstantiatePrefab(guestPrefab);
@@ -1060,6 +1084,7 @@ namespace LastOrder.EditorTools
             Set(director, "guestActor", guest.GetComponent<GuestActor>());
             Set(director, "monsterStartAct1", act1Start);
             Set(director, "monsterStartFinale", finaleStart);
+            Set(director, "monsterStartNight2", night2Start);
             Set(director, "mainLights", mainLights.ToArray());
             Set(director, "emergencyLights", emergency.ToArray());
             BuildEndingCinematic(mainLights, emergency, streetLights, frontDoor.transform);
@@ -1288,9 +1313,9 @@ namespace LastOrder.EditorTools
             stairs.layer = LayerPickup;
             var up = stairs.AddComponent<SceneExit>();
             Set(up, "targetScene", Scenes.Cafe);
-            Set(up, "targetSpawn", "Spawn_FromBasement");
+            Set(up, "targetSpawn", "Spawn_Night2");
             Set(up, "activeStage", GameStage.Act2);
-            Set(up, "stageAfterExit", GameStage.Finale);
+            Set(up, "stageAfterExit", GameStage.Night2);
             Set(up, "requiresKey", false);
             Set(up, "requiredPages", GameSession.TotalPages);
             Set(up, "prompt", "Подняться в зал");

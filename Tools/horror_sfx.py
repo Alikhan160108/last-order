@@ -449,5 +449,95 @@ def make_chase():
     write('Chase.wav', out, OUT_AMB, 0.85, True)
 
 
-for fn in (make_growl, make_breath, make_scream, make_attack, make_steps, make_heartbeat, make_creak, make_whisper, make_sting, make_drone, make_chase):
+OUT_VOICE = os.path.join(os.path.dirname(os.path.normpath(OUT_AMB)), 'Voices')
+
+VOWELS = [(730, 1090, 2440), (570, 840, 2410), (300, 870, 2240), (530, 1840, 2480), (270, 2290, 3010), (440, 1300, 2500)]
+
+VOICES = {
+    'Sasha': dict(f0=122, fscale=1.0, breath=0.12, fry=0.05, glide=0.12, dur=(0.075, 0.14), seed=11),
+    'Arkady': dict(f0=104, fscale=0.97, breath=0.3, fry=0.12, glide=0.1, dur=(0.09, 0.17), seed=12),
+    'ArkadyTape': dict(f0=104, fscale=0.97, breath=0.3, fry=0.15, glide=0.1, dur=(0.09, 0.17), seed=13, post='tape'),
+    'Regular': dict(f0=78, fscale=0.86, breath=0.5, fry=0.4, glide=0.08, dur=(0.11, 0.21), seed=14, post='beast'),
+    'Vera': dict(f0=205, fscale=1.16, breath=0.18, fry=0.04, glide=0.16, dur=(0.07, 0.13), seed=15, post='phone'),
+    'Machine': dict(f0=188, fscale=1.12, breath=0.02, fry=0.0, glide=0.0, dur=(0.08, 0.12), seed=16, post='phone', flat=True),
+    'Supplier': dict(f0=74, fscale=0.92, breath=0.16, fry=0.22, glide=0.04, dur=(0.1, 0.18), seed=17, post='phone'),
+}
+
+
+def consonant(r):
+    kind = r.integers(4)
+    if kind == 0:
+        b = highpass(r.standard_normal(int(r.uniform(0.008, 0.016) * SR)), r.choice([1800, 2600, 3400]))
+        return b * np.exp(-np.linspace(0, 5, len(b))) * 0.9
+    if kind == 1:
+        m = int(r.uniform(0.035, 0.065) * SR)
+        f = r.choice([2500, 4300, 5600])
+        b = svf(r.standard_normal(m), f, 3) * np.sin(np.linspace(0, np.pi, m)) ** 0.7
+        return b * 0.55
+    if kind == 2:
+        m = int(r.uniform(0.03, 0.05) * SR)
+        t = np.arange(m) / SR
+        b = np.sin(2 * np.pi * r.uniform(180, 260) * t) * np.sin(np.linspace(0, np.pi, m)) ** 0.5
+        return lowpass(b, 900, 2) * 0.5
+    return np.zeros(int(0.012 * SR))
+
+
+def syllable(r, v):
+    dur = r.uniform(*v['dur'])
+    n = int(dur * SR)
+    if v.get('flat'):
+        f0 = np.full(n, v['f0'] * r.choice([1.0, 1.0, 0.94, 1.06]))
+        src = glottal(n, f0, jitter=0.0, shimmer=0.0)
+    else:
+        start = v['f0'] * (1 + r.uniform(-v['glide'], v['glide']))
+        f0 = start * np.linspace(1, r.uniform(0.86, 1.08), n) * (1 + 0.012 * np.sin(2 * np.pi * 5.3 * np.arange(n) / SR))
+        src = glottal(n, f0, jitter=0.015 + v['fry'] * 0.05, shimmer=0.1 + v['fry'] * 0.35, doubling=v['fry'])
+    src = src / (np.max(np.abs(src)) + 1e-9)
+    src += v['breath'] * 0.35 * r.standard_normal(n)
+    a = VOWELS[r.integers(len(VOWELS))]
+    b = VOWELS[r.integers(len(VOWELS))]
+    w = np.linspace(0, 1, n) ** 1.5 * 0.35
+    bands = []
+    for k, (q, g) in enumerate(((6, 1.0), (9, 0.55), (11, 0.25))):
+        f = (a[k] * (1 - w) + b[k] * w) * v['fscale']
+        bands.append((f, q, g))
+    y = formants(src, bands)
+    y *= env(n, 0.014, min(0.05, dur * 0.45))
+    if r.random() < 0.72:
+        c = consonant(r)
+        y = np.concatenate([c * np.max(np.abs(y)) / (np.max(np.abs(c)) + 1e-9) * 0.7, y])
+    return np.concatenate([y, np.zeros(int(0.03 * SR))])
+
+
+def voice_post(x, kind, r):
+    if kind == 'phone':
+        x = lowpass(highpass(x, 330, 4), 3300, 4)
+        x = np.tanh(x / (np.max(np.abs(x)) + 1e-9) * 1.8)
+        x += 0.012 * highpass(r.standard_normal(len(x)), 2000)
+    elif kind == 'tape':
+        n = len(x)
+        wow = np.cumsum(1 + 0.006 * np.sin(2 * np.pi * 0.9 * np.arange(n) / SR) + 0.003 * np.sin(2 * np.pi * 7.1 * np.arange(n) / SR))
+        x = np.interp(np.clip(wow, 0, n - 1), np.arange(n), x)
+        x = lowpass(highpass(x, 160, 2), 4200, 4)
+        x = np.tanh(x / (np.max(np.abs(x)) + 1e-9) * 1.5)
+        x += 0.03 * lowpass(r.standard_normal(n), 7000, 1)
+    elif kind == 'beast':
+        n = len(x)
+        sub = lowpass(x * np.sin(2 * np.pi * 39 * np.arange(n) / SR), 700, 2)
+        x = x + 0.55 * sub
+        x = np.tanh(x / (np.max(np.abs(x)) + 1e-9) * 2.2)
+        x = reverb(x, 0.6, 0.18, 2600)
+    return x
+
+
+def make_voices():
+    os.makedirs(OUT_VOICE, exist_ok=True)
+    for name, v in VOICES.items():
+        r = np.random.default_rng(v['seed'])
+        for i in range(10):
+            y = voice_post(syllable(r, v), v.get('post'), r)
+            write(f'{name}_{i}.wav', y, OUT_VOICE, 0.8)
+
+
+for fn in (make_growl, make_breath, make_scream, make_attack, make_steps, make_heartbeat, make_creak, make_whisper, make_sting, make_drone, make_chase, make_voices):
     fn()

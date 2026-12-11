@@ -18,13 +18,23 @@ namespace LastOrder
 
         void Awake() => root.SetActive(false);
 
-        public void Play(Action done) => StartCoroutine(Run(done));
+        public static bool IsPlaying { get; private set; }
 
-        IEnumerator Run(Action done)
+        public void Play(Action done) => Play(Story.Intro, done);
+
+        public void Play(string[] cards, Action done) => StartCoroutine(Run(cards, done));
+
+        void OnDestroy() => IsPlaying = false;
+
+        public void Skip() => skipAll = true;
+
+        IEnumerator Run(string[] cards, Action done)
         {
             root.SetActive(true);
+            IsPlaying = true;
             skipAll = false;
-            foreach (var card in Story.Intro)
+            if (group != null) group.alpha = 0f;
+            foreach (var card in cards)
             {
                 yield return Fade(0f, 1f, 0.5f);
                 body.text = "";
@@ -45,6 +55,8 @@ namespace LastOrder
                 if (skipAll) break;
             }
             yield return Fade(1f, 0f, 0.4f);
+            root.SetActive(false);
+            IsPlaying = false;
             done?.Invoke();
         }
 

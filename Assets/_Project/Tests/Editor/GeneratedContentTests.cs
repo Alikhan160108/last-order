@@ -147,6 +147,65 @@ namespace LastOrder.Tests
             Assert.AreEqual(mesh.vertexCount, mesh.colors.Length);
         }
 
+        [TestCase("Human_Sasha", true)]
+        [TestCase("Human_Arkady", true)]
+        [TestCase("Human_Monster", false)]
+        public void BlenderHumansHaveFaceShapes(string name, bool blinks)
+        {
+            if (!System.IO.File.Exists($"Tools/blender/out/{name}.bin.gz")) Assert.Ignore("Нет модели из Blender: " + name);
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/_Project/Generated/Meshes/" + name + ".asset");
+            if (mesh == null) Assert.Ignore("Сначала собери проект");
+            foreach (var shape in new[] { "JawOpen", "Wide", "Round" })
+                Assert.GreaterOrEqual(mesh.GetBlendShapeIndex(shape), 0, name + " без " + shape);
+            Assert.AreEqual(blinks, mesh.GetBlendShapeIndex("BlinkL") >= 0);
+            Assert.AreEqual(blinks, mesh.GetBlendShapeIndex("BlinkR") >= 0);
+        }
+
+        [TestCase("Actor_Sasha", "Sasha")]
+        [TestCase("Actor_Arkady", "Arkady")]
+        [TestCase("Actor_Regular", "Regular")]
+        [TestCase("RegularGuest", "Regular")]
+        public void ActorsListenToTheirVoice(string prefab, string voice)
+        {
+            var face = Prefab(prefab).GetComponentInChildren<FaceRig>(true);
+            Assert.IsNotNull(face);
+            var so = new SerializedObject(face);
+            var voices = so.FindProperty("voices");
+            bool found = false;
+            for (int i = 0; i < voices.arraySize; i++) found |= voices.GetArrayElementAtIndex(i).stringValue == voice;
+            Assert.IsTrue(found, prefab + " не слушает голос " + voice);
+            if (System.IO.File.Exists($"Tools/blender/out/Human_{(prefab == "Actor_Regular" ? "Monster" : prefab == "Actor_Sasha" ? "Sasha" : "Arkady")}.bin.gz"))
+                Assert.IsNotNull(so.FindProperty("face").objectReferenceValue, prefab + " без лица с blendshape");
+        }
+
+        [TestCase("Actor_Sasha")]
+        [TestCase("Actor_Arkady")]
+        [TestCase("Actor_Regular")]
+        [TestCase("RegularGuest")]
+        public void SeatedActorsStayOnTheChair(string prefab)
+        {
+            var asset = Prefab(prefab);
+            var fit = asset.GetComponent<SeatFit>();
+            Assert.IsNotNull(fit, prefab + " без SeatFit");
+            var chair = LastOrderBuilder.MeasureChair("painted_wooden_chair_01");
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(asset);
+            try
+            {
+                go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                var animator = go.GetComponentInChildren<Animator>();
+                var clip = animator.runtimeAnimatorController.animationClips.First(c => c.name.EndsWith("SitDown"));
+                var sit = LastOrderBuilder.MeasureSit(go, clip);
+                float buttock = fit.Forward + sit.buttockZ;
+                Assert.That(buttock, Is.InRange(chair.seatBack, chair.seatFront), prefab + " садится мимо сиденья");
+                Assert.That(sit.contact + fit.Up, Is.InRange(chair.seatTop - 0.03f, chair.seatTop + 0.03f), prefab + " проваливается в стул или висит над ним");
+                Assert.That(sit.footY + fit.Up, Is.GreaterThan(-0.03f), prefab + " уходит ногами в пол");
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
         [Test]
         public void CafeHasSafeWithKeyInside()
         {
@@ -176,6 +235,50 @@ namespace LastOrder.Tests
             string text = System.IO.File.ReadAllText(scene.path);
             StringAssert.Contains("continueButton", text);
             StringAssert.Contains("qualityValue", text);
+        }
+
+        static string SceneText(string file)
+        {
+            var scene = EditorBuildSettings.scenes.FirstOrDefault(s => s.path.EndsWith(file));
+            if (scene == null) Assert.Ignore("Сначала собери проект");
+            return System.IO.File.ReadAllText(scene.path);
+        }
+
+        static int Count(string text, string pattern) => System.Text.RegularExpressions.Regex.Matches(text, pattern).Count;
+
+        [Test]
+        public void CafeHasSecondNightContent()
+        {
+            string text = SceneText("Scene_Cafe.unity");
+            Assert.AreEqual(3, Count(text, "m_Name: Fuse_n2_fuse_"));
+            Assert.AreEqual(1, Count(text, "m_Name: Ingredient_ing_salt"));
+            Assert.AreEqual(1, Count(text, "m_Name: Ingredient_ing_sugar"));
+            Assert.AreEqual(6, Count(text, "m_Name: Shards_"));
+            Assert.AreEqual(1, Count(text, "m_Name: Stove\n"));
+            Assert.AreEqual(1, Count(text, "m_Name: WallPhone\n"));
+            Assert.AreEqual(1, Count(text, "m_Name: Spawn_Night2\n"));
+            Assert.AreEqual(1, Count(text, "m_Name: MonsterStart_Night2\n"));
+            StringAssert.Contains("flag: ing_milk", text);
+            StringAssert.Contains("flag: phone_supplier", text);
+            foreach (var id in new[] { "note_vera_letter", "note_lida", "note_delivery" })
+                Assert.AreEqual(1, Count(text, "m_Name: Note_" + id + "\n"), id);
+        }
+
+        [Test]
+        public void BasementStairsLeadToSecondNight()
+        {
+            string text = SceneText("Scene_Basement.unity");
+            StringAssert.Contains("targetSpawn: Spawn_Night2", text);
+            StringAssert.Contains($"stageAfterExit: {(int)GameStage.Night2}", text);
+        }
+
+        [Test]
+        public void GameplayUiHasInterludeAndDirectorUsesIt()
+        {
+            Assert.IsNotNull(Prefab("GameplayUI").GetComponentInChildren<IntroScreen>(true));
+            string text = SceneText("Scene_Cafe.unity");
+            Assert.AreEqual(0, Count(text, "interlude: \\{fileID: 0\\}"));
+            StringAssert.Contains("interlude:", text);
         }
     }
 }

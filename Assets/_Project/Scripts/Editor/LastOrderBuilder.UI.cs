@@ -459,6 +459,7 @@ namespace LastOrder.EditorTools
             BuildKeypad(root, uiSource);
             BuildPause(root, uiSource);
             BuildEndScreen(root);
+            BuildIntro(root);
 
             gameplayUIPrefab = SavePrefab(root, "GameplayUI");
         }
@@ -842,6 +843,12 @@ namespace LastOrder.EditorTools
             Set(menu, "uiSource", uiSource);
             Set(menu, "endingsText", endings);
 
+            Set(menu, "intro", BuildIntro(root));
+        }
+
+        static IntroScreen BuildIntro(GameObject root)
+        {
+            var center = new Vector2(0.5f, 0.5f);
             var intro = Stretch(root.transform, "Intro");
             UIImage(intro, Ink, true);
             var introVignette = Stretch(intro, "Vignette");
@@ -855,7 +862,7 @@ namespace LastOrder.EditorTools
             Set(introComp, "group", introGroup);
             Set(introComp, "body", introBody);
             Set(introComp, "hint", introHint);
-            Set(menu, "intro", introComp);
+            return introComp;
         }
     }
 }

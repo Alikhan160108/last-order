@@ -16,7 +16,7 @@
 |---|---|---|---|---|---|
 | Ultimate Animated Character Pack | Quaternius | CC0 | https://opengameart.org/content/animated-characters-pack | Casual_Male.fbx, OldClassy_Male.fbx, Zombie_Male.fbx | скелет и исходные анимации Саши, Аркадия и Завсегдатая |
 
-Из FBX-файлов берутся только скелет и анимации (покой, ходьба, удар, посадка на стул). Сами модели персонажей вылеплены процедурно в редакторе игры (`Scripts/Editor/HumanSculpt.cs`), анимации пересчитаны под новые пропорции.
+Из FBX-файлов берутся только скелет и анимации (покой, ходьба, удар, посадка на стул). Сами модели персонажей собираются моими скриптами в Blender (`Tools/blender`), анимации пересчитаны под новые пропорции.
 
 ## Модели предметов и текстуры
 
@@ -61,9 +61,10 @@
 |---|---|---|
 | Скрипты игры | Маулет Алихан | `Assets/_Project/Scripts` |
 | Шейдеры (камеры наблюдения, персонажи, пост-эффект, пыль, конусы света) | Маулет Алихан | `Assets/_Project/Shaders` |
-| Модели персонажей (процедурная лепка в редакторе) | Маулет Алихан | `Assets/_Project/Scripts/Editor/HumanSculpt.cs` |
+| Модели персонажей: лепка, волосы, брови, моргание и рот (скрипты для Blender) | Маулет Алихан | `Tools/blender/*.py` → `Tools/blender/out` |
+| Запасной вариант моделей (лепка в редакторе Unity) | Маулет Алихан | `Assets/_Project/Scripts/Editor/HumanSculpt.cs` |
 | Уровни, материалы и интерфейс (генератор сцен) | Маулет Алихан | `Assets/_Project/Scripts/Editor`, `Assets/_Project/Generated` |
-| Звуки монстра, сердцебиение, скрип двери, шёпот, стингер, гул подвала, музыка погони (синтез) | Маулет Алихан | `Tools/horror_sfx.py` → `Audio/SFX/Horror`, `Resources/Ambient` |
+| Звуки монстра, сердцебиение, скрип двери, шёпот, стингер, гул подвала, музыка погони, голоса персонажей (синтез) | Маулет Алихан | `Tools/horror_sfx.py` → `Audio/SFX/Horror`, `Resources/Ambient`, `Resources/Voices` |
 | Фоновые звуки (гул, дождь, гром) — генерируются в коде | Маулет Алихан | `Assets/_Project/Scripts/Audio` |
 | Сюжет и тексты | Маулет Алихан | `Assets/_Project/Scripts/Core/Story.cs` |
 | Концепт-документ | Маулет Алихан | `docs/` |

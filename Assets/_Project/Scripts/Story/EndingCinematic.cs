@@ -139,7 +139,9 @@ namespace LastOrder
         {
             var t = M(mark);
             a.gameObject.SetActive(true);
-            a.transform.SetPositionAndRotation(t.position + Vector3.up * Lift(a), t.rotation);
+            var pos = t.position + Vector3.up * Lift(a);
+            if (state == "SitDown") pos += SeatFit.For(a, t.rotation);
+            a.transform.SetPositionAndRotation(pos, t.rotation);
             a.Play(state, 0, normalized);
             a.Update(0f);
         }
@@ -314,6 +316,7 @@ namespace LastOrder
             yield return Talk(lines, 0, lines.Length);
 
             Anim(arkady, "StandUp", 0.15f);
+            StartCoroutine(SeatFit.Slide(arkady.transform, -SeatFit.For(arkady, M("SeatSouth").rotation), 1.2f, () => skip));
             overlay.Caption("Он встаёт. Впервые за одиннадцать лет — без звона в ушах.");
             yield return Dolly("CloseSouth", "WideB", 2.4f, 38f, 46f);
             arkady.transform.position = M("StandSouth").position + Vector3.up * Lift(arkady);
@@ -349,6 +352,7 @@ namespace LastOrder
             yield return Walk(sasha, 0.9f, "NorthApproach", "SeatNorth");
             yield return Turn(sasha, "SeatNorth", 0.6f);
             Anim(sasha, "SitDown", 0.2f);
+            StartCoroutine(SeatFit.Slide(sasha.transform, SeatFit.For(sasha, M("SeatNorth").rotation), 1.1f, () => skip));
             StartCoroutine(Heartbeats(14f, 1.1f, 0.45f));
             SetLights(warmLights, false);
             SetLights(coldLights, true);

@@ -3,6 +3,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using Random = UnityEngine.Random;
 
 namespace LastOrder
 {
@@ -36,12 +37,21 @@ namespace LastOrder
         int index;
         float shownChars;
         int openedFrame;
+        AudioSource voice;
+        string voiceKey;
+        int lettersSinceVoice;
+        float voiceReady;
+        int lastClip = -1;
 
         void Awake()
         {
             Instance = this;
             IsOpen = false;
             root.SetActive(false);
+            voice = gameObject.AddComponent<AudioSource>();
+            voice.playOnAwake = false;
+            voice.spatialBlend = 0f;
+            voice.loop = false;
         }
 
         void OnDestroy() => IsOpen = false;
@@ -74,7 +84,9 @@ namespace LastOrder
             if (!IsOpen || PauseMenu.IsPaused) return;
 
             var line = lines[index];
+            int before = (int)shownChars;
             shownChars = Mathf.Min(line.text.Length, shownChars + charsPerSecond * Time.unscaledDeltaTime);
+            for (int i = before; i < (int)shownChars; i++) Voice(line, i);
             bodyText.text = line.text.Substring(0, (int)shownChars);
             continueHint.SetActive(shownChars >= line.text.Length);
 
@@ -107,6 +119,34 @@ namespace LastOrder
             shownChars = 0f;
             speakerText.text = lines[index].speaker;
             bodyText.text = "";
+            voiceKey = Voices.KeyFor(lines[index].speaker);
+            lettersSinceVoice = int.MaxValue / 2;
+            voiceReady = 0f;
+        }
+
+        void Voice(DialogueLine line, int i)
+        {
+            if (voiceKey == null || voice == null) return;
+            char c = line.text[i];
+            float pause = Voices.PauseAfter(c);
+            if (pause > 0f)
+            {
+                voiceReady = Time.unscaledTime + pause;
+                lettersSinceVoice = int.MaxValue / 2;
+                return;
+            }
+            if (!char.IsLetter(c)) return;
+            lettersSinceVoice++;
+            if (lettersSinceVoice < Voices.CharsPerSyllable(voiceKey) || Time.unscaledTime < voiceReady) return;
+            var clips = Voices.Clips(voiceKey);
+            if (clips.Length == 0) return;
+            int pick = Random.Range(0, clips.Length);
+            if (pick == lastClip && clips.Length > 1) pick = (pick + 1) % clips.Length;
+            lastClip = pick;
+            voice.pitch = Random.Range(0.96f, 1.05f);
+            voice.PlayOneShot(clips[pick], Voices.Volume(voiceKey));
+            lettersSinceVoice = 0;
+            Voices.Raise(line.speaker, clips[pick].length);
         }
 
         void Close()
@@ -115,6 +155,7 @@ namespace LastOrder
             ClosedFrame = Time.frameCount;
             Time.timeScale = 1f;
             root.SetActive(false);
+            if (voice != null) voice.Stop();
             LevelDirector.Instance?.Player?.RemoveLock(this);
             var callback = onDone;
             onDone = null;
