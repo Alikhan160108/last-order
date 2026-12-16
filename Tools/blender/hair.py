@@ -6,8 +6,8 @@ import design as D
 STYLES = {
     'Sasha': dict(count=1750, length=(0.034, 0.055), side=(0.011, 0.019), width=0.0026, thick=0.0007, rings=7,
                   crown=(0.012, 0.19, -0.05), forward=0.45, drift=0.3, gravity=0.3, lift=0.0018, jitter=0.12, layers=0.0045),
-    'Arkady': dict(count=1600, length=(0.026, 0.036), side=(0.011, 0.018), width=0.002, thick=0.0005, rings=6,
-                   crown=(0.0, 0.2, 0.07), forward=-0.9, drift=0.0, gravity=0.3, lift=0.0012, jitter=0.06, layers=0.0022),
+    'Arkady': dict(count=2600, length=(0.03, 0.042), side=(0.012, 0.019), width=0.0017, thick=0.00045, rings=7,
+                   crown=(0.0, 0.2, 0.07), forward=-0.9, drift=0.0, gravity=0.45, lift=0.0007, jitter=0.025, layers=0.0011),
     'Monster': dict(count=260, length=(0.07, 0.16), side=(0.05, 0.11), width=0.0012, thick=0.0007, rings=9,
                     crown=(0.0, 0.25, 0.0), forward=-0.2, drift=0.0, gravity=1.6, lift=0.002, jitter=0.35, layers=0.006),
 }

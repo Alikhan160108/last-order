@@ -1,0 +1,443 @@
+# ru	en
+ВХОД	ENTRANCE
+ЗАЛ	HALL
+БАР	BAR
+КУХНЯ	KITCHEN
+КОРИДОР	CORRIDOR
+ПОДСОБКА	BACK ROOM
+ЛЕСТНИЦА	STAIRS
+ОБЖАРОЧНАЯ	ROASTERY
+КОТЕЛЬНАЯ	BOILER ROOM
+Низкое	Low
+Среднее	Medium
+Высокое	High
+Лёгкая	Easy
+Обычная	Normal
+Тяжёлая	Hard
+Русский	Русский
+Подвал. Без кофеина почти ничего не видно.\nЗёрна обостряют зрение, но сердце стучит громче.	The basement. Without caffeine you can barely see a thing.\nBeans sharpen your eyes, but your heart beats louder.
+Смена закончилась. Пора закрываться.\nЛевый стик — ходить · LB — бег · R3 — присесть · A — действие\nY — съесть зёрна · View — камеры · ↑ — дневник · Start — пауза	The shift is over. Time to close up.\nLeft stick — walk · LB — run · R3 — crouch · A — interact\nY — eat beans · View — cameras · ↑ — journal · Start — pause
+Смена закончилась. Пора закрываться.\nWASD — ходить · Shift — бег · C — присесть · E — действие\nQ — съесть зёрна · Tab — камеры · J — дневник · Esc — пауза	The shift is over. Time to close up.\nWASD — walk · Shift — run · C — crouch · E — interact\nQ — eat beans · Tab — cameras · J — journal · Esc — pause
+Света нет. Свари рецепт до конца — нужны молоко, соль и жжёный сахар.\nНа полу осколки: по ним — только пригнувшись (C).	The power is out. Finish the recipe — you need milk, salt and burnt sugar.\nThere is broken glass on the floor: cross it only while crouching (C).
+Рецепт собран. Кофемашина — на баре. Варка громкая.\nКофемолка уведёт его в сторону.	The recipe is complete. The coffee machine is at the bar. Brewing is loud.\nThe grinder will lure him away.
+Гость медленно поднимается из-за столика...	The guest slowly rises from the table...
+Двери заперлись. Завсегдатай больше не человек.\nОн слепой и идёт на звук. Видно его только на камерах.\nЗёрна подсвечивают спрятанное — но сердце стучит громче.	The doors have locked. The Regular is no longer human.\nHe is blind and hunts by sound. You can only see him on the cameras.\nBeans reveal hidden things — but your heart beats louder.
+Свет дали — вполсилы. Всё загудело разом.\nОн услышал. Спрячься или уходи от щитка!	The power is back — at half strength. Everything hums at once.\nHe heard it. Hide or get away from the fuse box!
+Всё для рецепта собрано. Кофемашина на баре — варка громкая.\nКофемолка уведёт его в сторону.	Everything for the recipe is here. The coffee machine is at the bar — brewing is loud.\nThe grinder will lure him away.
+Рецепт собран! Возвращайся к кофемашине.	The recipe is complete! Go back to the coffee machine.
+Поговори с последним гостем (четвёртый столик)	Talk to the last guest (fourth table)
+Закрой кассу на барной стойке	Close the cash register on the bar
+Выключи свет — щиток у входа	Turn off the lights — the fuse box is by the entrance
+Гость всё ещё здесь...	The guest is still here...
+Открой дверь в подвал (подсобка)	Open the basement door (back room)
+Найди страницы рецепта: {0}/{1}\n	Find the recipe pages: {0}/{1}\n
+Ключ от подвала: есть	Basement key: found
+Возьми ключ из сейфа	Take the key from the safe
+Ключ от подвала — в сейфе в коридоре. Нужен код	The basement key is in the safe in the corridor. You need the code
+Поднимись по лестнице в зал	Go up the stairs to the hall
+Найди страницы в подвале: {0}/{1}\nБез кофеина почти ничего не видно	Find the pages in the basement: {0}/{1}\nWithout caffeine you can barely see
+Свари «Последний заказ» на кофемашине (бар)	Brew the "Last Order" at the coffee machine (bar)
+Подай напиток Завсегдатаю.\nНайди его по камерам и подойди тихо	Serve the drink to the Regular.\nFind him on the cameras and approach quietly
+Завсегдатай делает глоток...	The Regular takes a sip...
+есть	found
+нет	missing
+Свет: есть	Power: on
+Вставь предохранители в щиток у входа	Put the fuses into the fuse box by the entrance
+Найди предохранители: {0}/{1}	Find the fuses: {0}/{1}
+свари на плите (кухня)	cook it on the stove (kitchen)
+нужна плита и свет	needs the stove and power
+{0}\nМолоко: {1} · Соль: {2} · Жжёный сахар: {3}	{0}\nMilk: {1} · Salt: {2} · Burnt sugar: {3}
+Саша	Sasha
+Завсегдатай	The Regular
+Аркадий	Arkady
+Аркадий (запись)	Arkady (recording)
+Вера, хозяйка	Vera, the owner
+Автоответчик	Answering machine
+Голос в трубке	Voice on the phone
+Ноябрь. Ночь с четверга на пятницу.\n\nКофейня «Уголёк» на Садовой работает до полуночи.\nПоследний посетитель обычно уходит в одиннадцать.	November. The night from Thursday to Friday.\n\nThe "Ember" café on Sadovaya Street is open until midnight.\nThe last customer usually leaves at eleven.
+Саша работает здесь третий месяц.\n\nСегодня — последняя ночная смена.\nУтром заявление ляжет хозяйке на стол.	Sasha has worked here for three months.\n\nTonight is the last night shift.\nIn the morning a resignation letter goes on the owner's desk.
+Месяц назад хозяйка, Вера Петровна, закупила новый сорт — «Чёрную арабику».\nВыручка выросла вдвое.\n\nА посетители перестали уходить домой.	A month ago the owner, Vera Petrovna, bought a new blend — "Black Arabica".\nTakings doubled.\n\nAnd the customers stopped going home.
+23:40.\n\nВ зале остался один гость.\nКак всегда — за четвёртым столиком.	23:40.\n\nOne guest is left in the hall.\nAs always — at the fourth table.
+ПРОЛОГ	PROLOGUE
+Закрытие	Closing Time
+ГЛАВА 1	CHAPTER 1
+ГЛАВА 2	CHAPTER 2
+Подвал	The Basement
+ГЛАВА 3	CHAPTER 3
+Вторая ночь	The Second Night
+ГЛАВА 4	CHAPTER 4
+Последний заказ	The Last Order
+Под утро двери открылись сами.\n\nЗавсегдатай вернулся за четвёртый столик, положил голову на руки и уснул.\nКак будто ничего не было.	Towards morning the doors opened by themselves.\n\nThe Regular went back to the fourth table, laid his head on his arms and fell asleep.\nAs if nothing had happened.
+Рецепт собран. Но в нём есть то, чего нет за баром:\nтёплое молоко, соль и сироп из жжёного сахара.\n\nВера Петровна на смену не пришла. Её телефон выключен.	The recipe is complete. But it calls for things that aren't behind the bar:\nwarm milk, salt and burnt sugar syrup.\n\nVera Petrovna didn't come in. Her phone is switched off.
+Саша не спал весь день.\nСердце стучало громко и ровно. Как чужое.\n\nЕсли не подать рецепт этой ночью — следующей ночью за четвёртым столиком будет сидеть новый гость.	Sasha didn't sleep all day.\nThe heart beat loud and steady. Like someone else's.\n\nIf the recipe isn't served tonight, tomorrow night there will be a new guest at the fourth table.
+Пятница. 23:40.\n\nДверь «Уголька» открыта. Свет не горит.\nЗа спиной щёлкает замок.	Friday. 23:40.\n\nThe door of the "Ember" is open. The lights are off.\nThe lock clicks behind you.
+Добрый вечер. Вера Петровна не берёт трубку. Это поставщик.	Good evening. Vera Petrovna isn't answering. This is the supplier.
+Она уехала.	She left.
+Она всегда уезжает в ноябре. Каждые одиннадцать лет. И всегда возвращается.	She always leaves in November. Every eleven years. And she always comes back.
+Что вам нужно?	What do you want?
+Мне — ничего. Сорок мешков уже у вас. Я заберу оплату под утро, у чёрного хода.	Me — nothing. Forty sacks are already with you. I'll collect payment towards morning, at the back door.
+Вы варите ему рецепт Аркадия. Трогательно. Он тоже пытался.	You're brewing him Arkady's recipe. Touching. He tried too.
+Молоко — в холодильнике. Соль — в кладовой. Сахар — на кухне. Плита работает, если есть свет.	The milk is in the fridge. The salt is in the pantry. The sugar is in the kitchen. The stove works if there's power.
+Зачем вы мне помогаете?	Why are you helping me?
+Мне всё равно, кто будет сидеть за четвёртым столиком. Он или вы.	I don't care who sits at the fourth table. Him or you.
+Только не шумите. Сегодня он голодный.	Just don't make noise. He's hungry tonight.
+Одно новое сообщение. Ноль часов пятнадцать минут.	One new message. Zero hours, fifteen minutes.
+Это поставщик. Вера Петровна, я знаю, что вы не возьмёте трубку.	This is the supplier. Vera Petrovna, I know you won't pick up.
+Тому, кто сейчас в зале: молоко — в холодильнике, соль — в кладовой, сахар — на кухне.	To whoever is in the hall right now: the milk is in the fridge, the salt is in the pantry, the sugar is in the kitchen.
+Плита работает, если есть свет. И не шумите. Сегодня он голодный.	The stove works if there's power. And don't make noise. He's hungry tonight.
+Ещё минуту, бариста. Я допиваю.	One more minute, barista. I'm finishing up.
+Мы закрываемся. Вы сидите здесь с восьми вечера.	We're closing. You've been sitting here since eight in the evening.
+С восьми?.. Нет. Я сижу здесь с две тысячи пятнадцатого.	Since eight?.. No. I've been sitting here since twenty fifteen.
+Ты здесь три месяца. Я считаю. Я всех считаю. Сначала гостей, потом — удары.	You've been here three months. I count. I count everyone. First the guests, then — the beats.
+Эта новая арабика... Слышишь? Она стучит. Как сердце.	This new arabica... Do you hear it? It beats. Like a heart.
+Это остывает кофемашина.	That's the coffee machine cooling down.
+Нет. Это твоё сердце. Ровное. Тихое. Береги его, бариста.	No. That's your heart. Steady. Quiet. Take care of it, barista.
+Знаешь, что самое страшное? Я помню, как стоял за этой стойкой. Как ты сейчас.	Do you know what the scariest part is? I remember standing behind this counter. Like you are now.
+Вам пора домой.	It's time to go home.
+Домой... Я забыл, где это. Закрывай кассу. Гаси свет. Я сам найду дорогу. Я всегда её нахожу.	Home... I've forgotten where that is. Close the register. Turn off the lights. I'll find my own way. I always do.
+...Как обычно. Только я не помню, как обычно.	...The usual. Only I don't remember what the usual is.
+Саша? Слава богу, ты ещё там. Говори тихо. Он рядом?	Sasha? Thank God you're still there. Talk quietly. Is he near?
+Двери заперты. Завсегдатай... он больше не человек.	The doors are locked. The Regular... he's not human anymore.
+Я знала. Я видела это одиннадцать лет назад. И двадцать два года назад.	I knew it. I saw this eleven years ago. And twenty-two years ago.
+В пятнадцатом за стойкой работал Аркадий. Он первым начал варить «Чёрную арабику». Ему её привёз тот же поставщик.	In twenty fifteen Arkady worked the counter. He was the first to brew the "Black Arabica". The same supplier brought it to him.
+Потом Аркадий пропал. А через месяц к нам начал ходить новый гость. Каждый вечер. Всегда за четвёртый столик.	Then Arkady disappeared. And a month later a new guest started coming. Every evening. Always to the fourth table.
+Зачем вы снова купили эти зёрна?	Why did you buy those beans again?
+Поставщик приехал сам. Сказал: «Урожай удался». И назвал твоё имя, Саша.	The supplier came himself. He said: "The harvest was good." And he said your name, Sasha.
+Моё?..	Mine?..
+Иначе он взял бы меня. Прости. Я тоже их пробовала. Я не смогла отказаться.	Otherwise he would have taken me. I'm sorry. I tasted them too. I couldn't say no.
+Аркадий оставил рецепт. Разорвал на страницы и спрятал — в зале и в подвале. Собери все пять.	Arkady left a recipe. He tore it into pages and hid them — in the hall and in the basement. Collect all five.
+И не ешь зёрна без нужды. Каждая горсть — шаг к четвёртому столику.	And don't eat the beans unless you must. Every handful is a step towards the fourth table.
+В подвале есть котёл. Отец говорил: огонь — единственное, чего боится арабика.	There's a furnace in the basement. My father used to say: fire is the only thing the arabica fears.
+Одно новое сообщение. Двадцать три часа пятьдесят минут.	One new message. Twenty-three hours, fifty minutes.
+Саша, это Вера. Слушай и не шуми.	Sasha, it's Vera. Listen and stay quiet.
+Одиннадцать лет назад за стойкой работал Аркадий. Он первым начал варить «Чёрную арабику».	Eleven years ago Arkady worked the counter. He was the first to brew the "Black Arabica".
+Потом он пропал. А через месяц к нам начал ходить новый гость. Каждый вечер. За четвёртый столик.	Then he disappeared. And a month later a new guest started coming. Every evening. To the fourth table.
+Я снова купила эти зёрна. Поставщик приехал сам... и назвал твоё имя. Прости. Я тоже их пробовала.	I bought those beans again. The supplier came himself... and said your name. I'm sorry. I tasted them too.
+...Работает? Красная лампочка горит. Хорошо.	...Is it on? The red light is on. Good.
+Если это смотрит Вера — выключи. Если кто-то другой — слушай внимательно.	If Vera is watching this — turn it off. If it's someone else — listen carefully.
+Поставщик приезжает раз в одиннадцать лет. Привозит сорок мешков. А забирает одного.	The supplier comes once every eleven years. He brings forty sacks. And takes one person.
+Тот, кто пьёт больше всех, начинает слышать сердца. Потом — только сердца. Потом садится за четвёртый столик и ждёт.	Whoever drinks the most starts to hear hearts. Then — only hearts. Then he sits down at the fourth table and waits.
+Старик в коляске, что сидел там до меня, — Пётр Ильич. Отец Веры. Основатель «Уголька».	The old man in the wheelchair who sat there before me — Pyotr Ilyich. Vera's father. The founder of the "Ember".
+Сегодня его не стало. Я спустился сюда и нашёл коляску. На сиденье — горстка пепла. Пахнет арабикой.	He passed away today. I came down here and found the wheelchair. On the seat — a handful of ash. It smells of arabica.
+Зёрна растут на пепле тех, кто пил их раньше. Понимаешь? Каждая чашка — семя следующего урожая.	The beans grow on the ashes of those who drank them before. Do you understand? Every cup is the seed of the next harvest.
+Значит, следующий — я. Я уже не могу не пить. Я слышу, как бьётся сердце у камеры. У тебя.	So I'm next. I can't stop drinking anymore. I can hear a heart beating near the camera. Yours.
+Огонь. Только огонь. Сожги мешки в котле — и тот, кто за столиком, вспомнит, кем был.	Fire. Only fire. Burn the sacks in the furnace — and whoever is at the table will remember who he was.
+Я записал рецепт. На случай, если забуду себя. Подай мне его, слышишь? Подай мне...	I wrote down the recipe. In case I forget myself. Serve it to me, do you hear? Serve it to me...
+...как обычно. Мне как обычно.	...the usual. I'll have the usual.
+«Последний заказ». Рецепт для того, кто не может остановиться.\n\nШаг 1: двойной эспрессо из ОБЫЧНЫХ зёрен.\nНи одного зерна «Чёрной арабики».\n\n— А.	"The Last Order". A recipe for someone who can't stop.\n\nStep 1: a double espresso from ORDINARY beans.\nNot a single bean of "Black Arabica".\n\n— A.
+Шаг 2: тёплое молоко и щепоть соли.\nМолоко — для того, кто слишком долго не спал.\n\nЯ начинаю забывать слова. Поэтому записываю всё.\n\n— А.	Step 2: warm milk and a pinch of salt.\nMilk — for someone who hasn't slept for too long.\n\nI'm starting to forget words. So I write everything down.\n\n— A.
+Шаг 3: сироп из жжёного сахара.\nГоречь арабики тянется к нему — и отпускает человека.\n\nПоставщик сказал: «Пей, пока слышишь сердце».\nЯ слышу его даже во сне.	Step 3: burnt sugar syrup.\nThe bitterness of the arabica reaches for it — and lets the person go.\n\nThe supplier said: "Drink while you can hear the heart".\nI hear it even in my sleep.
+Шаг 4: подать в чашке со сколом. Он узнает её на ощупь.\n\nКто «он»? Я.\nЯ пишу о себе в третьем лице. Так легче.	Step 4: serve it in the chipped cup. He'll know it by touch.\n\nWho is "he"? Me.\nI write about myself in the third person. It's easier.
+Шаг 5: подойти тихо и поставить чашку рядом.\n\nЕсли ты это читаешь — я уже сижу за четвёртым столиком\nи не помню, что сам написал этот рецепт.\nПодай мне его.\n\n— Аркадий, бариста	Step 5: approach quietly and put the cup next to him.\n\nIf you are reading this, I'm already sitting at the fourth table\nand don't remember writing this recipe myself.\nServe it to me.\n\n— Arkady, barista
+ЧЁРНАЯ АРАБИКА · сорт «Полночь» · обжарка тёмная\n\nНа обороте карандашом: «Не больше одной горсти за смену».\nЭто зачёркнуто.	BLACK ARABICA · "Midnight" blend · dark roast\n\nOn the back, in pencil: "No more than one handful per shift".\nIt has been crossed out.
+ЧЁРНАЯ АРАБИКА · урожай 2015 · плантация «Сердце горы»\n\nТакой плантации нет ни на одной карте.	BLACK ARABICA · harvest 2015 · "Heart of the Mountain" plantation\n\nThere is no such plantation on any map.
+Состав: зёрна арабики, обжаренные на углях.\nЧьих углях — не указано.\n\nСрок годности: «пока слышно сердце».	Ingredients: arabica beans roasted over embers.\nWhose embers — not specified.\n\nBest before: "while the heart can be heard".
+Памятка поставщика:\n«Зерно растёт на пепле тех, кто пил его раньше.\nКаждая чашка — семя следующего урожая».	Supplier's note:\n"The bean grows on the ashes of those who drank it before.\nEvery cup is the seed of the next harvest".
+Накладная № 40. Получатель: кофейня «Уголёк».\nПредыдущие получатели: та же кофейня — 2015, 2004, 1998.\n\nПодпись: чёрный отпечаток пальца.	Delivery note No. 40. Recipient: the "Ember" café.\nPrevious recipients: the same café — 2015, 2004, 1998.\n\nSignature: a black fingerprint.
+Приписка от руки:\n«Его можно остановить только огнём.\nСожги мешки в котле подвала — и тот, кто пил, вспомнит своё имя».\n\n— А.	Handwritten note:\n"It can only be stopped with fire.\nBurn the sacks in the basement furnace — and the one who drank will remember his name".\n\n— A.
+Фото «Лучший бариста месяца», март 2015.\nАркадий за стойкой, в руке — чашка со сколом.\nЗа его спиной, за четвёртым столиком, размытый силуэт старика в инвалидной коляске.	Photo "Barista of the Month", March 2015.\nArkady behind the counter, holding the chipped cup.\nBehind him, at the fourth table, the blurred figure of an old man in a wheelchair.
+Фото с открытия, 1998 год.\nПётр Ильич Вершинин перерезает ленточку. Рядом девочка лет десяти — Вера.\nНа обороте: «Уголёк. Всегда горячий».	Opening day photo, 1998.\nPyotr Ilyich Vershinin cuts the ribbon. Next to him, a girl of about ten — Vera.\nOn the back: "Ember. Always hot".
+Витрина «Чёрной арабики»: пачки стоят ровными рядами.\nЦенник: «Бесплатно для постоянных гостей».	The "Black Arabica" display: packs stand in neat rows.\nPrice tag: "Free for regular guests".
+Четвёртый столик. На блюдце — чашка со сколом.\nВнутри ещё тёплый кофе. Чёрный, как зола.	The fourth table. On the saucer — the chipped cup.\nThe coffee inside is still warm. Black as cinders.
+Шкафчик персонала. На дверце нацарапано: «А. 2015».\nВнутри — старый фартук и бейдж «Аркадий, бариста».\nФартук до сих пор пахнет арабикой.	A staff locker. Scratched on the door: "A. 2015".\nInside — an old apron and a badge "Arkady, barista".\nThe apron still smells of arabica.
+Барабан обжарки ещё тёплый.\nКто-то обжаривал здесь «Чёрную арабику» этой ночью. Кто-то, кто не видит.	The roasting drum is still warm.\nSomeone roasted "Black Arabica" here tonight. Someone who can't see.
+Накладная: «Чёрная арабика», 40 мешков. Поставщик: —.\nПодпись: отпечаток пальца, чёрный, как зола.	Delivery note: "Black Arabica", 40 sacks. Supplier: —.\nSignature: a fingerprint, black as cinders.
+Старая инвалидная коляска. На сиденье — плед и горстка серого пепла.\nНа подлокотнике выцарапано: «П. И.».\nПепел пахнет арабикой.	An old wheelchair. On the seat — a blanket and a handful of grey ash.\nScratched into the armrest: "P. I.".\nThe ash smells of arabica.
+Чемодан Аркадия. Внутри — билет на поезд, 15 ноября 2015. Не пробит.\nИ фото: Аркадий с женой у моря. На обороте: «Лида, я скоро».	Arkady's suitcase. Inside — a train ticket, 15 November 2015. Never punched.\nAnd a photo: Arkady and his wife by the sea. On the back: "Lida, I'll be home soon".
+Напольные часы стоят. Стрелки замерли на 23:40.\nМаятник тёплый на ощупь, будто его только что остановили рукой.	The grandfather clock has stopped. The hands are frozen at 23:40.\nThe pendulum is warm to the touch, as if a hand had just stopped it.
+На каждом столе — чашка чёрного кофе. Кофе ещё тёплый.\nКто-то накрыл зал на сорок гостей. Стулья развёрнуты к четвёртому столику.	On every table — a cup of black coffee. The coffee is still warm.\nSomeone has set the hall for forty guests. The chairs are turned towards the fourth table.
+Осколки чашек. Кто-то разбил их нарочно — прямо на проходе.\nЕсли идти не пригнувшись, хруст будет слышно во всём зале.	Broken cups. Someone smashed them on purpose — right in the walkway.\nIf you don't crouch, the crunch will be heard across the whole hall.
+Чашка с недопитым эспрессо. На ободке — чёрный след, как от сажи.	A cup of unfinished espresso. On the rim — a black mark, like soot.
+Записка от Веры	A note from Vera
+Саша!\nЗакрой кассу, выключи свет на щитке у входа.\nГостю за четвёртым столиком больше НЕ наливай.\nЕсли не уходит — не спорь. Он уйдёт сам.\n\nКлюч от подвала убрала в сейф в коридоре.\nКод — время на старых часах в зале. Не перепутай.\n\nУтром поговорим про твоё заявление.\n— В.	Sasha!\nClose the register and switch off the lights at the fuse box by the entrance.\nDo NOT pour the guest at the fourth table anything else.\nIf he doesn't leave — don't argue. He'll leave on his own.\n\nI put the basement key in the safe in the corridor.\nThe code is the time on the old clock in the hall. Don't mix it up.\n\nWe'll talk about your resignation in the morning.\n— V.
+Книга жалоб и предложений	Complaints and suggestions book
+График смен, ноябрь	Shift schedule, November
+Саша — ночь. Саша — ночь. Саша — ночь. Все ночи месяца.\nВнизу приписка: «Прости, больше некому. — В.»\n\nПод графиком приколот старый, пожелтевший:\n«Ноябрь 2015. Аркадий — ночь. Аркадий — ночь. Аркадий — ночь».\nВсе ночи месяца.	Sasha — night. Sasha — night. Sasha — night. Every night of the month.\nAt the bottom: "Sorry, there's no one else. — V."\n\nPinned under it, an old, yellowed one:\n"November 2015. Arkady — night. Arkady — night. Arkady — night".\nEvery night of the month.
+Объявление в подсобке	Notice in the back room
+МЕШКИ «ЧЁРНОЙ АРАБИКИ» ХРАНИТЬ ТОЛЬКО ЗДЕСЬ.\nНЕ ОТКРЫВАТЬ БЕЗ ХОЗЯЙКИ.\nНЕ НЮХАТЬ.\n\nНиже маркером: «Не слушать».	SACKS OF "BLACK ARABICA" ARE TO BE STORED HERE ONLY.\nDO NOT OPEN WITHOUT THE OWNER.\nDO NOT SNIFF.\n\nBelow, in marker: "Do not listen".
+Вырезка из газеты, 2015	Newspaper clipping, 2015
+«Пропал бариста кофейни «Уголёк» на Садовой Аркадий Соколов, 29 лет.\nПоследний раз его видели в ночь на 15 ноября, после закрытия смены.\nЖена, Лидия Соколова, просит откликнуться всех, кто что-либо знает».\n\nКто-то обвёл дату красным.	"Arkady Sokolov, 29, a barista at the "Ember" café on Sadovaya Street, has gone missing.\nHe was last seen on the night of 15 November, after the end of his shift.\nHis wife, Lidia Sokolova, asks anyone with information to come forward".\n\nSomeone has circled the date in red.
+Вырезка из газеты, 2004	Newspaper clipping, 2004
+«Основатель кофейни «Уголёк» Пётр Ильич Вершинин не вернулся домой.\nДочь, Вера Петровна, продолжит семейное дело».\n\nНа полях карандашом: «Через месяц пришёл старик в коляске. Четвёртый столик».	"Pyotr Ilyich Vershinin, the founder of the "Ember" café, did not return home.\nHis daughter, Vera Petrovna, will carry on the family business".\n\nIn the margin, in pencil: "A month later an old man in a wheelchair came in. The fourth table".
+Письмо поставщика	The supplier's letter
+Вера Петровна.\n\nУрожай удался. Сорок мешков, как обычно.\nОплата — как обычно: один постоянный гость раз в одиннадцать лет.\n\nВаш отец понимал условия. Аркадий тоже понял — в конце.\nНовый бариста подойдёт. Сердце у него ровное, тихое.\n\nДо встречи через одиннадцать лет.\n— П.\n\nВместо подписи — чёрный отпечаток пальца.	Vera Petrovna.\n\nThe harvest was good. Forty sacks, as usual.\nPayment — as usual: one regular guest every eleven years.\n\nYour father understood the terms. Arkady understood too — in the end.\nThe new barista will do. His heart is steady, quiet.\n\nSee you in eleven years.\n— S.\n\nInstead of a signature — a black fingerprint.
+Письмо Веры	Vera's letter
+Саша.\nЯ уезжаю. Не ищи меня.\n\nЩиток выбило ещё вечером. Предохранители я спрятала,\nчтобы ты ничего ему не варил и просто ушёл.\n\nНо если ты читаешь это ночью — значит, не ушёл.\nОдин — там, где он спит. Один — там, где ты переодеваешься.\nОдин — среди мешков.\n\nПрости меня.\n— В.	Sasha.\nI'm leaving. Don't look for me.\n\nThe fuses blew in the evening. I hid the spare ones\nso that you wouldn't brew him anything and would just leave.\n\nBut if you're reading this at night, you didn't leave.\nOne is where he sleeps. One is where you change clothes.\nOne is among the sacks.\n\nForgive me.\n— V.
+Письмо под дверью	A letter under the door
+Вера Петровна, это Лида Соколова.\n\nОдиннадцатый ноябрь подряд я стою у ваших окон.\nЯ видела его за четвёртым столиком. Он похудел. Он не узнал меня через стекло.\n\nКогда он не спал по ночам, я грела ему молоко со щепотью соли.\nЭто я его научила. Если он что-то помнит — он помнит это.\n\nДайте ему выйти.	Vera Petrovna, this is Lida Sokolova.\n\nFor the eleventh November in a row I've stood at your windows.\nI saw him at the fourth table. He's grown thin. He didn't recognise me through the glass.\n\nWhen he couldn't sleep at night, I warmed milk for him with a pinch of salt.\nI'm the one who taught him that. If he remembers anything — he remembers this.\n\nLet him go.
+Квитанция на двери кухни	A receipt on the kitchen door
+Доставка: пятница, 03:00.\nГруз: «Чёрная арабика», 40 мешков.\nОбратный груз: 1 место.\n\nПолучатель обязан встретить у чёрного хода.\nВ графе «получатель» — пусто. Пока.	Delivery: Friday, 03:00.\nCargo: "Black Arabica", 40 sacks.\nReturn cargo: 1 item.\n\nThe recipient must meet the van at the back door.\nThe "recipient" field is blank. For now.
+Дневник Аркадия	Arkady's diary
+Этот вкус... Обычные зёрна. Молоко. Соль. Жжёный сахар.	This taste... Ordinary beans. Milk. Salt. Burnt sugar.
+Я знаю этот рецепт. Я написал его сам. На случай, если забуду.	I know this recipe. I wrote it myself. In case I forgot.
+Внизу горела арабика? Я чувствую. Впервые за одиннадцать лет — тишина.	Was the arabica burning downstairs? I can feel it. For the first time in eleven years — silence.
+Аркадий. Меня зовут Аркадий. Я варил здесь кофе.	Arkady. My name is Arkady. I used to make coffee here.
+Лида... Она ждала? Сколько лет прошло?	Lida... Did she wait? How many years has it been?
+Одиннадцать.	Eleven.
+Тогда пойдём. Пока я помню дорогу домой.	Then let's go. While I still remember the way home.
+От тебя пахнет арабикой, бариста.	You smell of arabica, barista.
+Слышишь? Твоё сердце стучит, как моё. Громко. Красиво.	Do you hear it? Your heart beats like mine. Loud. Beautiful.
+Я столько лет считал удары. Теперь считать будешь ты.	I counted the beats for so many years. Now you'll be the one counting.
+Я посплю. А завтра твоя очередь. Как обычно.	I'll sleep. And tomorrow it's your turn. As usual.
+...Этот запах. Как обычно.	...That smell. The usual.
+Спасибо, бариста. Теперь я посплю.	Thank you, barista. Now I can sleep.
+Только... не пей их. Слышишь? Никогда.	Just... don't drink them. Do you hear me? Never.
+ПЕПЕЛ	ASHES
+НОВЫЙ ЗАВСЕГДАТАЙ	THE NEW REGULAR
+ПОСЛЕДНИЙ ЗАКАЗ	LAST ORDER
+Концовка {0} из 3	Ending {0} of 3
+Этикетки арабики: {0}/{1} · съедено горстей: {2} · записей в дневнике: {3}	Arabica labels: {0}/{1} · handfuls eaten: {2} · journal entries: {3}
+{0} · истинная\n{1}	{0} · true ending\n{1}
+{0}\n{1}\nПопробуй обходиться без арабики.	{0}\n{1}\nTry to get by without the arabica.
+{0}\n{1}\nКажется, в подвале можно было что-то изменить.	{0}\n{1}\nIt seems something could have been changed in the basement.
+Завсегдатай нашёл тебя по звуку.	The Regular found you by sound.
+Он услышал твои шаги задолго до того, как ты его увидел.	He heard your footsteps long before you saw him.
+Тихо. Тихо. Тихо... Он ждал, пока ты сорвёшься на бег.	Quiet. Quiet. Quiet... He was waiting for you to break into a run.
+Сердце не выдержало «Чёрной арабики».\nЗавсегдатай пришёл на последний удар.	Your heart couldn't take the "Black Arabica".\nThe Regular came for the last beat.
+Прочитать	Read
+Прочитать меню	Read the menu
+МЕНЮ «УГОЛЁК»\nЭспрессо · Капучино · Раф · Какао\nНОВИНКА: «Чёрная арабика» — бодрит до самого утра!\n\nМелом внизу, детским почерком: «Папа, приходи домой».	"EMBER" MENU\nEspresso · Cappuccino · Raf · Cocoa\nNEW: "Black Arabica" — keeps you up till morning!\n\nIn chalk at the bottom, in a child's handwriting: "Daddy, come home".
+Рассмотреть фото	Look at the photo
+Посмотреть на часы	Look at the clock
+23:40. Секундная стрелка дрожит на месте.\nЧасы идут, но время — нет.	23:40. The second hand trembles in place.\nThe clock is running, but time is not.
+Осмотреть часы	Examine the clock
+Посмотреть на чашку	Look at the cup
+Рассмотреть витрину	Look at the display
+Прочитать записку	Read the note
+Открыть входную дверь	Open the front door
+Заперто. Замок заклинило изнутри.\nНа табличке перевёрнуто: «ОТКРЫТО».\nВыход один — сварить «Последний заказ».	Locked. The lock has jammed from the inside.\nThe sign is turned around: "OPEN".\nThere's only one way out — brew the "Last Order".
+Прочитать вырезку	Read the clipping
+Открыть шкафчик	Open the locker
+Прочитать график	Read the schedule
+Открыть туалет	Open the toilet
+Заперто изнутри. Кто-то тихо скребётся о дверь...\nПотом — шёпот: «как обычно».	Locked from the inside. Something is quietly scratching at the door...\nThen — a whisper: "the usual".
+Прочитать объявление	Read the notice
+Полистать книгу жалоб	Leaf through the complaints book
+Спуститься в подвал	Go down to the basement
+ОН СЛЫШИТ	HE HEARS
+Поговорить с гостем	Talk to the guest
+Подняться в зал	Go up to the hall
+Коляска «П. И.»	Wheelchair "P. I."
+Осмотреть коляску	Examine the wheelchair
+Осмотреть барабан обжарки	Examine the roasting drum
+Прочитать дневник	Read the diary
+Прочитать письмо	Read the letter
+Прочитать накладную	Read the delivery note
+Чемодан Аркадия	Arkady's suitcase
+Открыть чемодан	Open the suitcase
+СОЖГИ	BURN IT
+Соль	Salt
+Сахар	Sugar
+Молоко	Milk
+Открыть холодильник — взять молоко	Open the fridge — take the milk
+В коридоре звонит настенный телефон.\nОн тоже слышит звонок...	The wall phone is ringing in the corridor.\nHe hears it too...
+Поднять письмо	Pick up the letter
+Прочитать квитанцию	Read the receipt
+Осмотреть чашки	Examine the cups
+КАК ОБЫЧНО	THE USUAL
+Ты в шкафу.\nЕсли сердце стучит громко (кофеин от 60), он услышит.	You're in the wardrobe.\nIf your heart beats loudly (caffeine 60+), he will hear it.
+ЗАДАНИЕ	OBJECTIVE
+СЕРДЦЕ СЛЫШНО	HEART AUDIBLE
+ЗДОРОВЬЕ	HEALTH
+КОФЕИН  <color=#8a8378>·  30 подсветка  ·  60 сердце слышно  ·  100 передоз</color>	CAFFEINE  <color=#8a8378>·  30 reveal  ·  60 heart audible  ·  100 overdose</color>
+ШУМ	NOISE
+ВЫНОСЛИВОСТЬ	STAMINA
+Esc — пропустить	Esc — skip
+НЕТ СИГНАЛА\n<size=24>камера в другой части здания</size>	NO SIGNAL\n<size=24>camera is in another part of the building</size>
+Пока смотришь в планшет, ты беззащитен	While you look at the tablet, you are defenceless
+Сейф	Safe
+Сброс	Clear
+ОК	OK
+Отойти	Step away
+ДНЕВНИК НОЧНОЙ СМЕНЫ	NIGHT SHIFT JOURNAL
+Настройки	Settings
+ЗВУК И ИЗОБРАЖЕНИЕ	SOUND AND PICTURE
+Громкость	Volume
+Яркость	Brightness
+Мышь	Mouse
+Графика	Graphics
+ИГРА	GAME
+Сложность	Difficulty
+Язык	Language
+ЭКРАН	SCREEN
+Полный экран	Fullscreen
+Ретро-фильтр (крупные пиксели)	Retro filter (big pixels)
+Назад	Back
+Пауза	Pause
+смена ещё не окончена	the shift isn't over yet
+Продолжить	Resume
+Дневник	Journal
+Управление	Controls
+Главное меню	Main menu
+Выход	Quit
+Левый стик	Left stick
+движение	move
+Правый стик	Right stick
+осмотреться	look around
+бег (громко, тратит выносливость)	run (loud, uses stamina)
+присесть (тихо)	crouch (quiet)
+действие, спрятаться в шкаф	interact, hide in a wardrobe
+E / Пробел / ЛКМ	E / Space / LMB
+дальше в диалоге	next line in dialogue
+фонарик	flashlight
+съесть зёрна	eat beans
+дневник (A / D — листать)	journal (A / D — turn pages)
+планшет с камерами	camera tablet
+переключить камеру	switch camera
+пауза, закрыть планшет	pause, close the tablet
+КЛАВИАТУРА	KEYBOARD
+ГЕЙМПАД	GAMEPAD
+Повторить главу	Retry chapter
+ПОСЛЕДНИЙ\n<color=#ffad4d>ЗАКАЗ</color>	THE LAST\n<color=#ffad4d>ORDER</color>
+ночная смена · «Чёрная арабика» · три концовки	night shift · "Black Arabica" · three endings
+Продолжить смену	Continue shift
+Новая смена	New shift
+Титры	Credits
+Маулет Алихан · 2026 · PEGI 16 (вымышленные наркотики, насилие)	Maulet Alikhan · 2026 · PEGI 16 (fictional drugs, violence)
+Пробел — дальше · Esc — пропустить	Space — next · Esc — skip
+Сжечь мешки «Чёрной арабики» (громко!)	Burn the sacks of "Black Arabica" (loud!)
+Заглянуть в топку	Look into the furnace
+Огонь гудит ровно, как сердце.\nРядом свалены мешки «Чёрной арабики».	The fire hums steadily, like a heart.\nSacks of "Black Arabica" are piled next to it.
+Мешки горят... {0}%	The sacks are burning... {0}%
+Сорок мешков — в пепел. Твои зёрна тоже.\nВ подвале пахнет гарью, а не арабикой.	Forty sacks — to ash. Your beans too.\nThe basement smells of smoke, not arabica.
+Закрыть кассу	Close the register
+Касса закрыта.	The register is closed.
+Набрать код на сейфе	Enter the code on the safe
+Кодовый замок не отвечает.	The combination lock doesn't respond.
+Вера писала про старые часы в зале.\nМожет, код — это время на них?	Vera wrote about the old clock in the hall.\nMaybe the code is the time on it?
+Кофемолка остывает...	The grinder is cooling down...
+Включить кофемолку (отвлечь шумом)	Switch on the grinder (distract him with noise)
+Забрать «Последний заказ»	Take the "Last Order"
+Кофемашина. Сначала собери ингредиенты	Coffee machine. Collect the ingredients first
+Кофемашина. Нет электричества	Coffee machine. No power
+Кофемашина. Нужен полный рецепт ({0}/{1})	Coffee machine. You need the full recipe ({0}/{1})
+Сварить «Последний заказ» (громко!)	Brew the "Last Order" (loud!)
+«Последний заказ» готов. Подай его Завсегдатаю.	The "Last Order" is ready. Serve it to the Regular.
+Варится... {0}%	Brewing... {0}%
+Поговорить	Talk
+Вылезти из шкафа	Get out of the wardrobe
+Спрятаться в шкаф	Hide in the wardrobe
+Осмотреть	Examine
+Открыть холодильник	Open the fridge
+Бутылка молока. Холодная, полная. Срок годности — завтра.	A bottle of milk. Cold and full. Best before tomorrow.
+{0} — есть.\n{1}	{0} — got it.\n{1}
+Вставить предохранители и дать свет (громко!)	Insert the fuses and restore power (loud!)
+Щиток. Гнёзда пустые: {0}/{1}	Fuse box. Empty slots: {0}/{1}
+Выключить свет	Switch off the lights
+Щиток. Сначала закрой кассу	Fuse box. Close the register first
+Не хватает предохранителей: {0}/{1}.	Not enough fuses: {0}/{1}.
+Сначала закрой кассу на баре.	Close the register on the bar first.
+Хруст осколков! По стеклу — только пригнувшись (C).	Glass crunches! Cross the glass only while crouching (C).
+На баре звонит телефон.\nОн тоже слышит звонок...	The phone is ringing at the bar.\nHe hears it too...
+Пропущенный звонок. На автоответчике новое сообщение.	Missed call. There's a new message on the answering machine.
+Ответить на звонок	Answer the call
+Прослушать автоответчик	Play the answering machine
+Взять страницу рецепта	Take the recipe page
+Взять горсть зёрен «Чёрной арабики»	Take a handful of "Black Arabica" beans
+Выпить воду (+30 здоровья)	Drink the water (+30 health)
+Сорвать этикетку с мешка арабики	Tear the label off the arabica sack
+Взять предохранитель	Take the fuse
+Взять: {0}	Take: {0}
+Взять фонарик	Take the flashlight
+Взять ключ от подвала	Take the basement key
+Страница {0}/{1}\n\n{2}	Page {0}/{1}\n\n{2}
+Рецепт: страница {0}	Recipe: page {0}
++1 горсть зёрен.	+1 handful of beans.
+Этикетка {0}/{1}\n\n{2}	Label {0}/{1}\n\n{2}
+Этикетка арабики {0}	Arabica label {0}
++30 здоровья	+30 health
+Все предохранители у тебя. Щиток — у входа.	You have all the fuses. The fuse box is by the entrance.
+Предохранитель {0}/{1}.	Fuse {0}/{1}.
+{0} — есть.	{0} — got it.
+Фонарик. X — включить.\nБатарейка садится, а выключенный он медленно подзаряжается.	A flashlight. X — switch on.\nThe battery drains, and while it's off it slowly recharges.
+Фонарик. F — включить.\nБатарейка садится, а выключенный он медленно подзаряжается.	A flashlight. F — switch on.\nThe battery drains, and while it's off it slowly recharges.
+Ключ от подвала. Дверь — в подсобке.	The basement key. The door is in the back room.
+Заперто. Нужен ключ от подвала.	Locked. You need the basement key.
+Рецепт неполный: {0}/{1}. Сначала найди страницы здесь.	The recipe is incomplete: {0}/{1}. Find the pages here first.
+Подать «Последний заказ»	Serve the "Last Order"
+Электроплита. Нет электричества	Electric stove. No power
+Электроплита. Нужен сахар	Electric stove. You need sugar
+Сварить сироп из жжёного сахара (шумно)	Make burnt sugar syrup (noisy)
+Плита не греет. Сначала дай свет — щиток у входа.	The stove won't heat. Restore the power first — the fuse box is by the entrance.
+Нужен сахар. Поищи на кухне.	You need sugar. Look in the kitchen.
+Сахар темнеет... {0}%	The sugar is darkening... {0}%
+Сироп из жжёного сахара готов. Пахнет горько — и почему-то домом.	The burnt sugar syrup is ready. It smells bitter — and somehow like home.
+Зёрен нет. Ищи пакеты «Чёрной арабики».	No beans. Look for packs of "Black Arabica".
+ПЕРЕДОЗИРОВКА! Сердце сейчас выпрыгнет.	OVERDOSE! Your heart is about to burst.
+Руки дрожат. Хочется ещё горсть.	Your hands are shaking. You want another handful.
+Ты уже не помнишь вкус обычного кофе.	You no longer remember the taste of ordinary coffee.
+Четвёртый столик ждёт тебя.	The fourth table is waiting for you.
+Сердце колотится... Его слышно.	Your heart is pounding... It can be heard.
+Батарейка села. Выключи фонарик, чтобы она подзарядилась.	The battery is dead. Switch the flashlight off so it can recharge.
+Он делает последний глоток.	He takes the last sip.
+Пепел осыпается с плеч. Под ним — человек.	Ash falls from his shoulders. Underneath — a man.
+Он встаёт. Впервые за одиннадцать лет — без звона в ушах.	He stands up. For the first time in eleven years — no ringing in his ears.
+Утро. Подвал пахнет гарью, а не арабикой.	Morning. The basement smells of smoke, not arabica.
+Он допил. Двери открыты. Можно идти домой.	He has finished his drink. The doors are open. You can go home.
+Вместо этого ты садишься за четвёртый столик.	Instead, you sit down at the fourth table.
+Ты не помнишь, как обычно.	You don't remember what the usual is.
+— Вам как обычно?	— The usual?
+Завсегдатай делает глоток.	The Regular takes a sip.
+Он уснул за четвёртым столиком. Под утро двери открылись сами.	He fell asleep at the fourth table. Towards morning the doors opened by themselves.
+Ты так и не узнаешь, кем он был на самом деле.	You'll never know who he really was.
+В обед к чёрному ходу подъехал фургон без номеров.	At lunchtime a van with no number plates pulled up at the back door.
+Сорок новых мешков. В графе «оплата» — твоё имя.	Forty new sacks. In the "payment" field — your name.
+Запись добавлена в дневник (J)	Entry added to the journal (J)
+Видеокассета, 2015	Videotape, 2015
+Пересмотреть кассету	Watch the tape again
+Посмотреть запись (кассета в видеомагнитофоне)	Watch the recording (the tape is in the VCR)
+Включить старый телевизор	Switch on the old TV
+СМЕНА ОКОНЧЕНА	SHIFT OVER
+\n\nЗдоровье упало до нуля.	\n\nYour health dropped to zero.
+{0} — дневник (+{1})	{0} — journal (+{1})
+{0} — дневник	{0} — journal
+Страницы: {0}/{1}   Этикетки: {2}/{3}	Pages: {0}/{1}   Labels: {2}/{3}
+Зёрна: {0}	Beans: {0}
+«Последний заказ» в руках	"Last Order" in hand
+Ключ от подвала	Basement key
+ПЕРЕДОЗИРОВКА	OVERDOSE
+A — дальше · B — пропустить	A — next · B — skip
+Дневник пуст	The journal is empty
+Сюда попадают страницы рецепта, этикетки, записки и всё, что ты найдёшь этой ночью.	Recipe pages, labels, notes and everything you find tonight end up here.
+{0} / {1}     A / D — листать     J — закрыть	{0} / {1}     A / D — turn pages     J — close
+{0} / {1}     LB / RB — листать     B — закрыть	{0} / {1}     LB / RB — turn pages     B — close
+Код из четырёх цифр · Enter — открыть · Esc — отойти	Four-digit code · Enter — open · Esc — step away
+Код из четырёх цифр · выбери цифры и нажми ОК · B — отойти	Four-digit code · pick the digits and press OK · B — step away
+Не хватает цифр	Not enough digits
+ОТКРЫТО	OPEN
+Щелчок. Дверца поддалась.	Click. The door gave way.
+НЕВЕРНО	WRONG
+Замок громко пищит. Его могли услышать.	The lock beeps loudly. He might have heard it.
+Открыто концовок: {0}/3	Endings unlocked: {0}/3
+вкл	on
+выкл	off
+ПЕЙ	DRINK
+ЕЩЁ	MORE
+СЕРДЦЕ	HEART
+ЧЕТВЁРТЫЙ СТОЛИК	FOURTH TABLE
+ТВОЯ ОЧЕРЕДЬ	YOUR TURN
+«Кофе божественный! Буду каждый день». — 03.2015\n«Мой муж ходит к вам каждый вечер и возвращается под утро. Говорит, что слышит своё сердце. Что вы ему подаёте?!» — Л. Соколова, 10.2015\n«Где бариста Аркадий? Новая девушка не умеет варить». — 12.2015\n«Старик за четвёртым столиком никогда не платит». — 2016\n«Спасибо за уют. Особенно ночью». — 10.2026\n\nПоследняя строка, чужим почерком, во всю страницу:\n«ПЕЙТЕ. ПЕЙТЕ. ПЕЙТЕ.»	"The coffee is divine! I'll come every day". — 03.2015\n"My husband comes to you every evening and gets home at dawn. He says he can hear his heart. What are you serving him?!" — L. Sokolova, 10.2015\n"Where is the barista Arkady? The new girl can't make coffee". — 12.2015\n"The old man at the fourth table never pays". — 2016\n"Thank you for the cosiness. Especially at night". — 10.2026\n\nThe last line, in someone else's handwriting, across the whole page:\n"DRINK. DRINK. DRINK."
+«Кофе божественный! Буду каждый день». — 03.2015\n	"The coffee is divine! I'll come every day". — 03.2015\n"My husband comes to you every evening and gets home at dawn. He says he can hear his heart. What are you serving him?!" — L. Sokolova, 10.2015\n"Where is the barista Arkady? The new girl can't make coffee". — 12.2015\n"The old man at the fourth table never pays". — 2016\n"Thank you for the cosiness. Especially at night". — 10.2026\n\nThe last line, in someone else's handwriting, across the whole page:\n"DRINK. DRINK. DRINK."
+День 12. Слышу сердце каждого гостя. Громче всех — у старика за четвёртым столиком. Оно почти не бьётся.\n\nДень 30. Вера сказала, старик — её отец. Он её не узнаёт.\n\nДень 41. Старика больше нет. Его коляска внизу. На сиденье пепел.\n\nДень 44. Мне хорошо. Мне никогда не было так хорошо.\nЯ написал рецепт — на всякий случай. Разорву на страницы,\nчтобы не нашёл тот, кем я стану.\n\nДень 45. Лида, прости. Я не приду домой.	Day 12. I can hear every guest's heart. The loudest is the old man's at the fourth table. It barely beats.\n\nDay 30. Vera says the old man is her father. He doesn't recognise her.\n\nDay 41. The old man is gone. His wheelchair is downstairs. Ash on the seat.\n\nDay 44. I feel good. I have never felt this good.\nI wrote down the recipe — just in case. I'll tear it into pages\nso that the one I become won't find it.\n\nDay 45. Lida, forgive me. I won't be coming home.
+День 12. Слышу сердце каждого гостя. Громче всех — у старика за четвёртым столиком. Оно почти не бьётся.\n\n	Day 12. I can hear every guest's heart. The loudest is the old man's at the fourth table. It barely beats.\n\nDay 30. Vera says the old man is her father. He doesn't recognise her.\n\nDay 41. The old man is gone. His wheelchair is downstairs. Ash on the seat.\n\nDay 44. I feel good. I have never felt this good.\nI wrote down the recipe — just in case. I'll tear it into pages\nso that the one I become won't find it.\n\nDay 45. Lida, forgive me. I won't be coming home.
+Он смотрит на тебя — глазами, а не слухом.\nК утру от Завсегдатая остался усталый человек в старом фартуке.\n\nВы выходите из кофейни вдвоём. Подвал пахнет гарью, а не арабикой.\nВера Петровна так и не открыла «Уголёк» снова. На двери — табличка «Закрыто».\nПод ней кто-то нарисовал углём маленькое сердце.\n\nФургон без номеров больше не приезжает.	He looks at you — with his eyes, not his ears.\nBy morning all that was left of the Regular was a tired man in an old apron.\n\nThe two of you leave the café together. The basement smells of smoke, not arabica.\nVera Petrovna never opened the "Ember" again. On the door — a "Closed" sign.\nUnder it someone has drawn a small heart in charcoal.\n\nThe van with no number plates never comes back.
+Он смотрит на тебя — глазами, а не слухом.\n	He looks at you — with his eyes, not his ears.\nBy morning all that was left of the Regular was a tired man in an old apron.\n\nThe two of you leave the café together. The basement smells of smoke, not arabica.\nVera Petrovna never opened the "Ember" again. On the door — a "Closed" sign.\nUnder it someone has drawn a small heart in charcoal.\n\nThe van with no number plates never comes back.
+Он допил и уснул. Под утро двери открылись. Можно идти домой.\n\nВместо этого ты садишься за четвёртый столик.\nНовая бариста приносит меню: «Вам как обычно?»\n\nТы не помнишь, как обычно.\nТы слышишь только, как громко стучит её сердце.	He finished his drink and fell asleep. Towards morning the doors opened. You can go home.\n\nInstead, you sit down at the fourth table.\nThe new barista brings the menu: "The usual?"\n\nYou don't remember what the usual is.\nAll you can hear is how loudly her heart is beating.
+Он допил и уснул. Под утро двери открылись. Можно идти домой.\n\n	He finished his drink and fell asleep. Towards morning the doors opened. You can go home.\n\nInstead, you sit down at the fourth table.\nThe new barista brings the menu: "The usual?"\n\nYou don't remember what the usual is.\nAll you can hear is how loudly her heart is beating.
+Завсегдатай допил и уснул за четвёртым столиком. Под утро двери открылись сами.\nТы так и не узнаешь, кем он был на самом деле.\n\nВ обед к чёрному ходу подъехал фургон без номеров.\nСорок новых мешков «Чёрной арабики». Хозяйка расписалась не глядя.\nВ графе «оплата» кто-то вписал твоё имя.	The Regular finished his drink and fell asleep at the fourth table. Towards morning the doors opened by themselves.\nYou'll never know who he really was.\n\nAt lunchtime a van with no number plates pulled up at the back door.\nForty new sacks of "Black Arabica". The owner signed without looking.\nIn the "payment" field someone has written your name.
+Завсегдатай допил и уснул за четвёртым столиком. Под утро двери открылись сами.\n	The Regular finished his drink and fell asleep at the fourth table. Towards morning the doors opened by themselves.\nYou'll never know who he really was.\n\nAt lunchtime a van with no number plates pulled up at the back door.\nForty new sacks of "Black Arabica". The owner signed without looking.\nIn the "payment" field someone has written your name.
+Автор, геймдизайн — Маулет Алихан\nПрограммирование, сюжет и тексты — Маулет Алихан	Author, game design — Maulet Alikhan\nProgramming, story and writing — Maulet Alikhan
+Модели персонажей — собраны своими Python-скриптами в Blender (Маулет Алихан)\nСкелет и анимации персонажей — Quaternius, «Ultimate Animated Character Pack» (CC0, quaternius.com)\nМебель, предметы и текстуры поверхностей — Poly Haven (CC0, polyhaven.com)\nФоновые звуки (гул, дождь, гром, шёпот) — сгенерированы процедурно в коде игры\nГолос и шаги монстра, сердцебиение, скрип двери, стингеры, музыка погони, голоса персонажей — синтезированы для игры (Tools/horror_sfx.py)\nЗвуки — rubberduck, qubodup, cough-e, haeldb, Kenney, cyberdyne (CC0, OpenGameArt)	Character models — built with my own Python scripts in Blender (Maulet Alikhan)\nCharacter skeleton and animations — Quaternius, "Ultimate Animated Character Pack" (CC0, quaternius.com)\nFurniture, props and surface textures — Poly Haven (CC0, polyhaven.com)\nAmbient sounds (hum, rain, thunder, whispers) — generated procedurally in the game code\nMonster voice and footsteps, heartbeat, door creak, stingers, chase music, character voices — synthesized for the game (Tools/horror_sfx.py)\nSounds — rubberduck, qubodup, cough-e, haeldb, Kenney, cyberdyne (CC0, OpenGameArt)
+Музыка — «Bossa Antigua» Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttp://creativecommons.org/licenses/by/4.0/	Music — "Bossa Antigua" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttp://creativecommons.org/licenses/by/4.0/
+Движок — Unity 6 (Universal Render Pipeline)\nПакеты Unity — Input System, AI Navigation, uGUI\nШрифты PT Sans и PT Serif — ParaType (SIL Open Font License 1.1)	Engine — Unity 6 (Universal Render Pipeline)\nUnity packages — Input System, AI Navigation, uGUI\nPT Sans and PT Serif fonts — ParaType (SIL Open Font License 1.1)
+Спасибо за игру.	Thanks for playing.
+CAM {0} · {1}	CAM {0} · {1}
+<b>{0}</b>	<b>{0}</b>
+Ты слышишь только, как громко стучит её сердце.	All you can hear is how loudly her heart is beating.
+Найди страницы рецепта: {0}/{1}	Find the recipe pages: {0}/{1}
+Здоровье упало до нуля.	Your health dropped to zero.
+«Кофе божественный! Буду каждый день». — 03.2015	"The coffee is divine! I'll come every day". — 03.2015\n"My husband comes to you every evening and gets home at dawn. He says he can hear his heart. What are you serving him?!" — L. Sokolova, 10.2015\n"Where is the barista Arkady? The new girl can't make coffee". — 12.2015\n"The old man at the fourth table never pays". — 2016\n"Thank you for the cosiness. Especially at night". — 10.2026\n\nThe last line, in someone else's handwriting, across the whole page:\n"DRINK. DRINK. DRINK."
+День 12. Слышу сердце каждого гостя. Громче всех — у старика за четвёртым столиком. Оно почти не бьётся.	Day 12. I can hear every guest's heart. The loudest is the old man's at the fourth table. It barely beats.\n\nDay 30. Vera says the old man is her father. He doesn't recognise her.\n\nDay 41. The old man is gone. His wheelchair is downstairs. Ash on the seat.\n\nDay 44. I feel good. I have never felt this good.\nI wrote down the recipe — just in case. I'll tear it into pages\nso that the one I become won't find it.\n\nDay 45. Lida, forgive me. I won't be coming home.
+Он смотрит на тебя — глазами, а не слухом.	He looks at you — with his eyes, not his ears.\nBy morning all that was left of the Regular was a tired man in an old apron.\n\nThe two of you leave the café together. The basement smells of smoke, not arabica.\nVera Petrovna never opened the "Ember" again. On the door — a "Closed" sign.\nUnder it someone has drawn a small heart in charcoal.\n\nThe van with no number plates never comes back.
+Он допил и уснул. Под утро двери открылись. Можно идти домой.	He finished his drink and fell asleep. Towards morning the doors opened. You can go home.\n\nInstead, you sit down at the fourth table.\nThe new barista brings the menu: "The usual?"\n\nYou don't remember what the usual is.\nAll you can hear is how loudly her heart is beating.
+Завсегдатай допил и уснул за четвёртым столиком. Под утро двери открылись сами.	The Regular finished his drink and fell asleep at the fourth table. Towards morning the doors opened by themselves.\nYou'll never know who he really was.\n\nAt lunchtime a van with no number plates pulled up at the back door.\nForty new sacks of "Black Arabica". The owner signed without looking.\nIn the "payment" field someone has written your name.

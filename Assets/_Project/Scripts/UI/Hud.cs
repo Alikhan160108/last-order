@@ -12,6 +12,8 @@ namespace LastOrder
         [SerializeField] RectTransform caffeineFill;
         [SerializeField] Image caffeineFillImage;
         [SerializeField] RectTransform noiseFill;
+        [SerializeField] RectTransform staminaFill;
+        [SerializeField] Image staminaFillImage;
 
         [Header("Тексты")]
         [SerializeField] Text objectiveText;
@@ -21,6 +23,7 @@ namespace LastOrder
         [SerializeField] Text beansText;
         [SerializeField] Text keyText;
         [SerializeField] Text heartText;
+        [SerializeField] Text batteryText;
 
         [Header("Панели")]
         [SerializeField] GameObject hudRoot;
@@ -53,7 +56,7 @@ namespace LastOrder
         public void Flash(string text, float seconds)
         {
             if (flashText == null) return;
-            flashText.text = text;
+            flashText.text = Loc.T(text);
             flashText.enabled = true;
             flashText.rectTransform.anchoredPosition = new Vector2(Random.Range(-500f, 500f), Random.Range(-250f, 250f));
             flashUntil = Time.unscaledTime + seconds;
@@ -61,12 +64,13 @@ namespace LastOrder
 
         public void ShowMessage(string text, float seconds)
         {
-            messageText.text = text;
+            messageText.text = Loc.T(text);
             messageUntil = Time.time + seconds;
         }
 
         public void ShowNote(string text)
         {
+            text = Loc.T(text);
             noteText.text = text;
             notePanel.SetActive(true);
             FitNote();
@@ -98,7 +102,8 @@ namespace LastOrder
             if (glow != null) glow.sizeDelta = panel.sizeDelta + new Vector2(40f, 40f);
         }
 
-        public void SetPrompt(string text) => promptText.text = text ?? "";
+        public void SetPrompt(string text) =>
+            promptText.text = string.IsNullOrEmpty(text) ? "" : $"<color=#ffb347>[{Controls.Hint("E", "A")}]</color>  {Loc.T(text)}";
 
         public void SetHidden(bool hidden) => hiddenOverlay.SetActive(hidden);
 
@@ -111,31 +116,44 @@ namespace LastOrder
             crosshair.SetActive(!SecurityTablet.IsOpen);
             if (flashText != null && flashText.enabled && Time.unscaledTime > flashUntil) flashText.enabled = false;
             if (journalHint != null)
-                journalHint.text = GameSession.UnreadJournal > 0 ? $"J — дневник (+{GameSession.UnreadJournal})" : GameSession.Journal.Count > 0 ? "J — дневник" : "";
+            {
+                string key = Controls.Hint("J", "↑");
+                journalHint.text = GameSession.UnreadJournal > 0 ? Loc.T($"{key} — дневник (+{GameSession.UnreadJournal})") : GameSession.Journal.Count > 0 ? Loc.T($"{key} — дневник") : "";
+            }
 
             if (Time.time > messageUntil) messageText.text = "";
             if (notePanel.activeSelf && Time.time > noteUntil) notePanel.SetActive(false);
-            if (director != null) objectiveText.text = director.CurrentObjective();
+            if (director != null) objectiveText.text = Loc.T(director.CurrentObjective());
 
             SetFill(healthFill, GameSession.Health / GameSession.MaxHealth);
             float caffeine01 = GameSession.Caffeine / CaffeineSystem.OverdoseLevel;
             SetFill(caffeineFill, caffeine01);
             caffeineFillImage.color = GameSession.Caffeine >= CaffeineSystem.HeartbeatThreshold ? Danger : Amber;
 
-            pagesText.text = $"Страницы: {GameSession.Pages}/{GameSession.TotalPages}   Этикетки: {GameSession.Labels}/{GameSession.TotalLabels}";
-            beansText.text = $"Зёрна: {GameSession.Beans}";
-            keyText.text = GameSession.HasBasementKey ? "Ключ от подвала" : "";
-            if (GameSession.HasDrink) keyText.text = "«Последний заказ» в руках";
+            pagesText.text = Loc.T($"Страницы: {GameSession.Pages}/{GameSession.TotalPages}   Этикетки: {GameSession.Labels}/{GameSession.TotalLabels}");
+            beansText.text = Loc.T($"Зёрна: {GameSession.Beans}");
+            keyText.text = GameSession.HasDrink ? Loc.T("«Последний заказ» в руках") : GameSession.HasBasementKey ? Loc.T("Ключ от подвала") : "";
 
             if (player == null) return;
             SetFill(noiseFill, player.NoiseLevel01);
+            SetFill(staminaFill, player.Stamina01);
+            if (staminaFillImage != null) staminaFillImage.color = player.IsWinded ? Danger : new Color(0.62f, 0.78f, 0.9f);
+            if (batteryText != null)
+            {
+                var light = player.Flashlight;
+                string state = light != null && light.IsOn ? " · " + Loc.T("вкл") : "";
+                batteryText.text = Flashlight.Owned
+                    ? $"{Controls.Hint("F", "X")} — {Loc.T("фонарик")} {Mathf.RoundToInt(Flashlight.Battery * 100f)}%{state}"
+                    : "";
+                batteryText.color = Flashlight.Battery < Flashlight.LowBattery ? Danger : new Color(0.75f, 0.72f, 0.66f);
+            }
 
             if (heart == null) heart = player.GetComponent<Heartbeat>();
             bool audible = heart != null && heart.AudibleToMonster;
             heartText.enabled = audible;
             if (audible)
             {
-                heartText.text = player.Caffeine.Overdosed ? "ПЕРЕДОЗИРОВКА" : "СЕРДЦЕ СЛЫШНО";
+                heartText.text = Loc.T(player.Caffeine.Overdosed ? "ПЕРЕДОЗИРОВКА" : "СЕРДЦЕ СЛЫШНО");
                 heartText.transform.localScale = Vector3.one * (1f + heart.Pulse * 0.15f);
             }
 

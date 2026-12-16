@@ -14,7 +14,7 @@ namespace LastOrder
         public void Damage(float amount, bool playSound = true)
         {
             if (IsDead || amount <= 0f) return;
-            GameSession.Health = Mathf.Max(0f, GameSession.Health - amount);
+            GameSession.Health = Mathf.Max(0f, GameSession.Health - amount * GameSettings.DamageScale);
             LastDamageTime = Time.time;
             if (playSound && voiceSource != null) voiceSource.PlayClip(AudioLibrary.PlayerHurt);
 

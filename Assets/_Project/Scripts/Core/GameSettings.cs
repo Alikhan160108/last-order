@@ -14,8 +14,12 @@ namespace LastOrder
         const string RetroKey = "settings_retro_v2";
         const string SensitivityKey = "settings_sensitivity";
         const string QualityKey = "settings_quality";
+        const string DifficultyKey = "settings_difficulty";
+        const string LanguageKey = "settings_language";
 
         public static readonly string[] QualityNames = { "Низкое", "Среднее", "Высокое" };
+        public static readonly string[] DifficultyNames = { "Лёгкая", "Обычная", "Тяжёлая" };
+        public static readonly string[] LanguageNames = { "Русский", "English" };
 
         static ColorAdjustments exposure;
         static float masterVolume = 1f;
@@ -23,6 +27,8 @@ namespace LastOrder
         static bool retro;
         static float sensitivity = 0.5f;
         static int quality = 2;
+        static int difficulty = 1;
+        static int language;
         static UniversalRenderPipelineAsset pipeline;
         static ScriptableRendererFeature ssao;
         static float baseScale = 1f, baseShadow = 24f;
@@ -84,6 +90,47 @@ namespace LastOrder
                 Changed?.Invoke();
             }
         }
+
+        public static int Difficulty
+        {
+            get => difficulty;
+            set
+            {
+                difficulty = Mathf.Clamp(value, 0, DifficultyNames.Length - 1);
+                PlayerPrefs.SetInt(DifficultyKey, difficulty);
+                Changed?.Invoke();
+            }
+        }
+
+        public static int Language
+        {
+            get => language;
+            set
+            {
+                language = Mathf.Clamp(value, 0, LanguageNames.Length - 1);
+                PlayerPrefs.SetInt(LanguageKey, language);
+                Loc.Reload();
+                Changed?.Invoke();
+            }
+        }
+
+        public static void UseLanguageForSession(int value)
+        {
+            language = Mathf.Clamp(value, 0, LanguageNames.Length - 1);
+            Loc.Reload();
+            Changed?.Invoke();
+        }
+
+        static float ByDifficulty(float easy, float normal, float hard) => difficulty <= 0 ? easy : difficulty == 1 ? normal : hard;
+
+        public static float HearingScale => ByDifficulty(0.7f, 1f, 1.25f);
+        public static float DamageScale => ByDifficulty(0.6f, 1f, 1.35f);
+        public static float MonsterSpeedScale => ByDifficulty(0.88f, 1f, 1.1f);
+        public static float StaminaScale => ByDifficulty(0.7f, 1f, 1.25f);
+        public static float BatteryScale => ByDifficulty(1.5f, 1f, 0.75f);
+
+        public static int DefaultLanguage(SystemLanguage system) =>
+            system == SystemLanguage.Russian || system == SystemLanguage.Ukrainian || system == SystemLanguage.Belarusian ? 0 : 1;
 
         public static float RenderScaleFor(int level) => level <= 0 ? 0.7f : level == 1 ? 0.85f : baseScale;
         public static float ShadowDistanceFor(int level) => level <= 0 ? 10f : level == 1 ? 16f : baseShadow;
@@ -148,6 +195,9 @@ namespace LastOrder
             Brightness = PlayerPrefs.GetFloat(BrightnessKey, 0.5f);
             retro = PlayerPrefs.GetInt(RetroKey, 0) == 1;
             sensitivity = PlayerPrefs.GetFloat(SensitivityKey, 0.5f);
+            difficulty = Mathf.Clamp(PlayerPrefs.GetInt(DifficultyKey, 1), 0, DifficultyNames.Length - 1);
+            language = Mathf.Clamp(PlayerPrefs.GetInt(LanguageKey, DefaultLanguage(Application.systemLanguage)), 0, LanguageNames.Length - 1);
+            Loc.Reload();
             CapturePipeline();
             quality = Mathf.Clamp(PlayerPrefs.GetInt(QualityKey, 2), 0, QualityNames.Length - 1);
             ApplyQuality();

@@ -421,4 +421,103 @@ namespace LastOrder.Tests
             Assert.Greater(Voices.CharsPerSyllable("Regular"), Voices.CharsPerSyllable("Sasha"));
         }
     }
+    public class LocalizationTests
+    {
+        [SetUp]
+        public void Load()
+        {
+            var asset = Resources.Load<TextAsset>(Loc.ResourcePath);
+            Assert.IsNotNull(asset);
+            Loc.Parse(asset.text);
+        }
+
+        [Test]
+        public void ExactLinesAreTranslated()
+        {
+            Assert.AreEqual("Easy", Loc.Translate("Лёгкая", 0));
+            Assert.IsFalse(Loc.HasCyrillic(Loc.Translate("СМЕНА ОКОНЧЕНА", 0)));
+            Assert.IsFalse(Loc.HasCyrillic(Loc.Translate(Story.EndingText(Ending.Ashes), 0)));
+        }
+
+        [Test]
+        public void TemplatesKeepNumbers()
+        {
+            Assert.AreEqual("Ending 2 of 3", Loc.Translate("Концовка 2 из 3", 0));
+            string footer = Loc.Translate(Story.EndingFooter(Ending.NewRegular), 0);
+            Assert.IsFalse(Loc.HasCyrillic(footer), footer);
+            string objective = Loc.Translate("Найди страницы рецепта: 0/2\nВозьми ключ из сейфа", 0);
+            Assert.IsFalse(Loc.HasCyrillic(objective), objective);
+        }
+
+        [Test]
+        public void ParagraphsAreTranslatedOneByOne()
+        {
+            string text = Loc.Translate("Лёгкая\n\nТяжёлая", 0);
+            Assert.AreEqual("Easy\n\nHard", text);
+        }
+
+        [Test]
+        public void NotesWithTitlesAndCreditsAreTranslated()
+        {
+            foreach (var note in Story.Notes)
+            {
+                string text = Loc.Translate($"<b>{note.title}</b>\n\n{note.text}", 0);
+                Assert.IsFalse(Loc.HasCyrillic(text), text);
+            }
+            string all = System.IO.File.ReadAllText("Assets/_Project/UI/Credits.txt").Replace("\r\n", "\n").Replace("\n", "\r\n").Trim();
+            string en = Loc.Translate(all, 0);
+            Assert.IsFalse(Loc.HasCyrillic(en), en);
+        }
+
+        [Test]
+        public void UnknownTextStaysAsIs()
+        {
+            Assert.AreEqual("абракадабра", Loc.Translate("абракадабра", 0));
+        }
+    }
+
+    public class StaminaAndBatteryTests
+    {
+        [Test]
+        public void SprintEmptiesStamina()
+        {
+            float s = 1f;
+            for (int i = 0; i < 70; i++) s = PlayerController.Drain(s, 6f, 0.1f, 1f);
+            Assert.AreEqual(0f, s);
+            Assert.Greater(PlayerController.Drain(1f, 6f, 1f, 0.5f), PlayerController.Drain(1f, 6f, 1f, 1f));
+        }
+
+        [Test]
+        public void BatteryDrainsAndRecharges()
+        {
+            float b = Flashlight.Drain(1f, 50f, 100f);
+            Assert.AreEqual(0.5f, b, 0.001f);
+            Assert.AreEqual(0f, Flashlight.Drain(b, 100f, 100f));
+            Assert.AreEqual(1f, Flashlight.Recharge(0.9f, 100f, 160f));
+        }
+
+        [Test]
+        public void HarderDifficultyIsHarder()
+        {
+            int saved = GameSettings.Difficulty;
+            try
+            {
+                GameSettings.Difficulty = 0;
+                float easyDamage = GameSettings.DamageScale, easyBattery = GameSettings.BatteryScale;
+                GameSettings.Difficulty = 2;
+                Assert.Greater(GameSettings.DamageScale, easyDamage);
+                Assert.Less(GameSettings.BatteryScale, easyBattery);
+                Assert.Greater(GameSettings.HearingScale, 1f);
+            }
+            finally { GameSettings.Difficulty = saved; }
+        }
+
+        [Test]
+        public void NewGameRefillsBattery()
+        {
+            Flashlight.Battery = 0.1f;
+            GameSession.NewGame();
+            Assert.AreEqual(1f, Flashlight.Battery);
+        }
+    }
 }

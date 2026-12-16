@@ -16,6 +16,7 @@ namespace LastOrder
         int errors;
         int unreachable;
         int syllables;
+        bool english;
         float luminance;
         string shotsDir;
 
@@ -57,6 +58,8 @@ namespace LastOrder
             if (i >= 0 && i + 1 < args.Length) { shotsDir = args[i + 1]; Directory.CreateDirectory(shotsDir); }
 
             Debug.Log("SMOKETEST start");
+            english = Array.IndexOf(args, "-english") >= 0;
+            if (english) GameSettings.UseLanguageForSession(1);
             Voices.Syllable += (speaker, length) => syllables++;
             GameSettings.Brightness = 0.5f;
             yield return new WaitForSeconds(1.5f);
@@ -667,7 +670,7 @@ namespace LastOrder
             yield return new WaitForSecondsRealtime(0.7f);
 
             var sliders = pause.GetComponentsInChildren<Slider>();
-            if (sliders.Length != 4) { Debug.LogError($"SMOKETEST: в настройках {sliders.Length} ползунков вместо 4"); yield break; }
+            if (sliders.Length != 6) { Debug.LogError($"SMOKETEST: в настройках {sliders.Length} ползунков вместо 6"); yield break; }
 
             foreach (var slider in sliders)
             {
@@ -704,7 +707,7 @@ namespace LastOrder
             sliders[3].value = 0f;
             yield return new WaitForSecondsRealtime(0.7f);
             yield return Shot("03i_quality_low");
-            if (GameSettings.Quality != 0 || urp == null || !Mathf.Approximately(urp.renderScale, GameSettings.RenderScaleFor(0)) || urp.shadowDistance > 10.01f)
+            if (GameSettings.Quality != 0 || urp == null || (!GameSettings.RetroFilter && !Mathf.Approximately(urp.renderScale, GameSettings.RenderScaleFor(0))) || urp.shadowDistance > 10.01f)
                 Debug.LogError($"SMOKETEST: «Графика: низкое» не применилась (scale={urp?.renderScale} shadows={urp?.shadowDistance})");
             Debug.Log($"SMOKETEST [quality] low scale={urp?.renderScale} shadows={urp?.shadowDistance} ssao={GameSettings.SsaoEnabled}");
             sliders[3].value = 2f;
@@ -712,6 +715,19 @@ namespace LastOrder
             if (GameSettings.Quality != 2 || !GameSettings.SsaoEnabled || urp.shadowDistance < 20f)
                 Debug.LogError($"SMOKETEST: «Графика: высокое» не вернулась (scale={urp.renderScale} shadows={urp.shadowDistance} ssao={GameSettings.SsaoEnabled})");
             sliders[3].value = quality;
+
+            int difficulty = GameSettings.Difficulty;
+            sliders[4].value = 2f;
+            if (GameSettings.Difficulty != 2 || GameSettings.DamageScale <= 1f) Debug.LogError("SMOKETEST: ползунок сложности не сработал");
+            sliders[4].value = difficulty;
+
+            int language = GameSettings.Language;
+            if (!english) sliders[5].value = 1 - language;
+            yield return new WaitForSecondsRealtime(0.7f);
+            yield return Shot("03h_settings_other_language");
+            if (!english && GameSettings.Language != 1 - language) Debug.LogError("SMOKETEST: ползунок языка не сработал");
+            if (!english) sliders[5].value = language;
+            yield return new WaitForSecondsRealtime(0.3f);
 
             sliders[0].value = volume;
             sliders[1].value = brightness;
@@ -847,11 +863,22 @@ namespace LastOrder
 
         IEnumerator Shot(string name)
         {
+            if (Loc.English) yield return ReportCyrillic(name);
             if (shotsDir == null) yield break;
             yield return new WaitForEndOfFrame();
             var tex = ScreenCapture.CaptureScreenshotAsTexture();
             File.WriteAllBytes(Path.Combine(shotsDir, name + ".png"), tex.EncodeToPNG());
             Destroy(tex);
+        }
+
+        readonly HashSet<string> cyrillic = new HashSet<string>();
+
+        IEnumerator ReportCyrillic(string step)
+        {
+            yield return new WaitForSecondsRealtime(0.3f);
+            foreach (var t in FindObjectsByType<Text>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                if (t.isActiveAndEnabled && Loc.HasCyrillic(t.text) && cyrillic.Add(t.text))
+                    Debug.LogWarning($"SMOKETEST cyrillic [{step}] {t.name}: {t.text.Replace("\n", " | ")}");
         }
 
         IEnumerator Cameras(string prefix, params int[] numbers)

@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace LastOrder
@@ -40,17 +39,14 @@ namespace LastOrder
 
         void Update()
         {
-            var kb = Keyboard.current;
-            if (kb == null) return;
-
-            if (kb.tabKey.wasPressedThisFrame) Toggle();
+            if (Controls.TabletPressed) Toggle();
             if (!IsOpen) return;
+            if (Controls.PadBackPressed) { Close(); return; }
 
-            for (int i = 0; i < 9; i++)
-                if (kb[Key.Digit1 + i].wasPressedThisFrame || kb[Key.Numpad1 + i].wasPressedThisFrame)
-                    SelectCamera(i + 1);
-            if (kb.dKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame) SelectCamera(selected % 9 + 1);
-            if (kb.aKey.wasPressedThisFrame || kb.leftArrowKey.wasPressedThisFrame) SelectCamera((selected + 7) % 9 + 1);
+            int digit = Controls.DigitPressed(1, 9);
+            if (digit > 0) SelectCamera(digit);
+            if (Controls.RightPressed) SelectCamera(selected % 9 + 1);
+            if (Controls.LeftPressed) SelectCamera((selected + 7) % 9 + 1);
 
             timeLabel.text = GameSession.ClockText();
             recLabel.enabled = (int)(Time.unscaledTime * 2f) % 2 == 0;

@@ -58,12 +58,7 @@ namespace LastOrder
             float shakeRoll = (Mathf.PerlinNoise(t * 18f, 3f) - 0.5f) * (hit * 14f + fear * 2f);
 
             float strafe = 0f;
-            if (!controller.IsLocked && UnityEngine.InputSystem.Keyboard.current != null)
-            {
-                var kb = UnityEngine.InputSystem.Keyboard.current;
-                if (kb.aKey.isPressed) strafe += 1f;
-                if (kb.dKey.isPressed) strafe -= 1f;
-            }
+            if (!controller.IsLocked) strafe = -Controls.Move.x;
             roll = Mathf.Lerp(roll, strafe * 1.6f + Mathf.Sin(t * 0.9f) * caffeine * 4f, dt * 6f);
 
             landKick = Mathf.MoveTowards(landKick, 0f, dt * 0.6f);

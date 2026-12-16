@@ -1,6 +1,6 @@
 import math
 import numpy as np
-from sdf import Sculpt, v3, euler, look_rotation, noise, fbm, smax, smoothstep, inv_lerp, mix
+from sdf import Sculpt, v3, euler, look_rotation, noise, fbm, smin, smax, smoothstep, inv_lerp, mix
 
 MSkin, MLips, MHair, MBrow, MShirt, MTrousers, MShoes, MApron, MCoat = range(9)
 MNails, MMouth, MTeeth, MBelt, MTie, MSole, MSocket = range(9, 16)
@@ -110,12 +110,14 @@ def vertex_color(look, mat, p, hp, part):
             c[:, 3:4] = a
             return c
         qa = np.stack([np.abs(q[:, 0]), q[:, 1], q[:, 2]], 1)
-        c = c * (0.93 + fbm(p * 30.0) * 0.14)[:, None]
+        c = c * (0.9 + fbm(p * 30.0) * 0.2)[:, None]
         mott = fbm(p * 9.0 + 3.0)
-        c = lerpc(c, srgb(0.8, 0.52, 0.48, 0), np.clip((mott - 0.5) * 2.5, 0, 1) * 0.22)
-        c = lerpc(c, srgb(0.84, 0.7, 0.55, 0), np.clip((0.45 - mott) * 2.5, 0, 1) * 0.15)
-        freck = np.clip((noise(p * 210.0) - 0.74) * 6.0, 0, 1)
-        c = lerpc(c, srgb(0.66, 0.48, 0.4, 0), freck * 0.18)
+        c = lerpc(c, srgb(0.78, 0.48, 0.45, 0), np.clip((mott - 0.48) * 2.5, 0, 1) * 0.34)
+        c = lerpc(c, srgb(0.84, 0.7, 0.55, 0), np.clip((0.45 - mott) * 2.5, 0, 1) * 0.22)
+        pores = np.clip((noise(p * 420.0) - 0.6) * 3.0, 0, 1)
+        c = c * (1.0 - pores * 0.06)[:, None]
+        freck = np.clip((noise(p * 210.0) - 0.72) * 6.0, 0, 1)
+        c = lerpc(c, srgb(0.62, 0.44, 0.36, 0), freck * 0.26)
         if part == 1:
             c = lerpc(c, srgb(0.85, 0.5, 0.46, 0), blob(q, [0, 0.045, 0.125], 0.012) * 0.3)
             c = lerpc(c, srgb(0.6, 0.47, 0.5, 0), blob(qa, [0.03, 0.06, 0.085], 0.012) * 0.3)
@@ -295,13 +297,33 @@ def human_body(s, c):
         knot.bias = 0.006
         tie = s.box(v3(0, 1.36, 0.094), v3(0.014, 0.085, 0.005), 0.004, BTorso, MTie, 0.003, euler(-12, 0, 0))
         tie.bias = 0.006
+        under = [pr for pr in s.prims if pr not in (vv, knot, tie)]
         for i in range(2):
             sx = Sx(i)
             la, lb = v3(sx * 0.058, 1.47, 0.068), v3(sx * 0.02, 1.26, 0.118)
-            along = norm(lb - la)
-            facing = norm(v3(sx * 0.35, 0.0, 1.0) - along * (v3(sx * 0.35, 0.0, 1.0) @ along))
-            lapel = s.box((la + lb) * 0.5 + v3(sx * 0.016, 0, -0.004), v3(0.022, np.linalg.norm(lb - la) * 0.5, 0.0035), 0.003, BTorso, MCoat, 0.006, look_rotation(facing, along))
-            lapel.bias = 0.003
+            mid = (la + lb) * 0.5 + v3(sx * 0.03, 0, 0)
+            lapel = s.box(mid, v3(0.06, np.linalg.norm(lb - la) * 0.5 + 0.02, 0.07), 0.0, BTorso, MCoat, 0.004)
+            surface = offset_surface(s, under, mid, 0.14)
+
+            def lapel_uw(p, la=la, lb=lb, sx=sx):
+                t = inv_lerp(lb[1], la[1], p[:, 1])
+                u = (p[:, 0] - (lb[0] + (la[0] - lb[0]) * t)) * sx
+                return u, 0.046 * t ** 0.75
+
+            def lapel_shape(p, uw=lapel_uw, surface=surface, lapel=lapel):
+                u, w = uw(p)
+                roll = 0.0025 * inv_lerp(0.4, 0.0, u / np.maximum(w, 1e-4))
+                return surface(p) - 0.0035 - roll - lapel.raw(p)
+
+            def lapel_clip(p, uw=lapel_uw, la=la, lb=lb):
+                u, w = uw(p)
+                notch = np.minimum(np.abs(p[:, 1] - (la[1] - 0.045)) - 0.006, w * 0.55 - u)
+                region = np.maximum(np.maximum(-u, u - w), np.maximum(lb[1] - p[:, 1], p[:, 1] - la[1]))
+                return np.maximum(np.maximum(region, -notch), 0.02 - p[:, 2])
+            lapel.displace = lapel_shape
+            lapel.shell = 0.0028
+            lapel.clip = lapel_clip
+            lapel.bias = 0.004
             collar = s.cone(v3(sx * 0.05, 1.51, -0.045), v3(sx * 0.04, 1.48, 0.05), 0.011, 0.009, BTorso, MShirt, 0.006)
             collar.bias = 0.002
             pk = s.box(v3(sx * 0.1, 0.98, 0.115 + belly), v3(0.04, 0.004, 0.006), 0.003, BAbd, MCoat, 0.004)
@@ -310,6 +332,17 @@ def human_body(s, c):
         for k in range(2):
             b = s.ellipsoid(v3(0.012, 1.13 - k * 0.1, 0.112 + belly), v3(0.008, 0.008, 0.004), BAbd, MBelt, 0.002)
             b.bias = 0.004
+
+
+def offset_surface(s, prims, center, radius):
+    keep = set(map(id, prims))
+    cache = []
+
+    def f(p):
+        if not cache:
+            cache.append([pr for pr in s.near(center, radius, 0.02) if id(pr) in keep])
+        return Sculpt.eval_list(cache[0], p)
+    return f
 
 
 def cloth_folds(p, a, b, amp):
@@ -381,6 +414,7 @@ def monster_body(s, c):
         obl = s.cone(v3(sx * 0.15, ribY0 - 0.02, -0.035), v3(sx * 0.155, ulY + 0.14, -0.02), 0.06, 0.05, BAbd, MSkin, 0.05)
         obl.weights = mix((BAbd, 0.6), (BHips, 0.2), (BTorso, 0.2))
     ribs = s.ellipsoid(v3(0, ribY0 + 0.17, -0.04), v3(0.225, 0.29, 0.155), BTorso, MSkin, 0.05)
+    fit = [ribs, belly]
 
     def rib_disp(p):
         y = p[:, 1] - ribY0
@@ -400,16 +434,20 @@ def monster_body(s, c):
         ua, la = P[BUa(i)], P[BLa(i)]
         pec = s.ellipsoid(v3(sx * 0.1, ribY0 + 0.27, 0.075), v3(0.1, 0.07, 0.042), BTorso, MSkin, 0.04, euler(0, 0, sx * 12))
         pec.weights = mix((BTorso, 0.75), (BSh(i), 0.25))
+        fit.append(pec)
         pec.displace = lambda p: -0.0025 * np.abs(np.sin((p[:, 1] - p[:, 0] * 0.6) * 160.0))
         lat = s.ellipsoid(v3(sx * 0.185, ribY0 + 0.12, -0.075), v3(0.07, 0.19, 0.085), BTorso, MSkin, 0.05, euler(0, 0, -sx * 10))
         lat.weights = mix((BTorso, 0.8), (BSh(i), 0.2))
+        fit.append(lat)
         for k in range(3):
             sr = s.ellipsoid(v3(sx * 0.212, ribY0 + 0.1 + k * 0.05, 0.04 - k * 0.004), v3(0.02, 0.015, 0.03), BTorso, MSkin, 0.015, euler(0, 0, sx * 25))
             sr.bias = 0.002
         sc = s.ellipsoid(v3(sx * 0.1, ribY0 + 0.27, -0.18), v3(0.07, 0.095, 0.028), BTorso, MSkin, 0.03, euler(0, 0, sx * 15))
         sc.weights = mix((BTorso, 0.7), (BSh(i), 0.3))
+        fit.append(sc)
         trap = s.cone(v3(sx * 0.05, neckY - 0.01, -0.06), v3(sx * 0.23, ua[1] + 0.01, -0.04), 0.078, 0.056, BTorso, MSkin, 0.045)
         trap.weights = mix((BTorso, 0.6), (BSh(i), 0.4))
+        fit.append(trap)
         clav = s.cone(v3(sx * 0.024, neckY - 0.07, 0.095), v3(sx * 0.23, ua[1] + 0.04, 0.025), 0.016, 0.014, BTorso, MSkin, 0.015)
         clav.weights = mix((BTorso, 0.5), (BSh(i), 0.5))
         delt = s.ellipsoid(ua + v3(sx * 0.02, 0.0, 0.0), v3(0.075, 0.088, 0.078), BUa(i), MSkin, 0.035)
@@ -465,7 +503,14 @@ def monster_body(s, c):
         holes = (0.3 - fbm(p * 9.0 + 4.0)) * 0.06
         return np.maximum(np.maximum(top, bottom), np.maximum(front, holes))
     vest.clip = vclip
-    vest.displace = lambda p: -0.004 * np.maximum(np.sin(p[:, 0] * 45.0 + fbm(p * 7.0) * 5.0), 0) ** 2 * inv_lerp(1.5, 1.2, p[:, 1])
+    def vest_shape(p):
+        d = fit[0].raw(p)
+        for f in fit[1:]:
+            d = smin(d, f.raw(p), 0.06)
+        loose = 0.017 + 0.03 * inv_lerp(ribY0 + 0.12, 1.2, p[:, 1]) + (fbm(p * 6.0) - 0.5) * 0.01
+        folds = -0.004 * np.maximum(np.sin(p[:, 0] * 45.0 + fbm(p * 7.0) * 5.0), 0) ** 2 * inv_lerp(1.5, 1.2, p[:, 1])
+        return d - loose + folds - vest.raw(p)
+    vest.displace = vest_shape
 
     def vw(p):
         t = inv_lerp(1.2, 1.55, p[:, 1])

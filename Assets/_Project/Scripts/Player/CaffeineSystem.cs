@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace LastOrder
 {
@@ -35,7 +34,7 @@ namespace LastOrder
 
         void Update()
         {
-            if (Keyboard.current != null && Keyboard.current.qKey.wasPressedThisFrame && !controller.IsLocked)
+            if (Controls.CaffeinePressed && !controller.IsLocked)
                 EatBeans();
 
             GameSession.Caffeine = Mathf.Max(0f, GameSession.Caffeine - decayPerSecond * Time.deltaTime);

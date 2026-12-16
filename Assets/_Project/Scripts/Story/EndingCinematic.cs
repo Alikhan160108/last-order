@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace LastOrder
 {
@@ -94,7 +93,7 @@ namespace LastOrder
             stack.Push(routine);
             while (stack.Count > 0)
             {
-                if (!skip && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) skip = true;
+                if (!skip && Controls.SkipPressed) skip = true;
                 if (skip && DialogueBox.IsOpen) DialogueBox.Instance.Advance();
 
                 var top = stack.Peek();

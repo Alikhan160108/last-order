@@ -103,6 +103,7 @@ namespace LastOrder
             Collected.Clear();
             Journal.Clear();
             UnreadJournal = 0;
+            Flashlight.Battery = 1f;
         }
 
         public static void SaveCheckpoint()

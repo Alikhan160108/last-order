@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace LastOrder
 {
@@ -22,7 +21,7 @@ namespace LastOrder
             current = FindTarget();
             Hud.Instance?.SetPrompt(current != null ? current.GetPrompt(this) : null);
 
-            if (current != null && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame && Time.frameCount != DialogueBox.ClosedFrame)
+            if (current != null && Controls.InteractPressed && Time.frameCount != DialogueBox.ClosedFrame)
                 current.Interact(this);
         }
 

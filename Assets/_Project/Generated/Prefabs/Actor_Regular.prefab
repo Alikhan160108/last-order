@@ -78,7 +78,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LastOrder.SeatFit
   forward: 0.31736866
-  up: -0.017613687
+  up: -0.017627396
 --- !u!1 &821011886066731073
 GameObject:
   m_ObjectHideFlags: 0

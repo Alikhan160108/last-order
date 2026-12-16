@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace LastOrder
 {
@@ -29,15 +28,28 @@ namespace LastOrder
         [Header("Звук шагов")]
         [SerializeField] AudioSource footstepSource;
 
+        [Header("Выносливость: секунды бега и восстановления")]
+        [SerializeField] float sprintSeconds = 6f;
+        [SerializeField] float recoverSeconds = 5f;
+        [SerializeField] float recoverDelay = 1.1f;
+
         CharacterController controller;
         float pitch;
         float verticalVelocity;
         float stepDistance;
         float noiseLevel;
+        float stamina = 1f;
+        float lastSprint = -10f;
+        bool winded;
+        float nextPantNoise;
+        AudioSource breath;
         readonly HashSet<object> locks = new HashSet<object>();
 
         public bool IsCrouching { get; private set; }
         public bool IsRunning { get; private set; }
+        public float Stamina01 => stamina;
+        public bool IsWinded => winded;
+        public Flashlight Flashlight { get; private set; }
         public bool IsHidden { get; set; }
         public float PlanarSpeed { get; private set; }
         public float NoiseLevel01 => Mathf.Clamp01(noiseLevel / runNoise);
@@ -51,6 +63,14 @@ namespace LastOrder
             controller = GetComponent<CharacterController>();
             Caffeine = GetComponent<CaffeineSystem>();
             Health = GetComponent<PlayerHealth>();
+            Flashlight = GetComponent<Flashlight>();
+            if (Flashlight == null) Flashlight = gameObject.AddComponent<Flashlight>();
+            breath = gameObject.AddComponent<AudioSource>();
+            breath.clip = SynthClips.Panting;
+            breath.loop = true;
+            breath.spatialBlend = 0f;
+            breath.volume = 0f;
+            breath.playOnAwake = false;
         }
 
         public void ReportNoise(float radius) => noiseLevel = Mathf.Max(noiseLevel, radius);
@@ -77,10 +97,12 @@ namespace LastOrder
         void Update()
         {
             noiseLevel = Mathf.MoveTowards(noiseLevel, 0f, runNoise * Time.deltaTime);
-            if (IsLocked || Keyboard.current == null)
+            UpdateBreath();
+            if (IsLocked || !Controls.HasInput)
             {
                 PlanarSpeed = 0f;
                 IsRunning = false;
+                RecoverStamina();
                 return;
             }
 
@@ -91,8 +113,7 @@ namespace LastOrder
 
         void Look()
         {
-            if (Mouse.current == null) return;
-            Vector2 delta = Mouse.current.delta.ReadValue() * mouseSensitivity * (GameSettings.MouseScale / 0.1f);
+            Vector2 delta = Controls.Look * mouseSensitivity * (GameSettings.MouseScale / 0.1f);
             transform.Rotate(0f, delta.x, 0f);
             pitch = Mathf.Clamp(pitch - delta.y, -80f, 80f);
             cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
@@ -100,18 +121,14 @@ namespace LastOrder
 
         void Move()
         {
-            var kb = Keyboard.current;
-            Vector2 input = Vector2.zero;
-            if (kb.wKey.isPressed) input.y += 1f;
-            if (kb.sKey.isPressed) input.y -= 1f;
-            if (kb.dKey.isPressed) input.x += 1f;
-            if (kb.aKey.isPressed) input.x -= 1f;
-            input = Vector2.ClampMagnitude(input, 1f);
+            Vector2 input = Controls.Move;
 
-            if (kb.cKey.wasPressedThisFrame) IsCrouching = !IsCrouching;
+            if (Controls.CrouchPressed) IsCrouching = !IsCrouching;
 
-            IsRunning = kb.leftShiftKey.isPressed && input.y > 0.1f;
+            IsRunning = Controls.Run && input.y > 0.1f && !winded;
             if (IsRunning) IsCrouching = false;
+            if (IsRunning) DrainStamina();
+            else RecoverStamina();
 
             float speed = walkSpeed;
             if (IsCrouching) speed = crouchSpeed;
@@ -135,6 +152,38 @@ namespace LastOrder
             {
                 stepDistance = 0f;
                 Footstep();
+            }
+        }
+
+        public static float Drain(float stamina, float seconds, float dt, float scale) =>
+            Mathf.Clamp01(stamina - dt * scale / Mathf.Max(seconds, 0.01f));
+
+        void DrainStamina()
+        {
+            float scale = GameSettings.StaminaScale * (Caffeine != null && Caffeine.SensesActive ? 0.5f : 1f);
+            stamina = Drain(stamina, sprintSeconds, Time.deltaTime, scale);
+            lastSprint = Time.time;
+            if (stamina <= 0f) winded = true;
+        }
+
+        void RecoverStamina()
+        {
+            if (Time.time - lastSprint < recoverDelay) return;
+            stamina = Mathf.Clamp01(stamina + Time.deltaTime / Mathf.Max(recoverSeconds, 0.01f));
+            if (winded && stamina >= 0.4f) winded = false;
+        }
+
+        void UpdateBreath()
+        {
+            if (breath == null || breath.clip == null) return;
+            float target = winded ? 0.55f : stamina < 0.35f ? (0.35f - stamina) * 1.2f : 0f;
+            breath.volume = Mathf.MoveTowards(breath.volume, PauseMenu.IsPaused ? 0f : target, Time.unscaledDeltaTime * 0.8f);
+            if (breath.volume > 0.01f && !breath.isPlaying) breath.Play();
+            else if (breath.volume <= 0.01f && breath.isPlaying) breath.Stop();
+            if (winded && Time.time >= nextPantNoise)
+            {
+                nextPantNoise = Time.time + 1.5f;
+                NoiseSystem.Emit(transform.position, 3f, true, NoiseKind.Footsteps);
             }
         }
 

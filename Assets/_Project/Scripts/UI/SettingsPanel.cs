@@ -12,6 +12,10 @@ namespace LastOrder
         [SerializeField] Slider sensitivity;
         [SerializeField] Slider quality;
         [SerializeField] Text qualityValue;
+        [SerializeField] Slider difficulty;
+        [SerializeField] Text difficultyValue;
+        [SerializeField] Slider language;
+        [SerializeField] Text languageValue;
         [SerializeField] Text volumeValue;
         [SerializeField] Text brightnessValue;
         [SerializeField] Text sensitivityValue;
@@ -33,6 +37,18 @@ namespace LastOrder
                 quality.wholeNumbers = true;
                 quality.onValueChanged.AddListener(SetQuality);
             }
+            Steps(difficulty, GameSettings.DifficultyNames.Length, v =>
+            {
+                GameSettings.Difficulty = Mathf.RoundToInt(v);
+                difficultyValue.text = GameSettings.DifficultyNames[GameSettings.Difficulty];
+                Click();
+            });
+            Steps(language, GameSettings.LanguageNames.Length, v =>
+            {
+                GameSettings.Language = Mathf.RoundToInt(v);
+                languageValue.text = GameSettings.LanguageNames[GameSettings.Language];
+                Click();
+            });
             if (retro != null) retro.Changed += v => { GameSettings.RetroFilter = v; Click(); };
             if (fullscreen != null) fullscreen.Changed += v =>
             {
@@ -54,11 +70,30 @@ namespace LastOrder
                 quality.SetValueWithoutNotify(GameSettings.Quality);
                 qualityValue.text = GameSettings.QualityNames[GameSettings.Quality];
             }
+            if (difficulty != null)
+            {
+                difficulty.SetValueWithoutNotify(GameSettings.Difficulty);
+                difficultyValue.text = GameSettings.DifficultyNames[GameSettings.Difficulty];
+            }
+            if (language != null)
+            {
+                language.SetValueWithoutNotify(GameSettings.Language);
+                languageValue.text = GameSettings.LanguageNames[GameSettings.Language];
+            }
             if (retro != null) retro.Set(GameSettings.RetroFilter, true);
             if (fullscreen != null) fullscreen.Set(Screen.fullScreenMode != FullScreenMode.Windowed, true);
         }
 
         void OnDisable() => PlayerPrefs.Save();
+
+        static void Steps(Slider slider, int count, UnityEngine.Events.UnityAction<float> changed)
+        {
+            if (slider == null) return;
+            slider.minValue = 0f;
+            slider.maxValue = count - 1;
+            slider.wholeNumbers = true;
+            slider.onValueChanged.AddListener(changed);
+        }
 
         void SetVolume(float value)
         {

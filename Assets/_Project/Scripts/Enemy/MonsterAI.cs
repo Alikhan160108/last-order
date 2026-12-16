@@ -82,7 +82,7 @@ namespace LastOrder
             if (CurrentState == State.Attack || CurrentState == State.Served || !agent.isOnNavMesh) return;
 
             float distance = Vector3.Distance(transform.position, e.Position);
-            if (distance > e.Radius * hearingScale) return;
+            if (distance > e.Radius * hearingScale * GameSettings.HearingScale) return;
 
             if (e.FromPlayer)
             {
@@ -97,14 +97,14 @@ namespace LastOrder
             if (voice != null) voice.HoldBreath(false);
             CurrentState = State.Investigate;
             baseSpeed = e.FromPlayer && distance < chaseDistance ? chaseSpeed : investigateSpeed;
-            agent.speed = baseSpeed * SpeedScale;
+            agent.speed = baseSpeed * SpeedScale * GameSettings.MonsterSpeedScale;
             agent.SetDestination(e.Position);
         }
 
         void Update()
         {
             if (!agent.isOnNavMesh) return;
-            agent.speed = baseSpeed * SpeedScale;
+            agent.speed = baseSpeed * SpeedScale * GameSettings.MonsterSpeedScale;
 
             switch (CurrentState)
             {
@@ -165,7 +165,7 @@ namespace LastOrder
         {
             CurrentState = State.Patrol;
             baseSpeed = patrolSpeed;
-            agent.speed = baseSpeed * SpeedScale;
+            agent.speed = baseSpeed * SpeedScale * GameSettings.MonsterSpeedScale;
             if (patrolPoints == null || patrolPoints.Length == 0 || !agent.isOnNavMesh) return;
             patrolIndex = (patrolIndex + 1) % patrolPoints.Length;
             agent.SetDestination(patrolPoints[patrolIndex].position);

@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace LastOrder
 {
@@ -35,7 +34,8 @@ namespace LastOrder
 
         void Update()
         {
-            if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
+            bool back = IsPaused && Controls.PadBackPressed;
+            if (!Controls.PausePressed && !back) return;
             if (EndScreen.IsShown || EndingCinematic.IsPlaying || JournalUI.IsOpen || JournalUI.ClosedFrame == Time.frameCount) return;
             if (KeypadUI.IsOpen || KeypadUI.ClosedFrame == Time.frameCount || IntroScreen.IsPlaying) return;
 

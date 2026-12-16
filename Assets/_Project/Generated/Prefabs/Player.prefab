@@ -449,6 +449,9 @@ MonoBehaviour:
   crouchNoise: 0
   stepLength: 0.75
   footstepSource: {fileID: 2586002334807773528}
+  sprintSeconds: 6
+  recoverSeconds: 5
+  recoverDelay: 1.1
 --- !u!114 &1112449270419208121
 MonoBehaviour:
   m_ObjectHideFlags: 0

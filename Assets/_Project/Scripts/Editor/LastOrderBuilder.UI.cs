@@ -237,7 +237,7 @@ namespace LastOrder.EditorTools
             var img = Rounded(rt, fx ? new Color(0.09f, 0.075f, 0.065f, 0.78f) : Color.white, true, 0.7f);
             var button = rt.gameObject.AddComponent<Button>();
             button.targetGraphic = img;
-            button.navigation = new Navigation { mode = Navigation.Mode.None };
+            button.navigation = new Navigation { mode = Navigation.Mode.Automatic };
 
             var border = Stretch(rt, "Border");
             SpriteImage(border, RoundLineSprite, BorderColor, false, 0.7f);
@@ -309,7 +309,7 @@ namespace LastOrder.EditorTools
             colors.selectedColor = colors.normalColor;
             colors.fadeDuration = 0.12f;
             slider.colors = colors;
-            slider.navigation = new Navigation { mode = Navigation.Mode.None };
+            slider.navigation = new Navigation { mode = Navigation.Mode.Automatic };
             return slider;
         }
 
@@ -403,18 +403,20 @@ namespace LastOrder.EditorTools
 
             var statsBack = UIRect(hud, "StatsBackdrop", Vector2.zero, Vector2.zero, new Vector2(1000f, 460f));
             SpriteImage(statsBack, UISprite("CornerBL"), new Color(0f, 0f, 0f, 0.75f));
-            var stats = UIRect(hud, "Stats", Vector2.zero, new Vector2(40f, 40f), new Vector2(480f, 200f));
-            Label(stats, "HealthLabel", "ЗДОРОВЬЕ", 16, DimText, Vector2.zero, new Vector2(0f, 168f), new Vector2(300f, 26f), TextAnchor.LowerLeft, BoldFont);
-            var healthFill = Bar(stats, "HealthBar", new Vector2(0f, 146f), new Vector2(480f, 16f), new Color(0.78f, 0.16f, 0.12f), out _);
-            Label(stats, "CaffeineLabel", "КОФЕИН  <color=#8a8378>·  30 подсветка  ·  60 сердце слышно  ·  100 передоз</color>", 16, DimText, Vector2.zero, new Vector2(0f, 110f), new Vector2(640f, 26f), TextAnchor.LowerLeft, BoldFont);
-            var caffeineFill = Bar(stats, "CaffeineBar", new Vector2(0f, 88f), new Vector2(480f, 16f), AmberText, out Image caffeineImage);
+            var stats = UIRect(hud, "Stats", Vector2.zero, new Vector2(40f, 40f), new Vector2(480f, 250f));
+            Label(stats, "HealthLabel", "ЗДОРОВЬЕ", 16, DimText, Vector2.zero, new Vector2(0f, 218f), new Vector2(300f, 26f), TextAnchor.LowerLeft, BoldFont);
+            var healthFill = Bar(stats, "HealthBar", new Vector2(0f, 196f), new Vector2(480f, 16f), new Color(0.78f, 0.16f, 0.12f), out _);
+            Label(stats, "CaffeineLabel", "КОФЕИН  <color=#8a8378>·  30 подсветка  ·  60 сердце слышно  ·  100 передоз</color>", 16, DimText, Vector2.zero, new Vector2(0f, 160f), new Vector2(640f, 26f), TextAnchor.LowerLeft, BoldFont);
+            var caffeineFill = Bar(stats, "CaffeineBar", new Vector2(0f, 138f), new Vector2(480f, 16f), AmberText, out Image caffeineImage);
             foreach (float mark in new[] { 0.3f, 0.6f })
             {
-                var tick = UIRect(stats, "Tick" + mark, Vector2.zero, new Vector2(480f * mark, 84f), new Vector2(2f, 24f));
+                var tick = UIRect(stats, "Tick" + mark, Vector2.zero, new Vector2(480f * mark, 134f), new Vector2(2f, 24f));
                 UIImage(tick, new Color(1f, 1f, 1f, 0.5f));
             }
-            Label(stats, "NoiseLabel", "ШУМ", 16, DimText, Vector2.zero, new Vector2(0f, 52f), new Vector2(300f, 26f), TextAnchor.LowerLeft, BoldFont);
-            var noiseFill = Bar(stats, "NoiseBar", new Vector2(0f, 36f), new Vector2(480f, 10f), new Color(0.75f, 0.8f, 0.74f), out _);
+            Label(stats, "NoiseLabel", "ШУМ", 16, DimText, Vector2.zero, new Vector2(0f, 102f), new Vector2(300f, 26f), TextAnchor.LowerLeft, BoldFont);
+            var noiseFill = Bar(stats, "NoiseBar", new Vector2(0f, 86f), new Vector2(480f, 10f), new Color(0.75f, 0.8f, 0.74f), out _);
+            Label(stats, "StaminaLabel", "ВЫНОСЛИВОСТЬ", 16, DimText, Vector2.zero, new Vector2(0f, 52f), new Vector2(300f, 26f), TextAnchor.LowerLeft, BoldFont);
+            var staminaFill = Bar(stats, "StaminaBar", new Vector2(0f, 36f), new Vector2(480f, 10f), new Color(0.62f, 0.78f, 0.9f), out Image staminaImage);
 
             var right = new Vector2(1f, 0f);
             var rightBack = UIRect(hud, "InventoryBackdrop", right, Vector2.zero, new Vector2(900f, 420f));
@@ -423,6 +425,7 @@ namespace LastOrder.EditorTools
             var beans = Label(hud, "Beans", "", 24, AmberText, right, new Vector2(-40f, 78f), new Vector2(500f, 32f), TextAnchor.LowerRight);
             var key = Label(hud, "Key", "", 24, TextColor, right, new Vector2(-40f, 40f), new Vector2(500f, 32f), TextAnchor.LowerRight, ItalicFont);
             var journalHint = Label(hud, "JournalHint", "", 20, DimText, right, new Vector2(-40f, 158f), new Vector2(500f, 30f), TextAnchor.LowerRight, BoldFont);
+            var battery = Label(hud, "Battery", "", 20, DimText, right, new Vector2(-40f, 192f), new Vector2(500f, 30f), TextAnchor.LowerRight, BoldFont);
             var flashText = Label(canvasT, "FlashWord", "", 130, new Color(0.78f, 0.06f, 0.05f, 0.85f), center, Vector2.zero, new Vector2(1400f, 200f), TextAnchor.MiddleCenter, TitleFont);
             flashText.enabled = false;
 
@@ -435,6 +438,9 @@ namespace LastOrder.EditorTools
             Set(hudComp, "caffeineFill", caffeineFill);
             Set(hudComp, "caffeineFillImage", caffeineImage);
             Set(hudComp, "noiseFill", noiseFill);
+            Set(hudComp, "staminaFill", staminaFill);
+            Set(hudComp, "staminaFillImage", staminaImage);
+            Set(hudComp, "batteryText", battery);
             Set(hudComp, "objectiveText", objective);
             Set(hudComp, "promptText", prompt);
             Set(hudComp, "messageText", message);
@@ -660,22 +666,31 @@ namespace LastOrder.EditorTools
             var center = new Vector2(0.5f, 0.5f);
             var settings = Stretch(parent, "SettingsPanel");
             Backdrop(settings, inGame ? 0.1f : 0.55f, inGame ? 0.35f : 0.7f);
-            var box = Card(settings, "Box", new Vector2(0f, 20f), new Vector2(940f, 760f));
-            Label(box, "Title", "Настройки", 58, AmberText, center, new Vector2(0f, 310f), new Vector2(800f, 80f), TextAnchor.MiddleCenter, TitleFont);
-            Divider(box, "Line", center, new Vector2(0f, 264f), 560f);
-            Label(box, "SectionA", "ЗВУК И ИЗОБРАЖЕНИЕ", 16, DimText, center, new Vector2(0f, 222f), new Vector2(760f, 24f), TextAnchor.MiddleLeft, BoldFont);
-            var volume = MakeSlider(box, "Volume", "Громкость", new Vector2(0f, 170f), out Text volumeValue);
-            var brightness = MakeSlider(box, "Brightness", "Яркость", new Vector2(0f, 100f), out Text brightnessValue);
-            var sensitivity = MakeSlider(box, "Sensitivity", "Мышь", new Vector2(0f, 30f), out Text sensitivityValue);
-            var quality = MakeSlider(box, "Quality", "Графика", new Vector2(0f, -40f), out Text qualityValue);
+            var box = Card(settings, "Box", new Vector2(0f, 10f), new Vector2(940f, 960f));
+            Label(box, "Title", "Настройки", 58, AmberText, center, new Vector2(0f, 420f), new Vector2(800f, 80f), TextAnchor.MiddleCenter, TitleFont);
+            Divider(box, "Line", center, new Vector2(0f, 376f), 560f);
+            Label(box, "SectionA", "ЗВУК И ИЗОБРАЖЕНИЕ", 16, DimText, center, new Vector2(0f, 340f), new Vector2(760f, 24f), TextAnchor.MiddleLeft, BoldFont);
+            var volume = MakeSlider(box, "Volume", "Громкость", new Vector2(0f, 292f), out Text volumeValue);
+            var brightness = MakeSlider(box, "Brightness", "Яркость", new Vector2(0f, 228f), out Text brightnessValue);
+            var sensitivity = MakeSlider(box, "Sensitivity", "Мышь", new Vector2(0f, 164f), out Text sensitivityValue);
+            var quality = MakeSlider(box, "Quality", "Графика", new Vector2(0f, 100f), out Text qualityValue);
             quality.wholeNumbers = true;
             quality.minValue = 0f;
             quality.maxValue = 2f;
             qualityValue.rectTransform.sizeDelta = new Vector2(150f, 44f);
-            Label(box, "SectionB", "ЭКРАН", 16, DimText, center, new Vector2(0f, -102f), new Vector2(760f, 24f), TextAnchor.MiddleLeft, BoldFont);
-            var fullscreen = MakeSwitch(box, "Fullscreen", "Полный экран", new Vector2(0f, -150f));
-            var retro = MakeSwitch(box, "Retro", "Ретро-фильтр (крупные пиксели)", new Vector2(0f, -212f));
-            MakeButton(box, "Back", "Назад", center, new Vector2(0f, -300f), new Vector2(360f, 62f), back);
+            Label(box, "SectionC", "ИГРА", 16, DimText, center, new Vector2(0f, 50f), new Vector2(760f, 24f), TextAnchor.MiddleLeft, BoldFont);
+            var difficulty = MakeSlider(box, "Difficulty", "Сложность", new Vector2(0f, 4f), out Text difficultyValue);
+            difficulty.wholeNumbers = true;
+            difficulty.maxValue = 2f;
+            difficultyValue.rectTransform.sizeDelta = new Vector2(150f, 44f);
+            var language = MakeSlider(box, "Language", "Язык", new Vector2(0f, -60f), out Text languageValue);
+            language.wholeNumbers = true;
+            language.maxValue = 1f;
+            languageValue.rectTransform.sizeDelta = new Vector2(150f, 44f);
+            Label(box, "SectionB", "ЭКРАН", 16, DimText, center, new Vector2(0f, -112f), new Vector2(760f, 24f), TextAnchor.MiddleLeft, BoldFont);
+            var fullscreen = MakeSwitch(box, "Fullscreen", "Полный экран", new Vector2(0f, -160f));
+            var retro = MakeSwitch(box, "Retro", "Ретро-фильтр (крупные пиксели)", new Vector2(0f, -222f));
+            MakeButton(box, "Back", "Назад", center, new Vector2(0f, -400f), new Vector2(360f, 62f), back);
 
             var comp = box.gameObject.AddComponent<SettingsPanel>();
             Set(comp, "volume", volume);
@@ -686,6 +701,10 @@ namespace LastOrder.EditorTools
             Set(comp, "sensitivityValue", sensitivityValue);
             Set(comp, "quality", quality);
             Set(comp, "qualityValue", qualityValue);
+            Set(comp, "difficulty", difficulty);
+            Set(comp, "difficultyValue", difficultyValue);
+            Set(comp, "language", language);
+            Set(comp, "languageValue", languageValue);
             Set(comp, "retro", retro);
             Set(comp, "fullscreen", fullscreen);
             Set(comp, "uiSource", uiSource);
@@ -725,29 +744,35 @@ namespace LastOrder.EditorTools
             Divider(ccard, "Line", center, new Vector2(0f, 350f), 560f);
             var bindings = new[,]
             {
-                { "W A S D", "движение" },
-                { "Мышь", "осмотреться" },
-                { "Shift", "бег (громко)" },
-                { "C", "присесть (тихо)" },
-                { "E", "действие, спрятаться в шкаф" },
-                { "E / Пробел / ЛКМ", "дальше в диалоге" },
-                { "Q", "съесть зёрна" },
-                { "J", "дневник (A / D — листать)" },
-                { "Tab", "планшет с камерами" },
-                { "1–9, A / D", "переключить камеру" },
-                { "Esc", "пауза, закрыть планшет" },
+                { "W A S D", "Левый стик", "движение" },
+                { "Мышь", "Правый стик", "осмотреться" },
+                { "Shift", "LB / L3", "бег (громко, тратит выносливость)" },
+                { "C", "R3", "присесть (тихо)" },
+                { "E", "A", "действие, спрятаться в шкаф" },
+                { "E / Пробел / ЛКМ", "A", "дальше в диалоге" },
+                { "F", "X", "фонарик" },
+                { "Q", "Y", "съесть зёрна" },
+                { "J", "↑", "дневник (A / D — листать)" },
+                { "Tab", "View", "планшет с камерами" },
+                { "1–9, A / D", "LB / RB", "переключить камеру" },
+                { "Esc", "Start / B", "пауза, закрыть планшет" },
             };
+            Label(ccard, "HeadKeys", "КЛАВИАТУРА", 15, DimText, center, new Vector2(-330f, 318f), new Vector2(220f, 24f), TextAnchor.MiddleCenter, BoldFont);
+            Label(ccard, "HeadPad", "ГЕЙМПАД", 15, DimText, center, new Vector2(-120f, 318f), new Vector2(200f, 24f), TextAnchor.MiddleCenter, BoldFont);
             for (int i = 0; i < bindings.GetLength(0); i++)
             {
-                float y = 290f - i * 56f;
-                string keyName = bindings[i, 0];
-                float w = 30f + keyName.Length * 14f;
-                var chip = UIRect(ccard, "Key" + i, center, new Vector2(-40f - w * 0.5f, y), new Vector2(w, 42f));
-                Rounded(chip, new Color(1f, 0.7f, 0.35f, 0.12f), false, 0.5f);
-                var chipLine = Stretch(chip, "Border");
-                SpriteImage(chipLine, RoundLineSprite, new Color(1f, 0.7f, 0.35f, 0.35f), false, 0.5f);
-                Label(chip, "Text", keyName, 22, AmberText, center, Vector2.zero, new Vector2(w, 42f), TextAnchor.MiddleCenter, BoldFont, false);
-                Label(ccard, "Action" + i, bindings[i, 1], 27, TextColor, center, new Vector2(290f, y), new Vector2(620f, 50f), TextAnchor.MiddleLeft);
+                float y = 280f - i * 52f;
+                for (int col = 0; col < 2; col++)
+                {
+                    string keyName = bindings[i, col];
+                    float w = Mathf.Min(30f + keyName.Length * 13f, 200f);
+                    var chip = UIRect(ccard, (col == 0 ? "Key" : "Pad") + i, center, new Vector2(col == 0 ? -330f : -120f, y), new Vector2(w, 40f));
+                    Rounded(chip, new Color(1f, 0.7f, 0.35f, col == 0 ? 0.12f : 0.07f), false, 0.5f);
+                    var chipLine = Stretch(chip, "Border");
+                    SpriteImage(chipLine, RoundLineSprite, new Color(1f, 0.7f, 0.35f, 0.35f), false, 0.5f);
+                    Label(chip, "Text", keyName, 20, AmberText, center, Vector2.zero, new Vector2(w, 40f), TextAnchor.MiddleCenter, BoldFont, false);
+                }
+                Label(ccard, "Action" + i, bindings[i, 2], 25, TextColor, center, new Vector2(250f, y), new Vector2(500f, 48f), TextAnchor.MiddleLeft);
             }
             MakeButton(ccard, "Back", "Назад", center, new Vector2(0f, -385f), new Vector2(360f, 62f), pause.ShowMain);
 

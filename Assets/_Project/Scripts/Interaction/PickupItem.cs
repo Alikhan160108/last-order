@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace LastOrder
 {
-    public enum PickupKind { RecipePage, Beans, Water, BasementKey, ArabicaLabel, Fuse, Ingredient }
+    public enum PickupKind { RecipePage, Beans, Water, BasementKey, ArabicaLabel, Fuse, Ingredient, Flashlight }
 
     public class PickupItem : Interactable
     {
@@ -34,6 +34,7 @@ namespace LastOrder
                 case PickupKind.ArabicaLabel: return "Сорвать этикетку с мешка арабики";
                 case PickupKind.Fuse: return "Взять предохранитель";
                 case PickupKind.Ingredient: return $"Взять: {pageText}";
+                case PickupKind.Flashlight: return "Взять фонарик";
                 default: return "Взять ключ от подвала";
             }
         }
@@ -75,6 +76,13 @@ namespace LastOrder
                 case PickupKind.Ingredient:
                     Sfx.PlayAt(AudioLibrary.Pickup, transform.position, 0.7f);
                     hud?.ShowMessage($"{pageText} — есть.", 2f);
+                    break;
+                case PickupKind.Flashlight:
+                    Flashlight.Battery = 1f;
+                    Sfx.PlayAt(AudioLibrary.Key, transform.position, 0.7f);
+                    hud?.ShowMessage(Controls.UsingGamepad
+                        ? "Фонарик. X — включить.\nБатарейка садится, а выключенный он медленно подзаряжается."
+                        : "Фонарик. F — включить.\nБатарейка садится, а выключенный он медленно подзаряжается.", 5f);
                     break;
                 case PickupKind.BasementKey:
                     GameSession.HasBasementKey = true;

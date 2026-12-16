@@ -1,6 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace LastOrder
@@ -56,7 +55,7 @@ namespace LastOrder
             entered = "";
             busy = false;
             root.SetActive(true);
-            status.text = "Код из четырёх цифр · Enter — открыть · Esc — отойти";
+            status.text = Controls.Hint("Код из четырёх цифр · Enter — открыть · Esc — отойти", "Код из четырёх цифр · выбери цифры и нажми ОК · B — отойти");
             Refresh(Idle);
             LevelDirector.Instance?.Player?.AddLock(this);
             Click();
@@ -137,14 +136,11 @@ namespace LastOrder
                 Close();
                 return;
             }
-            var kb = Keyboard.current;
-            if (kb == null) return;
-            if (kb.escapeKey.wasPressedThisFrame) { Close(); return; }
-            for (int i = 0; i <= 9; i++)
-                if (kb[Key.Digit0 + i].wasPressedThisFrame || kb[Key.Numpad0 + i].wasPressedThisFrame)
-                    Press(i);
-            if (kb.backspaceKey.wasPressedThisFrame) Backspace();
-            if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) Submit();
+            if (Controls.BackPressed) { Close(); return; }
+            int digit = Controls.DigitPressed(0, 9);
+            if (digit >= 0) Press(digit);
+            if (Controls.ErasePressed) Backspace();
+            if (Controls.SubmitPressed) Submit();
         }
 
         void Refresh(Color color)

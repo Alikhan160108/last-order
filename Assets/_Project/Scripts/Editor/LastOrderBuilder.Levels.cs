@@ -430,6 +430,9 @@ namespace LastOrder.EditorTools
                     Box(t, "Sack", new Vector3(0f, 0.15f, 0f), new Vector3(0.4f, 0.3f, 0.3f), "Sack", false);
                     Box(t, "Tag", new Vector3(0f, 0.17f, 0f), new Vector3(0.2f, 0.14f, 0.31f), "Label", false);
                     break;
+                case PickupKind.Flashlight:
+                    Prop("vintage_flashlight", t, Vector3.zero, 0f, 1f, Col.None, false);
+                    break;
                 case PickupKind.Fuse:
                     Prim(PrimitiveType.Cylinder, t, "Body", new Vector3(0f, 0.025f, 0f), new Vector3(0.05f, 0.05f, 0.05f), M("Ceramic"), false, new Vector3(0f, 0f, 90f));
                     Prim(PrimitiveType.Cylinder, t, "CapL", new Vector3(-0.055f, 0.025f, 0f), new Vector3(0.055f, 0.012f, 0.055f), M("Brass"), false, new Vector3(0f, 0f, 90f));
@@ -925,6 +928,7 @@ namespace LastOrder.EditorTools
             Set(toBasement, "requiredPages", GameSession.CafePages);
             Set(toBasement, "prompt", "Спуститься в подвал");
 
+            Pickup(items, PickupKind.Flashlight, Flashlight.PickupId, new Vector3(6.8f, 1.1f, 10.6f), false);
             Pickup(items, PickupKind.RecipePage, "cafe_page1", new Vector3(10.5f, 0.752f, 2.5f), false, Story.RecipePages[0]);
             Pickup(items, PickupKind.RecipePage, "cafe_page2", new Vector3(-5.55f, 0.902f, 9.2f), true, Story.RecipePages[1]);
             Pickup(items, PickupKind.ArabicaLabel, "cafe_label1", new Vector3(15.05f, 0.8f, 11.3f), false, Story.ArabicaLabels[0]);
@@ -1333,7 +1337,6 @@ namespace LastOrder.EditorTools
             Prop("cement_bag", furniture, new Vector3(2.4f, 0f, 1.2f), 80f);
             Prop("cement_bag", furniture, new Vector3(2.45f, 0.18f, 1.25f), 70f);
             Sack(furniture, new Vector3(6.8f, 0f, 2.2f), 30f);
-            Prop("vintage_flashlight", decor, new Vector3(3.1f, 0f, 6.4f), 120f, 1f, Col.None);
             Prop("mousetrap", decor, new Vector3(7.6f, 0f, 7.5f), 30f, 1f, Col.None);
             Prop("mousetrap", decor, new Vector3(0.4f, 0f, 3.1f), -10f, 1f, Col.None);
 

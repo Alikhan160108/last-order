@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace LastOrder
@@ -29,18 +28,15 @@ namespace LastOrder
 
         void Update()
         {
-            var kb = Keyboard.current;
-            if (kb == null) return;
-
             if (!IsOpen)
             {
-                if (kb.jKey.wasPressedThisFrame && CanOpen()) Open();
+                if (Controls.JournalPressed && CanOpen()) Open();
                 return;
             }
 
-            if (kb.jKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame) { Close(); return; }
-            if (kb.dKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame) Turn(1);
-            if (kb.aKey.wasPressedThisFrame || kb.leftArrowKey.wasPressedThisFrame) Turn(-1);
+            if (Controls.JournalPressed || Controls.BackPressed) { Close(); return; }
+            if (Controls.RightPressed) Turn(1);
+            if (Controls.LeftPressed) Turn(-1);
         }
 
         static bool CanOpen()
@@ -96,7 +92,7 @@ namespace LastOrder
             var e = entries[index];
             titleText.text = e.title;
             bodyText.text = e.text;
-            counterText.text = $"{index + 1} / {entries.Count}     A / D — листать     J — закрыть";
+            counterText.text = Loc.T(Controls.Hint($"{index + 1} / {entries.Count}     A / D — листать     J — закрыть", $"{index + 1} / {entries.Count}     LB / RB — листать     B — закрыть"));
         }
     }
 }

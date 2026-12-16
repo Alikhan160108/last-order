@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace LastOrder
@@ -34,8 +33,9 @@ namespace LastOrder
             IsPlaying = true;
             skipAll = false;
             if (group != null) group.alpha = 0f;
-            foreach (var card in cards)
+            foreach (var original in cards)
             {
+                string card = Loc.T(original);
                 yield return Fade(0f, 1f, 0.5f);
                 body.text = "";
                 hint.text = "";
@@ -49,7 +49,7 @@ namespace LastOrder
                 }
                 body.text = card;
                 if (skipAll) break;
-                hint.text = "Пробел — дальше · Esc — пропустить";
+                hint.text = Loc.T(Controls.Hint("Пробел — дальше · Esc — пропустить", "A — дальше · B — пропустить"));
                 yield return null;
                 while (!Pressed() && !skipAll) yield return null;
                 if (skipAll) break;
@@ -62,11 +62,8 @@ namespace LastOrder
 
         bool Pressed()
         {
-            var kb = Keyboard.current;
-            var mouse = Mouse.current;
-            if (kb != null && kb.escapeKey.wasPressedThisFrame) { skipAll = true; return true; }
-            return (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame || kb.eKey.wasPressedThisFrame))
-                   || (mouse != null && mouse.leftButton.wasPressedThisFrame);
+            if (Controls.SkipPressed) { skipAll = true; return true; }
+            return Controls.ConfirmPressed;
         }
 
         IEnumerator Fade(float from, float to, float seconds)

@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using Random = UnityEngine.Random;
 
@@ -33,6 +32,7 @@ namespace LastOrder
         [SerializeField] float charsPerSecond = 45f;
 
         DialogueLine[] lines;
+        DialogueLine[] source;
         Action onDone;
         int index;
         float shownChars;
@@ -60,7 +60,10 @@ namespace LastOrder
         {
             if (dialogue == null || dialogue.Length == 0) { whenDone?.Invoke(); return; }
             if (SecurityTablet.IsOpen) SecurityTablet.Instance.Close();
-            lines = dialogue;
+            source = dialogue;
+            lines = new DialogueLine[dialogue.Length];
+            for (int i = 0; i < dialogue.Length; i++)
+                lines[i] = new DialogueLine(Loc.T(dialogue[i].speaker), Loc.T(dialogue[i].text));
             onDone = whenDone;
             index = 0;
             shownChars = 0f;
@@ -93,13 +96,7 @@ namespace LastOrder
             if (Time.frameCount != openedFrame && PressedNext()) Advance();
         }
 
-        static bool PressedNext()
-        {
-            var kb = Keyboard.current;
-            var mouse = Mouse.current;
-            return (kb != null && (kb.eKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame))
-                   || (mouse != null && mouse.leftButton.wasPressedThisFrame);
-        }
+        static bool PressedNext() => Controls.ConfirmPressed;
 
         public void Advance()
         {
@@ -119,7 +116,7 @@ namespace LastOrder
             shownChars = 0f;
             speakerText.text = lines[index].speaker;
             bodyText.text = "";
-            voiceKey = Voices.KeyFor(lines[index].speaker);
+            voiceKey = Voices.KeyFor(source[index].speaker);
             lettersSinceVoice = int.MaxValue / 2;
             voiceReady = 0f;
         }

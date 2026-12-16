@@ -397,6 +397,9 @@ def preview(c, mesh, look, outdir):
         mid = np.array([hp[0], hp[1] * 0.52, hp[2]])
         shot('body', mid + np.array([1.2, 0.25, 3.4]), mid, 50)
         shot('back', mid + np.array([-1.0, 0.3, -3.4]), mid, 50)
+    if 'profile' in which:
+        mid = np.array([hp[0], hp[1] * 0.75, hp[2]])
+        shot('profile', mid + np.array([2.2, 0.1, 0.0]), mid, 50)
     if 'hand' in which:
         h = c.P[D.BFi(1)]
         shot('hand', h + np.array([0.25, 0.05, 0.3]), h + np.array([0, -0.05, 0]), 70)

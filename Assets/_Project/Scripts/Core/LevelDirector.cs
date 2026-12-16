@@ -89,7 +89,9 @@ namespace LastOrder
             if (isBasement)
                 hud.ShowMessage("Подвал. Без кофеина почти ничего не видно.\nЗёрна обостряют зрение, но сердце стучит громче.", 6f);
             else if (GameSession.Stage == GameStage.Prologue)
-                hud.ShowMessage("Смена закончилась. Пора закрываться.\nWASD — ходить · Shift — бег · C — присесть · E — действие\nQ — съесть зёрна · Tab — камеры · J — дневник · Esc — пауза", 12f);
+                hud.ShowMessage(Controls.UsingGamepad
+                    ? "Смена закончилась. Пора закрываться.\nЛевый стик — ходить · LB — бег · R3 — присесть · A — действие\nY — съесть зёрна · View — камеры · ↑ — дневник · Start — пауза"
+                    : "Смена закончилась. Пора закрываться.\nWASD — ходить · Shift — бег · C — присесть · E — действие\nQ — съесть зёрна · Tab — камеры · J — дневник · Esc — пауза", 12f);
             else if (GameSession.Stage == GameStage.Night2)
                 hud.ShowMessage("Света нет. Свари рецепт до конца — нужны молоко, соль и жжёный сахар.\nНа полу осколки: по ним — только пригнувшись (C).", 7f);
             else if (GameSession.Stage == GameStage.Finale)
